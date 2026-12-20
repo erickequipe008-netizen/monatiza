@@ -7,7 +7,7 @@ import { HomeAdBox } from "@/components/home/HomeAdBand";
 import SocialFollow from "@/components/home/SocialFollow";
 import { BRAND_ICONS } from "@/components/icons/brandIcons";
 import { freshTime } from "@/lib/timeAgo";
-import { extractVideo, youtubeEmbedUrl } from "@/lib/youtube";
+import { extractMeta, youtubeEmbedUrl } from "@/lib/youtube";
 import Paywall from "@/components/premium/Paywall";
 import SubscribeCTA from "@/components/premium/SubscribeCTA";
 import ContinueReading from "@/components/premium/ContinueReading";
@@ -142,13 +142,19 @@ export default function ArticleClient({
   }, [initialLocked, article.slug]);
 
 
-  // vídeo do YouTube guardado no início do conteúdo (ver lib/youtube.ts)
-  const { videoId, html: bodyContent } = extractVideo(body || "");
+  // vídeo do YouTube e crédito da foto guardados no início do conteúdo (ver lib/youtube.ts)
+  const { videoId, videoPos, credit, html: bodyContent } = extractMeta(body || "");
   const isHtml = /<[a-z][\s\S]*>/i.test(bodyContent);
   const blocks = isHtml
     ? splitTopLevelParagraphs(bodyContent)
-    : bodyContent.split(/\n\n+/).map((t) => t.trim()).filter(Boolean);
+    : bodyContent.split(/\n\n+/).map((t: string) => t.trim()).filter(Boolean);
   const adsAfter = adPositions(blocks.length);
+  // vídeo incorporado: no meio do texto ou depois do último parágrafo
+  const videoAfter = videoId
+    ? videoPos === "final"
+      ? blocks.length - 1
+      : Math.max(0, Math.ceil(blocks.length / 2) - 1)
+    : -1;
   const published = freshTime(article.created_at);
   const [copied, setCopied] = useState(false);
   const teaserParas = (preview || "")
@@ -259,38 +265,29 @@ export default function ArticleClient({
             <ShareRow links={shareLinks} copied={copied} onCopy={copyLink} />
           </div>
 
-          {/* Vídeo do YouTube (no lugar da foto) ou imagem principal */}
-          {videoId && !locked ? (
+          {/* Imagem principal + crédito */}
+          {article.image_url && (
             <figure className="mb-8">
-              <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "16/9" }}>
-                <iframe
-                  src={youtubeEmbedUrl(videoId)}
-                  title={article.title}
-                  className="absolute inset-0 h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
+              <div className="w-full overflow-hidden rounded-xl bg-zinc-100" style={{ aspectRatio: "16/9" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={article.image_url} alt={credit || article.title} className="h-full w-full object-cover" />
               </div>
+              {(credit || article.image_caption) && (
+                <figcaption className="mt-2 text-[12.5px] leading-snug text-zinc-500">{credit || article.image_caption}</figcaption>
+              )}
             </figure>
-          ) : (
-            article.image_url && (
-              <figure className="mb-8">
-                <div className="w-full overflow-hidden rounded-xl bg-zinc-100" style={{ aspectRatio: "16/9" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={article.image_url} alt={article.title} className="h-full w-full object-cover" />
-                </div>
-                {article.image_caption && (
-                  <figcaption className="mt-2 text-[12px] text-zinc-500">{article.image_caption}</figcaption>
-                )}
-              </figure>
-            )
           )}
 
           {/* ── Siga-nos no Google ── */}
           <div className="mb-8 flex w-full flex-col items-start gap-2.5 rounded-xl bg-[#f6f6f7] px-4 py-3 sm:flex-row sm:items-center sm:gap-3">
             <span className="font-serif text-[16px] font-semibold text-zinc-800">Siga-nos no</span>
-            <div aria-label="Perfil da Monatiza no Google" className="flex max-w-full items-center">
+            <a
+              href="https://profile.google.com/@monatizabrazil?source=srp&token=bWlkOiAvZy8xMXAyYms4eHY0&pane_nb_mode=2&hl=pt-BR"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Seguir a Monatiza no Google"
+              className="flex max-w-full items-center transition hover:opacity-80"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/google-search-profile-badge.svg"
@@ -301,7 +298,7 @@ export default function ArticleClient({
                 decoding="async"
                 className="block h-auto max-h-[40px] w-auto max-w-full"
               />
-            </div>
+            </a>
           </div>
 
           {locked ? (
@@ -323,12 +320,28 @@ export default function ArticleClient({
             <>
               {/* Corpo do artigo, com anúncios entre os parágrafos */}
               <div className="article-body">
-                {blocks.map((block, i) => (
+                {blocks.map((block: string, i: number) => (
                   <Fragment key={i}>
                     {isHtml ? <div dangerouslySetInnerHTML={{ __html: block }} /> : <p>{block}</p>}
+                    {i === videoAfter && videoId && (
+                      <figure className="my-8 font-sans">
+                        <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "16/9" }}>
+                          <iframe
+                            src={youtubeEmbedUrl(videoId)}
+                            title={`Vídeo: ${article.title}`}
+                            loading="lazy"
+                            className="absolute inset-0 h-full w-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                            allowFullScreen
+                          />
+                        </div>
+                        <figcaption className="mt-2 text-[12.5px] text-zinc-500">Vídeo incorporado · YouTube</figcaption>
+                      </figure>
+                    )}
                     {adsAfter.has(i) && (
-                      <div className="my-8 font-sans">
-                        <HomeAdBox placement="articleInline" />
+                      <div className="my-9 font-sans">
+                        <HomeAdBox placement="articleInline" plain label="Continua após a publicidade" />
                       </div>
                     )}
                   </Fragment>
@@ -339,8 +352,8 @@ export default function ArticleClient({
               <div rrm-inline-cta="0942f4c4-86d9-468a-ab2f-d255a1b4cd69" className="my-8" />
 
               {/* ── ANÚNCIO: fim da matéria ── */}
-              <div className="mt-10">
-                <HomeAdBox placement="articleBottom" />
+              <div className="mt-10 font-sans">
+                <HomeAdBox placement="articleBottom" plain />
               </div>
 
               {/* Tags */}
@@ -468,7 +481,7 @@ export default function ArticleClient({
         .article-body img { width: 100%; height: auto; margin: 2em 0; }
         .article-body figure { margin: 2em 0; }
         .article-body figcaption {
-          font-size: 13px; color: #888; text-align: center;
+          font-size: 12.5px; color: #71717a; text-align: left;
           margin-top: 0.5em; font-family: system-ui, sans-serif;
         }
         .article-body hr { border: none; border-top: 1px solid #e5e7eb; margin: 2.5em 0; }

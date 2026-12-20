@@ -5,8 +5,8 @@ export const dynamic = "force-dynamic";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
-import YouTubeField from "@/components/editor/YouTubeField";
-import { parseYouTubeId, withVideo } from "@/lib/youtube";
+import YouTubeField, { CreditField } from "@/components/editor/YouTubeField";
+import { parseYouTubeId, withMeta, type VideoPos } from "@/lib/youtube";
 
 const CATEGORIES = ["Negócios","Tecnologia","IA","Brasil","Política","Mercado","Saúde","Empreende","Startups","Carreira","Revista"];
 
@@ -343,6 +343,8 @@ export default function NewArticlePage() {
   const [category, setCategory] = useState("Negócios");
   const [isPremium, setIsPremium] = useState(false);
   const [video, setVideo] = useState("");
+  const [videoPos, setVideoPos] = useState<VideoPos>("meio");
+  const [credit, setCredit] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -407,7 +409,7 @@ export default function NewArticlePage() {
     // autor escolhido no seletor — o byline aparece como "Por <nome>"
     const journalistName = (authorName || "Redação Monatiza").replace(/^\s*por\s+/i, "").trim() || "Redação Monatiza";
     const { error } = await supabase.from("articles").insert([{
-      title, description, content: withVideo(content, parseYouTubeId(video)), category,
+      title, description, content: withMeta(content, { videoId: parseYouTubeId(video), videoPos, credit }), category,
       image_url: uploadedImage, slug,
       author: journalistName,
       journalist_name: journalistName,
@@ -479,6 +481,10 @@ export default function NewArticlePage() {
             </div>
 
             <div style={{ padding:"0 20px 20px" }}>
+              <CreditField value={credit} onChange={setCredit} />
+            </div>
+
+            <div style={{ padding:"0 20px 20px" }}>
               <label style={labelStyle}>Autor — aparece como “Por …”</label>
               <select value={authorName} onChange={e => setAuthorName(e.target.value)} style={{ ...inputStyle, cursor:"pointer" }}>
                 {authorList.length === 0 && <option value="Redação">Redação</option>}
@@ -506,7 +512,7 @@ export default function NewArticlePage() {
               <span style={{ fontSize:11, color:"#bbb" }}>Opcional</span>
             </div>
             <div style={{ padding:20 }}>
-              <YouTubeField value={video} onChange={setVideo} />
+              <YouTubeField value={video} onChange={setVideo} pos={videoPos} onPosChange={setVideoPos} />
             </div>
           </div>
 

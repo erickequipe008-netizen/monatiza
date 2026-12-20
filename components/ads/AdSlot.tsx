@@ -15,6 +15,8 @@ type AdSlotProps = {
   minHeight?: number;
   /** Classes extras no container. */
   className?: string;
+  /** Rótulo acima do anúncio (padrão: "Publicidade"). */
+  label?: string;
 };
 
 declare global {
@@ -37,6 +39,7 @@ export default function AdSlot({
   format = "auto",
   minHeight = 280,
   className = "",
+  label = "Publicidade",
 }: AdSlotProps) {
   const slot = AD_SLOTS[placement];
   const pushed = useRef(false);
@@ -65,7 +68,7 @@ export default function AdSlot({
     return (
       <div className={`w-full text-center ${className}`} style={{ minHeight }} aria-hidden="true">
         <span className="block text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-1 select-none">
-          Publicidade
+          {label}
         </span>
         <div
           className="w-full flex items-center justify-center rounded-md border border-dashed border-zinc-200 bg-zinc-50/70 text-[10px] uppercase tracking-widest text-zinc-300"
@@ -80,7 +83,7 @@ export default function AdSlot({
   return (
     <div className={`w-full text-center ${className}`} style={{ minHeight }}>
       <span className="block text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-1 select-none">
-        Publicidade
+        {label}
       </span>
       <ins
         className="adsbygoogle"

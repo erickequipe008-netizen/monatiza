@@ -1,13 +1,26 @@
 /**
- * Vídeo do YouTube no topo da matéria — sem coluna nova no banco.
- * O vídeo é guardado como um marcador invisível no início do próprio
- * conteúdo (`<div data-youtube="ID"></div>`). Os editores tiram o marcador
- * para o campo "Vídeo do YouTube" ao abrir e o devolvem ao salvar; a página
- * da matéria o lê e mostra o player no lugar da foto de capa.
+ * Extras da matéria guardados no próprio conteúdo — sem coluna nova no banco.
+ *
+ * No início do HTML ficam marcadores invisíveis:
+ *   <div data-youtube="ID" data-pos="meio|final"></div>  → vídeo incorporado
+ *   <div data-credit="Foto: Fulano / Agência"></div>       → crédito da foto de capa
+ *
+ * Os editores tiram os marcadores para campos próprios ao abrir e os devolvem
+ * ao salvar; a página da matéria lê e mostra cada coisa no lugar certo.
+ * Em qualquer outra tela os marcadores são <div> vazios (não aparecem).
  */
 
+export type VideoPos = "meio" | "final";
+
+export type ArticleMeta = {
+  videoId: string | null;
+  videoPos: VideoPos;
+  credit: string;
+};
+
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
-const MARKER_RE = /<div\s+data-youtube="([A-Za-z0-9_-]{11})"\s*>\s*<\/div>/i;
+const VIDEO_RE = /<div\s+data-youtube="([A-Za-z0-9_-]{11})"(?:\s+data-pos="(meio|final)")?\s*>\s*<\/div>/i;
+const CREDIT_RE = /<div\s+data-credit="([^"]*)"\s*>\s*<\/div>/i;
 
 /** Aceita link (watch, youtu.be, shorts, live, embed), código <iframe> ou o ID. */
 export function parseYouTubeId(input?: string | null): string | null {
@@ -22,18 +35,41 @@ export function parseYouTubeId(input?: string | null): string | null {
   return m ? m[1] : null;
 }
 
-/** Separa o marcador do vídeo do restante do HTML. */
-export function extractVideo(html?: string | null): { videoId: string | null; html: string } {
-  const s = html || "";
-  const m = s.match(MARKER_RE);
-  if (!m) return { videoId: null, html: s };
-  return { videoId: m[1], html: s.replace(MARKER_RE, "").replace(/^\s+/, "") };
+const escapeAttr = (t: string) =>
+  t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const unescapeAttr = (t: string) =>
+  t.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+/** Separa os marcadores (vídeo e crédito) do restante do HTML. */
+export function extractMeta(html?: string | null): ArticleMeta & { html: string } {
+  let s = html || "";
+  let videoId: string | null = null;
+  let videoPos: VideoPos = "meio";
+  let credit = "";
+
+  const v = s.match(VIDEO_RE);
+  if (v) {
+    videoId = v[1];
+    videoPos = (v[2] as VideoPos) || "meio";
+    s = s.replace(VIDEO_RE, "");
+  }
+  const c = s.match(CREDIT_RE);
+  if (c) {
+    credit = unescapeAttr(c[1]);
+    s = s.replace(CREDIT_RE, "");
+  }
+  return { videoId, videoPos, credit, html: s.replace(/^\s+/, "") };
 }
 
-/** Recoloca o marcador no início do HTML (ou remove, se não houver vídeo). */
-export function withVideo(html: string, videoId: string | null): string {
-  const clean = extractVideo(html).html;
-  return videoId ? `<div data-youtube="${videoId}"></div>${clean}` : clean;
+/** Recoloca os marcadores no início do HTML (os vazios não são gravados). */
+export function withMeta(html: string, meta: Partial<ArticleMeta>): string {
+  const clean = extractMeta(html).html;
+  let head = "";
+  if (meta.videoId) head += `<div data-youtube="${meta.videoId}" data-pos="${meta.videoPos === "final" ? "final" : "meio"}"></div>`;
+  const credit = (meta.credit || "").trim();
+  if (credit) head += `<div data-credit="${escapeAttr(credit)}"></div>`;
+  return head + clean;
 }
 
 export const youtubeEmbedUrl = (id: string) =>

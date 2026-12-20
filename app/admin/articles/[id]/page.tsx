@@ -6,8 +6,8 @@ import { supabase } from "@/lib/supabase/client";
 import { Loader2, ArrowLeft, Check } from "lucide-react";
 import { RichEditor, ImageDropZone } from "@/components/editor/ArticleEditor";
 import { sanitizeArticleHtml } from "@/lib/sanitizeHtml";
-import YouTubeField from "@/components/editor/YouTubeField";
-import { extractVideo, parseYouTubeId, withVideo } from "@/lib/youtube";
+import YouTubeField, { CreditField } from "@/components/editor/YouTubeField";
+import { extractMeta, parseYouTubeId, withMeta, type VideoPos } from "@/lib/youtube";
 
 const CATEGORIES = [
   "Negócios",
@@ -44,6 +44,8 @@ export default function EditArticlePage() {
   const [isPremium, setIsPremium] = useState(false);
   const [content, setContent] = useState("");
   const [video, setVideo] = useState("");
+  const [videoPos, setVideoPos] = useState<VideoPos>("meio");
+  const [credit, setCredit] = useState("");
   const [ready, setReady] = useState(false);
 
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -73,9 +75,12 @@ export default function EditArticlePage() {
       setImagePreview(row.image_url || null);
       // corpo vem pela função protegida (SELECT de content é revogado)
       const { data: body } = await supabase.rpc("get_article_body", { p_slug: row.slug });
-      // o vídeo do topo fica num marcador no início do conteúdo → vai para o campo próprio
-      const { videoId, html } = extractVideo((body as string) || "");
-      setVideo(videoId ? `https://www.youtube.com/watch?v=${videoId}` : "");
+      // vídeo e crédito da foto ficam em marcadores no início do conteúdo → campos próprios
+      const meta = extractMeta((body as string) || "");
+      const html = meta.html;
+      setVideo(meta.videoId ? `https://www.youtube.com/watch?v=${meta.videoId}` : "");
+      setVideoPos(meta.videoPos);
+      setCredit(meta.credit);
       setContent(sanitizeArticleHtml(html));
       setReady(true);
       setLoading(false);
@@ -134,7 +139,7 @@ export default function EditArticlePage() {
     const patch: Record<string, unknown> = {
       title: title.trim(),
       description: description.trim(),
-      content: withVideo(sanitizeArticleHtml(content), parseYouTubeId(video)),
+      content: withMeta(sanitizeArticleHtml(content), { videoId: parseYouTubeId(video), videoPos, credit }),
       category,
       image_url: imageUrl,
       is_premium: isPremium,
@@ -246,6 +251,9 @@ export default function EditArticlePage() {
                 />
               </div>
             </div>
+            <div className="px-5 pb-5">
+              <CreditField value={credit} onChange={setCredit} />
+            </div>
             <label className="flex items-start gap-3 px-5 py-4 border-t border-[#e5e5e5] cursor-pointer">
               <input
                 type="checkbox"
@@ -269,7 +277,7 @@ export default function EditArticlePage() {
               <span className="text-[11px] text-zinc-400">Opcional</span>
             </div>
             <div className="p-5">
-              <YouTubeField value={video} onChange={setVideo} />
+              <YouTubeField value={video} onChange={setVideo} pos={videoPos} onPosChange={setVideoPos} />
             </div>
           </div>
 

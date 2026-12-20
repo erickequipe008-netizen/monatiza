@@ -83,7 +83,12 @@ export function HomeAdBox({
   ad,
   tall = false,
   minWidth,
+  plain = false,
+  label = "Publicidade",
 }: {
+  /** Sem caixa cinza: só o rótulo pequeno e o anúncio (padrão dentro do texto). */
+  plain?: boolean;
+  label?: string;
   /** Só monta o anúncio a partir dessa largura de tela (ex.: 1024 = só no computador).
    *  Evita pedir anúncio para um espaço escondido. */
   minWidth?: number;
@@ -108,6 +113,36 @@ export function HomeAdBox({
 
   // AdSense: largura total da coluna (300/330px) para caber o 300×250;
   // o próprio AdSlot já escreve "Publicidade".
+  if (plain) {
+    return (
+      <div className="w-full text-center">
+        {hasAdsense && placement && !image ? (
+          <AdSlot placement={placement} format="auto" minHeight={h} label={label} className="[&>span]:mb-2 [&>span]:text-[10px] [&>span]:tracking-[0.18em] [&>span]:text-zinc-500" />
+        ) : (
+          <>
+            <p className="mb-2 text-center text-[10px] uppercase tracking-[0.18em] text-zinc-500 select-none">{label}</p>
+            {image && ad ? (
+              <a
+                href={ad.target_url || undefined}
+                target={ad.target_url ? "_blank" : undefined}
+                rel={ad.target_url ? "noopener noreferrer sponsored" : undefined}
+                aria-label={`Publicidade: ${ad.name}`}
+                className="mx-auto block w-full max-w-[728px]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={image} alt={ad.name || "Publicidade"} loading="lazy" className="block w-full" />
+              </a>
+            ) : (
+              <div className="mx-auto flex w-full items-center justify-center bg-[#f2f2f2] text-[11px] uppercase tracking-widest text-zinc-400" style={{ height: h }}>
+                anúncio
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
   if (!image && hasAdsense && placement) {
     return (
       <div className="overflow-hidden rounded-2xl bg-[#f2f2f2] py-3">
