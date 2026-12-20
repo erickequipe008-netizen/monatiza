@@ -166,6 +166,16 @@ export default function ColunistasClient() {
     }, 80);
   }
 
+  // No celular, voltar do Stripe restaura a página da memória (bfcache) com o
+  // botão ainda em "Abrindo pagamento…". Ao reaparecer, libera o botão.
+  useEffect(() => {
+    const onShow = (ev: PageTransitionEvent) => {
+      if (ev.persisted) setBusy(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -184,19 +194,23 @@ export default function ColunistasClient() {
     if (phoneDigits.length < 10) return setError("Digite um telefone válido com DDD.");
 
     setBusy(true);
+    // rede do celular pode travar: nenhuma etapa espera mais que 25 s
+    const TIMEOUT = "timeout";
+    const limit = <T,>(pr: Promise<T>, ms = 25000) =>
+      Promise.race([pr, new Promise<never>((_, rej) => setTimeout(() => rej(new Error(TIMEOUT)), ms))]);
     try {
       // garante uma conta logada (o painel do colunista usa a mesma conta);
       // a credencial inicial é definida automaticamente e informada por canal privado
       const initialPassword = phoneDigits.slice(-6);
       let {
         data: { session },
-      } = await supabase.auth.getSession();
+      } = await limit(supabase.auth.getSession());
       if (!session) {
-        const { data: up, error: upErr } = await supabase.auth.signUp({
+        const { data: up, error: upErr } = await limit(supabase.auth.signUp({
           email: email.trim(),
           password: initialPassword,
           options: { data: { name: nome.trim() } },
-        });
+        }));
         if (upErr && !upErr.message.toLowerCase().includes("already registered")) {
           setError(upErr.message);
           setBusy(false);
@@ -204,10 +218,12 @@ export default function ColunistasClient() {
         }
         session = up?.session ?? null;
         if (!session) {
-          const { data: si, error: inErr } = await supabase.auth.signInWithPassword({
-            email: email.trim(),
-            password: initialPassword,
-          });
+          const { data: si, error: inErr } = await limit(
+            supabase.auth.signInWithPassword({
+              email: email.trim(),
+              password: initialPassword,
+            })
+          );
           if (inErr || !si.session) {
             setError(
               inErr?.message.includes("Invalid")
@@ -221,7 +237,10 @@ export default function ColunistasClient() {
         }
       }
 
+      const ctrl = new AbortController();
+      const abortTimer = setTimeout(() => ctrl.abort(), 30000);
       const res = await fetch("/api/colunista/checkout", {
+        signal: ctrl.signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -239,15 +258,21 @@ export default function ColunistasClient() {
           },
         }),
       });
-      const json = (await res.json()) as { url?: string; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      clearTimeout(abortTimer);
       if (!res.ok || !json.url) {
         setError(json.error || "Não foi possível iniciar o pagamento. Tente novamente.");
         setBusy(false);
         return;
       }
       window.location.assign(json.url);
-    } catch {
-      setError("Erro inesperado. Tente novamente.");
+    } catch (err) {
+      const slow = err instanceof Error && (err.message === TIMEOUT || err.name === "AbortError");
+      setError(
+        slow
+          ? "A conexão está lenta e o pagamento não abriu. Verifique a internet e toque em continuar de novo."
+          : "Erro inesperado. Tente novamente."
+      );
       setBusy(false);
     }
   }

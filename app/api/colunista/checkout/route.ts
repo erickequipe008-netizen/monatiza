@@ -32,7 +32,10 @@ export async function POST(req: Request) {
     const user = userData.user;
 
     // Guarda os dados do formulário; o webhook só muda status/créditos depois do pagamento.
-    const { error: upErr } = await supabaseAdmin.from("columnist_plans").upsert(
+    const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "https://www.monatiza.com";
+
+    // Salvar a candidatura e criar o Checkout do Stripe em paralelo (resposta mais rápida).
+    const savePlan = supabaseAdmin.from("columnist_plans").upsert(
       {
         user_id: user.id,
         plan: planCfg.id,
@@ -49,11 +52,8 @@ export async function POST(req: Request) {
       },
       { onConflict: "user_id" }
     );
-    if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
 
-    const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "https://www.monatiza.com";
-
-    const session = await getStripe().checkout.sessions.create({
+    const createCheckout = getStripe().checkout.sessions.create({
       mode: "subscription",
       locale: "pt-BR",
       line_items: [
@@ -79,6 +79,9 @@ export async function POST(req: Request) {
       success_url: `${origin}/dashboard/publicacoes?colunista=1`,
       cancel_url: `${origin}/colunistas#planos`,
     });
+
+    const [{ error: upErr }, session] = await Promise.all([savePlan, createCheckout]);
+    if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
 
     return NextResponse.json({ url: session.url });
   } catch (e) {
