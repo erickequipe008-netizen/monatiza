@@ -65,7 +65,8 @@ export function HomeAdBox({
   ad,
   tall = false,
 }: {
-  placement: AdPlacement;
+  /** Bloco do AdSense; sem ele, a caixa só mostra o anúncio comercial. */
+  placement?: AdPlacement;
   ad?: CommercialAdData | null;
   tall?: boolean;
 }) {
@@ -74,12 +75,22 @@ export function HomeAdBox({
   const preview = process.env.NEXT_PUBLIC_AD_PREVIEW === "1";
 
   const image = ad && ad.active ? ad.mobile_image_url || ad.desktop_image_url : null;
-  const hasAdsense = !!AD_SLOTS[placement];
+  const hasAdsense = !!placement && !!AD_SLOTS[placement];
 
   if (isSubscriber || !eligible) return null;
   if (!image && !hasAdsense && !preview) return null;
 
   const h = tall ? 600 : 250;
+
+  // AdSense: largura total da coluna (300/330px) para caber o 300×250;
+  // o próprio AdSlot já escreve "Publicidade".
+  if (!image && hasAdsense && placement) {
+    return (
+      <div className="overflow-hidden rounded-2xl bg-[#f2f2f2] py-3">
+        <AdSlot placement={placement} format="auto" minHeight={h} />
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-2xl bg-[#f2f2f2] p-3">
@@ -100,8 +111,6 @@ export function HomeAdBox({
             className="block w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           />
         </a>
-      ) : hasAdsense ? (
-        <AdSlot placement={placement} format={tall ? "vertical" : "rectangle"} minHeight={h} />
       ) : (
         <div
           className="mx-auto flex w-full max-w-[300px] items-center justify-center rounded-lg bg-[#e6e6e6] text-[11px] uppercase tracking-widest text-zinc-400"

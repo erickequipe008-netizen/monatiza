@@ -15,6 +15,8 @@ export const ADSENSE_CLIENT = "ca-pub-2575495674688917";
 export const AD_SLOTS = {
   homeTop: "",        // faixa horizontal (leaderboard) no topo da home
   homeInFeed: "",     // retângulo no meio do feed da home
+  homeSidebar1: "5958528244", // "bloco 01 - lateral Monatiza" (lateral da home, 1º espaço)
+  homeSidebar2: "5328807008", // "Bloco de anuncio 02 - lado monatiza" (lateral da home, 2º espaço)
   articleInline: "",  // dentro do corpo da matéria (após a introdução)
   articleSidebar: "", // barra lateral fixa da matéria
   articleBottom: "",  // fim da matéria, antes dos relacionados

@@ -69,7 +69,7 @@ export default function HomeSidebar({
     <aside className="w-full" aria-label="Destaques laterais">
       <div className="space-y-6">
         {/* PUBLICIDADE 1 */}
-        <HomeAdBox placement="homeInFeed" ad={commercialAd1} />
+        <HomeAdBox placement="homeSidebar1" ad={commercialAd1} />
 
         {/* MAIS RECENTES — lista numerada */}
         {latest.length > 0 && (
@@ -143,7 +143,7 @@ export default function HomeSidebar({
         </section>
 
         {/* PUBLICIDADE 2 */}
-        <HomeAdBox placement="homeInFeed" />
+        <HomeAdBox placement="homeSidebar2" />
 
         {/* LEIA TAMBÉM — com miniatura */}
         {more.length > 0 && (
@@ -239,7 +239,7 @@ export default function HomeSidebar({
         </section>
 
         {/* PUBLICIDADE 3 — vertical */}
-        <HomeAdBox placement="homeInFeed" ad={commercialAd2} tall />
+        <HomeAdBox ad={commercialAd2} tall />
 
         {/* NEWSLETTER */}
         <section className={card}>
