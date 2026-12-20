@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import AdSlot from "@/components/ads/AdSlot";
 import { AD_SLOTS, type AdPlacement } from "@/lib/ads";
@@ -63,11 +64,29 @@ export function HomeAdBand({
  * Mesmas regras da faixa: anúncio comercial (arte quadrada/vertical do painel)
  * ou AdSense; sem conteúdo, não aparece.
  */
+/** true quando a tela tem pelo menos `px` de largura (no servidor: false). */
+function useMinWidth(px?: number) {
+  return useSyncExternalStore(
+    (cb) => {
+      if (!px) return () => {};
+      const mq = window.matchMedia(`(min-width: ${px}px)`);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => (px ? window.matchMedia(`(min-width: ${px}px)`).matches : true),
+    () => !px,
+  );
+}
+
 export function HomeAdBox({
   placement,
   ad,
   tall = false,
+  minWidth,
 }: {
+  /** Só monta o anúncio a partir dessa largura de tela (ex.: 1024 = só no computador).
+   *  Evita pedir anúncio para um espaço escondido. */
+  minWidth?: number;
   /** Bloco do AdSense; sem ele, a caixa só mostra o anúncio comercial. */
   placement?: AdPlacement;
   ad?: CommercialAdData | null;
@@ -77,10 +96,12 @@ export function HomeAdBox({
   const eligible = isAdEligiblePath(usePathname());
   const preview = process.env.NEXT_PUBLIC_AD_PREVIEW === "1";
 
+  const wideEnough = useMinWidth(minWidth);
+
   const image = ad && ad.active ? ad.mobile_image_url || ad.desktop_image_url : null;
   const hasAdsense = !!placement && !!AD_SLOTS[placement];
 
-  if (isSubscriber || !eligible) return null;
+  if (isSubscriber || !eligible || !wideEnough) return null;
   if (!image && !hasAdsense && !preview) return null;
 
   const h = tall ? 600 : 250;

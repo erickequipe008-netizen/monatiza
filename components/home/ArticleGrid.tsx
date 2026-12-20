@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
-import { timeAgo } from "@/lib/timeAgo";
+import { freshTime } from "@/lib/timeAgo";
 import { SectionTitle } from "@/components/home/SectionTitle";
 
 interface Article {
@@ -37,9 +37,11 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
             <h3 className="mt-1 line-clamp-3 text-[14px] font-bold leading-[1.3] text-zinc-950 transition-colors group-hover:text-red-600 md:text-[16px]">
               {item.title}
             </h3>
-            <span className="mt-2 flex items-center gap-1 text-[11px] text-zinc-400">
-              <Clock3 size={11} /> {timeAgo(item.created_at)}
-            </span>
+            {freshTime(item.created_at) && (
+              <span className="mt-2 flex items-center gap-1 text-[11px] text-zinc-400">
+                <Clock3 size={11} /> {freshTime(item.created_at)}
+              </span>
+            )}
           </Link>
         ))}
       </div>

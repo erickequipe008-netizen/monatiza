@@ -6,6 +6,8 @@ import { supabase } from "@/lib/supabase/client";
 import { Loader2, ArrowLeft, Check } from "lucide-react";
 import { RichEditor, ImageDropZone } from "@/components/editor/ArticleEditor";
 import { sanitizeArticleHtml } from "@/lib/sanitizeHtml";
+import YouTubeField from "@/components/editor/YouTubeField";
+import { extractVideo, parseYouTubeId, withVideo } from "@/lib/youtube";
 
 const CATEGORIES = [
   "Negócios",
@@ -41,6 +43,7 @@ export default function EditArticlePage() {
   const [status, setStatus] = useState("");
   const [isPremium, setIsPremium] = useState(false);
   const [content, setContent] = useState("");
+  const [video, setVideo] = useState("");
   const [ready, setReady] = useState(false);
 
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -70,7 +73,10 @@ export default function EditArticlePage() {
       setImagePreview(row.image_url || null);
       // corpo vem pela função protegida (SELECT de content é revogado)
       const { data: body } = await supabase.rpc("get_article_body", { p_slug: row.slug });
-      setContent(sanitizeArticleHtml((body as string) || ""));
+      // o vídeo do topo fica num marcador no início do conteúdo → vai para o campo próprio
+      const { videoId, html } = extractVideo((body as string) || "");
+      setVideo(videoId ? `https://www.youtube.com/watch?v=${videoId}` : "");
+      setContent(sanitizeArticleHtml(html));
       setReady(true);
       setLoading(false);
     })();
@@ -107,6 +113,10 @@ export default function EditArticlePage() {
       setError("O título é obrigatório.");
       return;
     }
+    if (video.trim() && !parseYouTubeId(video)) {
+      setError("O vídeo do YouTube não foi reconhecido. Confira o link ou remova.");
+      return;
+    }
     setSaving(true);
 
     let imageUrl: string | null;
@@ -124,7 +134,7 @@ export default function EditArticlePage() {
     const patch: Record<string, unknown> = {
       title: title.trim(),
       description: description.trim(),
-      content: sanitizeArticleHtml(content),
+      content: withVideo(sanitizeArticleHtml(content), parseYouTubeId(video)),
       category,
       image_url: imageUrl,
       is_premium: isPremium,
@@ -250,6 +260,17 @@ export default function EditArticlePage() {
                 </span>
               </span>
             </label>
+          </div>
+
+          {/* Vídeo do YouTube */}
+          <div className={cardCls}>
+            <div className={headCls}>
+              <span className={cardLabelCls}>Vídeo do YouTube</span>
+              <span className="text-[11px] text-zinc-400">Opcional</span>
+            </div>
+            <div className="p-5">
+              <YouTubeField value={video} onChange={setVideo} />
+            </div>
           </div>
 
           {/* Conteúdo */}

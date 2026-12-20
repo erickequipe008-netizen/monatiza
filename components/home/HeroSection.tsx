@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
-import { timeAgo } from "@/lib/timeAgo";
+import { freshTime } from "@/lib/timeAgo";
 
 interface Article {
   id: string;
@@ -27,9 +27,11 @@ export function HeroSection({ dark, featured, sideArticles }: HeroSectionProps) 
       <div className={`pr-0 lg:pr-7 pb-6 lg:pb-7 border-b lg:border-b-0 lg:border-r ${dark ? "border-zinc-800" : "border-zinc-200"}`}>
         <div className="flex items-center gap-2 mb-3">
           <span className="text-red-600 text-[11px] font-black uppercase tracking-widest">{featured.category}</span>
-          <span className={`text-[11px] flex items-center gap-1 ${dark ? "text-zinc-500" : "text-zinc-400"}`}>
-            <Clock3 size={11} /> {timeAgo(featured.created_at)}
-          </span>
+          {freshTime(featured.created_at) && (
+            <span className={`text-[11px] flex items-center gap-1 ${dark ? "text-zinc-500" : "text-zinc-400"}`}>
+              <Clock3 size={11} /> {freshTime(featured.created_at)}
+            </span>
+          )}
         </div>
         <Link href={`/noticia/${featured.slug}`} className="group block">
           <h1 className="text-[27px] sm:text-[34px] md:text-[42px] leading-[1.08] font-serif font-black tracking-tight mb-4 group-hover:text-red-600 transition-colors">
@@ -70,9 +72,11 @@ export function HeroSection({ dark, featured, sideArticles }: HeroSectionProps) 
                 {item.title}
               </h3>
 
-              <span className={`mt-2 flex items-center gap-1 text-[10px] lg:order-last lg:mt-1 lg:text-[11px] ${dark ? "text-zinc-500" : "text-zinc-400"}`}>
-                <Clock3 size={11} /> {timeAgo(item.created_at)}
-              </span>
+              {freshTime(item.created_at) && (
+                <span className={`mt-2 flex items-center gap-1 text-[10px] lg:order-last lg:mt-1 lg:text-[11px] ${dark ? "text-zinc-500" : "text-zinc-400"}`}>
+                  <Clock3 size={11} /> {freshTime(item.created_at)}
+                </span>
+              )}
             </div>
 
             {item.image_url && (

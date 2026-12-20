@@ -5,6 +5,8 @@ export const dynamic = "force-dynamic";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import YouTubeField from "@/components/editor/YouTubeField";
+import { parseYouTubeId, withVideo } from "@/lib/youtube";
 
 const CATEGORIES = ["Negócios","Tecnologia","IA","Brasil","Política","Mercado","Saúde","Empreende","Startups","Carreira","Revista"];
 
@@ -340,6 +342,7 @@ export default function NewArticlePage() {
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("Negócios");
   const [isPremium, setIsPremium] = useState(false);
+  const [video, setVideo] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -365,6 +368,7 @@ export default function NewArticlePage() {
     const e: Record<string, string> = {};
     if (!title.trim()) e.title = "Obrigatório";
     if (!description.trim()) e.description = "Obrigatório";
+    if (video.trim() && !parseYouTubeId(video)) e.video = "Vídeo inválido";
     if (typeof window !== "undefined") {
       const d = document.createElement("div"); d.innerHTML = content;
       if (!d.textContent?.trim()) e.content = "Obrigatório";
@@ -403,7 +407,7 @@ export default function NewArticlePage() {
     // autor escolhido no seletor — o byline aparece como "Por <nome>"
     const journalistName = (authorName || "Redação Monatiza").replace(/^\s*por\s+/i, "").trim() || "Redação Monatiza";
     const { error } = await supabase.from("articles").insert([{
-      title, description, content, category,
+      title, description, content: withVideo(content, parseYouTubeId(video)), category,
       image_url: uploadedImage, slug,
       author: journalistName,
       journalist_name: journalistName,
@@ -493,6 +497,17 @@ export default function NewArticlePage() {
                 <span style={{ fontSize:12, color:"#888" }}>Visitantes veem só a prévia + convite para assinar. Assinantes leem completa e sem anúncios.</span>
               </span>
             </label>
+          </div>
+
+          {/* ── Card: Vídeo do YouTube ── */}
+          <div style={cardStyle}>
+            <div style={cardHeader}>
+              <span style={cardLabel}>Vídeo do YouTube</span>
+              <span style={{ fontSize:11, color:"#bbb" }}>Opcional</span>
+            </div>
+            <div style={{ padding:20 }}>
+              <YouTubeField value={video} onChange={setVideo} />
+            </div>
           </div>
 
           {/* ── Card: Conteúdo ── */}

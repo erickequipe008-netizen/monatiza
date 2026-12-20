@@ -5,9 +5,8 @@ import { ArrowRight, Clock3, PenLine } from "lucide-react";
 
 import type { CommercialAdData } from "@/components/home/CommercialAd";
 import { HomeAdBox } from "@/components/home/HomeAdBand";
-import { BRAND_ICONS } from "@/components/icons/brandIcons";
-import { SOCIAL_LINKS, type SocialKey } from "@/lib/social";
-import { timeAgo } from "@/lib/timeAgo";
+import SocialFollow from "@/components/home/SocialFollow";
+import { freshTime } from "@/lib/timeAgo";
 import type { MagazinePublic } from "@/types/magazine";
 
 type SidebarArticle = {
@@ -31,16 +30,7 @@ type HomeSidebarProps = {
   magazine?: MagazinePublic | null;
 };
 
-/* Cores oficiais das marcas */
-const SOCIAL_STYLE: Record<SocialKey, React.CSSProperties> = {
-  instagram: { background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)" },
-  linkedin: { background: "#0A66C2" },
-  youtube: { background: "#FF0000" },
-  facebook: { background: "#0866FF" },
-  whatsapp: { background: "#25D366" },
-};
-
-function SideTitle({ children, href }: { children: React.ReactNode; href?: string }) {
+export function SideTitle({ children, href }: { children: React.ReactNode; href?: string }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
       <h3 className="flex items-center gap-2 text-[16px] font-bold tracking-tight text-zinc-950">
@@ -98,49 +88,7 @@ export default function HomeSidebar({
         )}
 
         {/* REDES SOCIAIS — ícones oficiais */}
-        <section className={card}>
-          <SideTitle>Siga a Monatiza</SideTitle>
-          <div className="grid grid-cols-5 gap-2">
-            {SOCIAL_LINKS.map((s) => {
-              const icon = BRAND_ICONS[s.key];
-              const inner = (
-                <>
-                  <span
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-white shadow-sm transition group-hover:scale-105"
-                    style={SOCIAL_STYLE[s.key]}
-                  >
-                    <svg viewBox={icon.viewBox} width={20} height={20} fill="currentColor" aria-hidden="true">
-                      <path d={icon.path} />
-                    </svg>
-                  </span>
-                  <span className="text-[10.5px] text-zinc-500">{s.label}</span>
-                </>
-              );
-              return s.url ? (
-                <a
-                  key={s.key}
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Monatiza no ${s.label}`}
-                  className="group flex flex-col items-center gap-1.5"
-                >
-                  {inner}
-                </a>
-              ) : (
-                <span key={s.key} className="group flex flex-col items-center gap-1.5" title={`${s.label} em breve`}>
-                  {inner}
-                </span>
-              );
-            })}
-          </div>
-          <Link
-            href="/comunidade"
-            className="mt-4 flex items-center justify-center gap-1.5 rounded-full bg-[#f6f6f7] py-2.5 text-[13px] font-semibold text-zinc-800 transition hover:bg-[#ececee]"
-          >
-            Entre na Comunidade Monatiza <ArrowRight size={14} />
-          </Link>
-        </section>
+        <SocialFollow />
 
         {/* PUBLICIDADE 2 */}
         <HomeAdBox placement="homeSidebar2" />
@@ -171,9 +119,9 @@ export default function HomeSidebar({
                       <p className="mt-0.5 line-clamp-3 text-[13.5px] font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-[#dc2626]">
                         {a.title}
                       </p>
-                      {a.created_at && (
+                      {freshTime(a.created_at) && (
                         <span className="mt-1 flex items-center gap-1 text-[11px] text-zinc-400">
-                          <Clock3 size={10} /> {timeAgo(a.created_at)}
+                          <Clock3 size={10} /> {freshTime(a.created_at)}
                         </span>
                       )}
                     </div>

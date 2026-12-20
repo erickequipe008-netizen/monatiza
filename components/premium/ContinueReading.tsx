@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Crown } from "lucide-react";
-import { toISO } from "@/lib/seo";
+import { freshTime } from "@/lib/timeAgo";
 
 type Item = {
   id: string | number;
@@ -12,20 +12,6 @@ type Item = {
   is_premium?: boolean | null;
 };
 
-function timeAgo(dateStr?: string | null) {
-  if (!dateStr) return "";
-  const diff = Date.now() - new Date(toISO(dateStr)).getTime();
-  const h = Math.floor(diff / 3_600_000);
-  if (h < 1) return "Agora mesmo";
-  if (h < 24) return `${h}h atrás`;
-  const d = Math.floor(h / 24);
-  if (d < 30) return `${d}d atrás`;
-  return new Date(toISO(dateStr)).toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 /**
  * Grade "Continue lendo" no fim da matéria — mantém o leitor clicando de
@@ -68,7 +54,7 @@ export default function ContinueReading({ items }: { items: Item[] }) {
               <h3 className="mt-1.5 text-[14.5px] font-bold leading-snug text-zinc-900 transition group-hover:text-red-600 line-clamp-3">
                 {item.title}
               </h3>
-              <span className="mt-2 text-[11px] text-zinc-400">{timeAgo(item.created_at)}</span>
+              {freshTime(item.created_at) && <span className="mt-2 text-[11px] text-zinc-400">{freshTime(item.created_at)}</span>}
             </Link>
           ))}
         </div>

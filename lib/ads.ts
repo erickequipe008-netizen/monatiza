@@ -17,9 +17,10 @@ export const AD_SLOTS = {
   homeInFeed: "3964267790", // mesmo bloco horizontal nas faixas do meio da home (trocar se vier um bloco próprio)
   homeSidebar1: "5958528244", // "bloco 01 - lateral Monatiza" (lateral da home, 1º espaço)
   homeSidebar2: "5328807008", // "Bloco de anuncio 02 - lado monatiza" (lateral da home, 2º espaço)
-  articleInline: "",  // dentro do corpo da matéria (após a introdução)
-  articleSidebar: "", // barra lateral fixa da matéria
-  articleBottom: "",  // fim da matéria, antes dos relacionados
+  articleInline: "3964267790",  // dentro do corpo da matéria (bloco horizontal)
+  articleSidebar: "5958528244", // lateral direita da matéria (bloco 01 - lateral)
+  articleSidebar2: "5328807008", // coluna esquerda / 2º espaço da lateral (bloco 02 - lado)
+  articleBottom: "3964267790",  // fim da matéria, antes dos relacionados (bloco horizontal)
   categoryTop: "",    // topo das páginas de categoria
 } as const;
 
