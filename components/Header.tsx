@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import ColumnistEnterButton from "@/components/colunistas/ColumnistEnterButton";
 import { useState } from "react";
 
-import { Menu, Search, Moon, Sun, X, ChevronRight } from "lucide-react";
+import { Menu, Search, X, ChevronRight } from "lucide-react";
 
 import { NAV_ITEMS } from "@/lib/categories";
 import { iconFor } from "@/components/iconMap";
@@ -15,7 +15,6 @@ export default function Header() {
   const pathname = usePathname();
   const { isSubscriber } = useSubscriber();
 
-  const [darkMode, setDarkMode] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -33,56 +32,44 @@ export default function Header() {
       {/* HEADER */}
       <header className="fixed top-0 left-0 w-full z-50 bg-black text-white border-b border-zinc-800">
         {/* TOPO */}
-        <div className="max-w-[1600px] mx-auto h-[64px] md:h-[78px] px-4 md:px-5 flex items-center justify-between">
+        {/* grade de 3 colunas iguais nas laterais: o logo fica sempre no centro exato,
+            independentemente do que aparecer à esquerda ou à direita */}
+        <div className="max-w-[1600px] mx-auto h-[64px] md:h-[78px] px-4 md:px-5 grid grid-cols-[1fr_auto_1fr] items-center">
           {/* ESQUERDA — botão do menu */}
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Abrir menu"
-            className="flex items-center gap-2 -ml-2 px-2.5 py-2 rounded-md hover:bg-white/10 transition"
+            className="justify-self-start flex items-center gap-2 -ml-2 px-2.5 py-2 rounded-full hover:bg-white/10 transition"
           >
             <Menu size={24} />
             <span className="hidden sm:inline text-[13px] font-semibold tracking-wide">Menu</span>
           </button>
 
           {/* LOGO */}
-          <Link href="/">
+          <Link href="/" className="justify-self-center">
             <h1 className="text-[24px] md:text-[42px] font-serif font-black tracking-tight">
               monatiza
             </h1>
           </Link>
 
-          {/* MOBILE SEARCH */}
-          <button
-            onClick={() => setSearchOpen(true)}
-            aria-label="Buscar"
-            className="hover:opacity-70 transition md:hidden"
-          >
-            <Search size={22} />
-          </button>
-
-          {/* DESKTOP RIGHT */}
-          <div className="hidden md:flex items-center gap-5">
-            <button onClick={() => setSearchOpen(true)} aria-label="Buscar" className="hover:opacity-70 transition">
-              <Search size={20} />
-            </button>
-
-            <button
-              onClick={() => setDarkMode(!darkMode)}
-              aria-label="Alterar tema"
-              className="hover:opacity-70 transition"
-            >
-              {darkMode ? <Sun size={22} /> : <Moon size={22} />}
-            </button>
-
+          {/* DIREITA — ações compactas (a busca fica também dentro do menu) */}
+          <div className="justify-self-end flex items-center gap-2 md:gap-2.5">
             {onColumnists && (
-              <ColumnistEnterButton className="rounded-full bg-white text-black px-5 py-2.5 text-[14px] font-semibold hover:bg-zinc-200 transition" />
+              <ColumnistEnterButton className="hidden md:inline-flex items-center h-9 rounded-full bg-white text-black px-4 text-[13px] font-semibold hover:bg-zinc-200 transition" />
             )}
             <Link
               href={accountHref}
-              className="border border-white px-5 py-3 text-[14px] font-semibold hover:bg-white hover:text-black transition"
+              className="hidden md:inline-flex items-center h-9 rounded-full border border-white/40 px-4 text-[13px] font-semibold hover:bg-white hover:text-black hover:border-white transition"
             >
               {accountLabel}
             </Link>
+            <button
+              onClick={() => setSearchOpen(true)}
+              aria-label="Buscar"
+              className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-white/10 transition"
+            >
+              <Search size={18} />
+            </button>
           </div>
         </div>
 
@@ -129,6 +116,28 @@ export default function Header() {
               </button>
             </div>
 
+            {/* busca */}
+            <form
+              className="px-5 pt-5 shrink-0"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = searchQuery.trim();
+                if (q) window.location.href = `/busca?q=${encodeURIComponent(q)}`;
+              }}
+            >
+              <label className="flex items-center gap-3 h-12 rounded-full bg-white/[0.07] px-4 focus-within:bg-white/[0.12] transition">
+                <Search size={18} className="text-zinc-400 shrink-0" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Pesquisar na Monatiza"
+                  aria-label="Pesquisar"
+                  className="flex-1 bg-transparent text-[15px] text-white placeholder:text-zinc-500 outline-none"
+                />
+              </label>
+            </form>
+
             {/* categorias (rolável) */}
             <nav className="flex-1 overflow-y-auto px-3 py-4">
               <p className="px-3 text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-2">
@@ -157,25 +166,18 @@ export default function Header() {
               })}
             </nav>
 
-            {/* rodapé do menu: tema + assinar */}
+            {/* rodapé do menu: acesso do colunista + assinar */}
             <div className="border-t border-zinc-800 p-5 space-y-3 shrink-0">
-              <button
-                onClick={() => setDarkMode(!darkMode)}
-                className="flex items-center gap-3 w-full text-left text-sm text-zinc-300 hover:text-white transition py-1"
-              >
-                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
-                Alterar tema
-              </button>
               {onColumnists && (
                 <ColumnistEnterButton
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full border border-zinc-600 py-3.5 text-center text-sm font-bold hover:bg-white/10 transition"
+                  className="block w-full rounded-full border border-zinc-600 py-3 text-center text-sm font-semibold hover:bg-white/10 transition"
                 />
               )}
               <Link
                 href={accountHref}
                 onClick={() => setMenuOpen(false)}
-                className="block w-full bg-red-600 py-3.5 text-center text-sm font-bold hover:bg-red-700 transition"
+                className="block w-full rounded-full bg-red-600 py-3 text-center text-sm font-semibold hover:bg-red-700 transition"
               >
                 {accountLabel}
               </Link>
