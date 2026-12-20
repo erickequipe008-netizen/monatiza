@@ -71,7 +71,7 @@ function CreditosInner() {
     <main className="max-w-4xl mx-auto px-4 md:px-6 py-8 md:py-10">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-black text-[#0b0b0c]">Créditos</h1>
+          <h1 className="text-2xl font-semibold text-[#1b1b1d]">Créditos</h1>
           <p className="text-sm text-zinc-500 mt-1">
             {isColumnist
               ? `Seu ${COLUMNIST_PLANS[colPlan!.plan]?.name ?? "plano de colunista"} renova seus créditos todo mês. Para publicar além do limite, adquira um dos pacotes abaixo.`
@@ -79,7 +79,7 @@ function CreditosInner() {
           </p>
         </div>
         <span className="text-sm text-zinc-600 bg-white border border-[#E8E6E1] px-4 py-2 rounded-full">
-          Saldo atual: <strong className="text-[#0b0b0c]">{balance ?? "…"}</strong>
+          Saldo atual: <strong className="text-[#1b1b1d]">{balance ?? "…"}</strong>
         </span>
       </div>
 
@@ -87,7 +87,7 @@ function CreditosInner() {
         <div className="rounded-2xl border border-[#E8E6E1] bg-white px-4 py-3 text-sm text-zinc-600 mb-5">
           Você ainda não tem um plano de colunista. Os planos mensais liberam créditos de publicação
           automaticamente todo mês, a partir de R$ 50/mês.{" "}
-          <a href="/colunistas#planos" className="font-bold text-[#0b0b0c] underline">
+          <a href="/colunistas#planos" className="font-bold text-[#1b1b1d] underline">
             Conhecer os planos
           </a>
         </div>
@@ -107,16 +107,16 @@ function CreditosInner() {
           <div
             key={p.credits}
             className={`relative bg-white rounded-2xl p-6 border ${
-              p.highlight ? "border-[#0b0b0c] shadow-lg" : "border-[#E8E6E1]"
+              p.highlight ? "border-[#1b1b1d] shadow-lg" : "border-[#E8E6E1]"
             }`}
           >
             {p.highlight && (
-              <span className="absolute -top-3 left-6 bg-[#E0263B] text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full">
+              <span className="absolute -top-3 left-6 bg-[#E0263B] text-white text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full">
                 Popular
               </span>
             )}
-            <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">Pacote</p>
-            <p className="text-4xl font-black text-[#0b0b0c] mt-1">
+            <p className="text-[11px]  text-zinc-400">Pacote</p>
+            <p className="text-4xl font-semibold text-[#1b1b1d] mt-1">
               {p.credits}
               <span className="text-base font-semibold text-zinc-400"> créd.</span>
             </p>
@@ -127,10 +127,10 @@ function CreditosInner() {
             <button
               onClick={() => buy(p.credits)}
               disabled={buying !== null}
-              className={`mt-5 w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition disabled:opacity-50 ${
+              className={`mt-5 w-full flex items-center justify-center gap-2 py-3 rounded-full text-sm font-semibold transition disabled:opacity-50 ${
                 p.highlight
-                  ? "bg-[#0b0b0c] text-white hover:bg-[#E0263B]"
-                  : "border border-[#0b0b0c] text-[#0b0b0c] hover:bg-[#0b0b0c] hover:text-white"
+                  ? "bg-[#1b1b1d] text-white hover:bg-[#E0263B]"
+                  : "border border-[#1b1b1d] text-[#1b1b1d] hover:bg-[#1b1b1d] hover:text-white"
               }`}
             >
               {buying === p.credits ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={14} />}

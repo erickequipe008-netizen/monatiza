@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
-import { FileText, Clock3, CreditCard, CheckCircle2, Plus, PenLine } from "lucide-react";
+import { FileText, Clock3, CreditCard, CheckCircle2, Plus, PenLine, Mail, Phone } from "lucide-react";
+import { SUPPORT_EMAIL, SUPPORT_PHONE_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { COLUMNIST_PLANS, formatBRL } from "@/lib/columnist";
 
 interface Profile {
@@ -91,26 +92,63 @@ export default function DashboardHome() {
   }, []);
 
   if (loading) {
-    return <div className="p-10 text-sm text-zinc-400">Carregando…</div>;
+    return <div className="p-10 text-sm text-[#8a8b91]">Carregando…</div>;
   }
 
   const cards = [
-    { label: "Artigos publicados", value: stats.publicados, icon: FileText, accent: "#0b0b0c" },
-    { label: "Em análise", value: stats.pendentes, icon: Clock3, accent: "#F59E0B" },
-    { label: "Créditos disponíveis", value: stats.disponiveis, icon: CreditCard, accent: "#E0263B" },
-    { label: "Créditos utilizados", value: stats.usados, icon: CheckCircle2, accent: "#10B981" },
+    {
+      label: "Publicados",
+      value: stats.publicados,
+      icon: FileText,
+      hint: "Artigos seus que já estão no ar no site.",
+    },
+    {
+      label: "Em análise",
+      value: stats.pendentes,
+      icon: Clock3,
+      hint: "Enviados e em revisão pela Redação.",
+    },
+    {
+      label: "Créditos disponíveis",
+      value: stats.disponiveis,
+      icon: CreditCard,
+      hint: "Cada envio de artigo usa 1 crédito.",
+      accent: true,
+    },
+    {
+      label: "Créditos utilizados",
+      value: stats.usados,
+      icon: CheckCircle2,
+      hint: "Total de créditos já usados em envios.",
+    },
   ];
 
   const planCfg = colPlan ? COLUMNIST_PLANS[colPlan.plan] : null;
+  const status = colPlan?.status;
+  const statusLabel =
+    status === "active"
+      ? "Ativo"
+      : status === "pending"
+        ? "Aguardando pagamento"
+        : status === "past_due"
+          ? "Pagamento pendente"
+          : "Cancelado";
+  const statusCls =
+    status === "active"
+      ? "bg-emerald-50 text-emerald-700"
+      : status === "pending"
+        ? "bg-amber-50 text-amber-700"
+        : "bg-red-50 text-red-600";
+  const firstName = (profile?.name || "").split(" ")[0];
 
   return (
-    <main className="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-10 space-y-8">
+    <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12">
       {justJoined && (
-        <div className="rounded-2xl border border-green-200 bg-green-50 px-5 py-4 flex items-start gap-3">
-          <CheckCircle2 size={20} className="text-green-600 shrink-0 mt-0.5" />
-          <div className="text-sm text-green-800">
-            <p className="font-bold">Bem-vindo(a) ao programa de colunistas da Monatiza!</p>
-            <p className="mt-0.5">
+        <div className="mb-8 rounded-3xl bg-emerald-50 px-6 py-5 flex items-start gap-3">
+          <CheckCircle2 size={20} className="text-emerald-600 shrink-0 mt-0.5" />
+          <div className="text-sm text-emerald-900">
+            <p className="font-semibold">Bem-vindo(a) ao programa de colunistas da Monatiza!</p>
+            <p className="mt-0.5 text-emerald-800">
               Assim que o pagamento for confirmado, seus créditos do mês são liberados automaticamente aqui —
               isso leva alguns instantes. Recarregue a página se ainda não apareceram.
             </p>
@@ -118,130 +156,212 @@ export default function DashboardHome() {
         </div>
       )}
 
-      {/* Plano de colunista */}
-      {planCfg && (
-        <div className="bg-white border border-[#E8E6E1] rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-[#b8862f]/10 text-[#b8862f] flex items-center justify-center shrink-0">
-              <PenLine size={20} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">Seu plano de colunista</p>
-              <p className="font-black text-[#0b0b0c]">
-                {planCfg.name} · {formatBRL(paidAmount ?? planCfg.amount)}/mês
-              </p>
-              <p className="text-xs text-zinc-500">
-                {planCfg.credits} créditos de publicação por mês, renovados a cada mensalidade
-              </p>
-            </div>
-          </div>
-          <span
-            className={`text-xs font-bold px-3 py-1.5 rounded-full ${
-              colPlan?.status === "active"
-                ? "bg-green-50 text-green-700 border border-green-200"
-                : colPlan?.status === "pending"
-                  ? "bg-amber-50 text-amber-700 border border-amber-200"
-                  : "bg-red-50 text-red-600 border border-red-200"
-            }`}
-          >
-            {colPlan?.status === "active"
-              ? "Ativo"
-              : colPlan?.status === "pending"
-                ? "Aguardando pagamento"
-                : colPlan?.status === "past_due"
-                  ? "Pagamento pendente"
-                  : "Cancelado"}
-          </span>
-        </div>
-      )}
-
-      {/* Perfil */}
-      <div className="bg-white border border-[#E8E6E1] rounded-2xl p-6 flex items-center gap-5">
+      {/* Saudação */}
+      <section className="flex flex-col sm:flex-row sm:items-center gap-5 mb-10">
         {profile?.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={profile.avatarUrl} alt={profile.name} className="w-16 h-16 rounded-2xl object-cover" />
+          <img src={profile.avatarUrl} alt={profile.name} className="w-16 h-16 rounded-full object-cover" />
         ) : (
-          <div className="w-16 h-16 rounded-2xl bg-[#0b0b0c] text-white flex items-center justify-center text-xl font-black">
+          <div className="w-16 h-16 rounded-full bg-[#1b1b1d] text-white flex items-center justify-center text-xl font-semibold">
             {(profile?.name || "M").charAt(0).toUpperCase()}
           </div>
         )}
-        <div className="min-w-0">
-          <h1 className="text-2xl font-black text-[#0b0b0c] leading-tight truncate">{profile?.name}</h1>
-          <p className="text-sm text-zinc-500 truncate">{profile?.email}</p>
-          {profile?.createdAt && (
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Na Monatiza desde {new Date(profile.createdAt).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
-            </p>
-          )}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[28px] md:text-[34px] font-medium tracking-[-0.03em] leading-tight text-[#1b1b1d] truncate">
+            Olá, {firstName || profile?.name}
+          </h1>
+          <p className="text-[14px] text-[#6b6c72] truncate">
+            {profile?.email}
+            {profile?.createdAt && (
+              <>
+                {" · "}Na Monatiza desde{" "}
+                {new Date(profile.createdAt).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+              </>
+            )}
+          </p>
         </div>
-      </div>
+      </section>
 
-      {/* Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {cards.map((c) => {
-          const Icon = c.icon;
-          return (
-            <div key={c.label} className="bg-white border border-[#E8E6E1] rounded-2xl p-5">
-              <div className="flex items-center justify-between mb-3">
-                <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">{c.label}</p>
-                <Icon size={16} style={{ color: c.accent }} />
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 lg:gap-8 items-start">
+        {/* COLUNA PRINCIPAL */}
+        <div className="space-y-6 min-w-0">
+          {/* Plano de colunista */}
+          {planCfg && (
+            <section className="bg-white rounded-3xl p-6 md:p-7 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-12 h-12 rounded-full bg-[#fdecea] text-[#E0263B] flex items-center justify-center shrink-0">
+                  <PenLine size={19} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[12px] text-[#8a8b91]">Seu plano de colunista</p>
+                  <p className="text-[17px] font-semibold text-[#1b1b1d]">
+                    {planCfg.name} · {formatBRL(paidAmount ?? planCfg.amount)}/mês
+                  </p>
+                  <p className="text-[13px] text-[#6b6c72]">
+                    {planCfg.credits} créditos de publicação por mês, renovados a cada mensalidade
+                  </p>
+                </div>
               </div>
-              <p className="text-4xl font-black leading-none" style={{ color: c.accent }}>
-                {c.value}
-              </p>
-            </div>
-          );
-        })}
-      </div>
+              <span className={`text-[12px] font-semibold px-3 py-1.5 rounded-full ${statusCls}`}>{statusLabel}</span>
+            </section>
+          )}
 
-      {/* Ações */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {stats.disponiveis > 0 ? (
-          <Link
-            href="/dashboard/novo"
-            className="group bg-[#0b0b0c] rounded-2xl px-6 py-5 flex items-center justify-between hover:bg-[#E0263B] transition-colors"
-          >
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-white/40 mb-1">Publicar</p>
-              <p className="text-white font-bold">Nova publicação</p>
+          {/* Números */}
+          <section>
+            <h2 className="text-[13px] font-medium text-[#8a8b91] mb-3 px-1">Seus números</h2>
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
+              {cards.map((c) => {
+                const Icon = c.icon;
+                return (
+                  <div key={c.label} className="bg-white rounded-3xl p-5 flex flex-col">
+                    <div className="flex items-start gap-2 text-[#6b6c72] min-h-[40px]">
+                      <Icon size={15} className={`mt-[3px] shrink-0 ${c.accent ? "text-[#E0263B]" : ""}`} />
+                      <p className="text-[13px] font-medium leading-snug">{c.label}</p>
+                    </div>
+                    <p
+                      className={`mt-2 text-[40px] font-medium tracking-[-0.03em] leading-none ${
+                        c.accent ? "text-[#E0263B]" : "text-[#1b1b1d]"
+                      }`}
+                    >
+                      {c.value}
+                    </p>
+                    <p className="mt-3 text-[12px] leading-snug text-[#8a8b91]">{c.hint}</p>
+                  </div>
+                );
+              })}
             </div>
-            <Plus size={20} className="text-white" />
-          </Link>
-        ) : colPlan?.status === "active" ? (
-          <Link
-            href="/dashboard/creditos"
-            className="group bg-[#E0263B] rounded-2xl px-6 py-5 flex items-center justify-between hover:opacity-90 transition"
-          >
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-white/60 mb-1">Sem créditos este mês</p>
-              <p className="text-white font-bold">Adquirir créditos adicionais</p>
-            </div>
-            <CreditCard size={20} className="text-white" />
-          </Link>
-        ) : (
-          <Link
-            href="/colunistas#planos"
-            className="group bg-[#E0263B] rounded-2xl px-6 py-5 flex items-center justify-between hover:opacity-90 transition"
-          >
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-white/60 mb-1">Sem plano ativo</p>
-              <p className="text-white font-bold">Escolher um plano de colunista</p>
-            </div>
-            <PenLine size={20} className="text-white" />
-          </Link>
-        )}
+          </section>
 
-        <Link
-          href="/dashboard/publicacoes"
-          className="group bg-white border border-[#E8E6E1] rounded-2xl px-6 py-5 flex items-center justify-between hover:border-[#0b0b0c] transition-colors"
-        >
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-zinc-400 mb-1">Arquivo</p>
-            <p className="text-[#0b0b0c] font-bold">Minhas publicações</p>
-          </div>
-          <FileText size={20} className="text-zinc-400" />
-        </Link>
+          {/* Ações */}
+          <section className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+            {stats.disponiveis > 0 ? (
+              <Link
+                href="/dashboard/novo"
+                className="group bg-[#1b1b1d] rounded-3xl px-6 py-6 flex items-center justify-between hover:bg-black transition-colors"
+              >
+                <div>
+                  <p className="text-[12px] text-white/50 mb-1">Publicar</p>
+                  <p className="text-white text-[17px] font-semibold">Nova publicação</p>
+                </div>
+                <span className="w-10 h-10 rounded-full bg-white/10 group-hover:bg-[#E0263B] flex items-center justify-center transition">
+                  <Plus size={20} className="text-white" />
+                </span>
+              </Link>
+            ) : colPlan?.status === "active" ? (
+              <Link
+                href="/dashboard/creditos"
+                className="group bg-[#E0263B] rounded-3xl px-6 py-6 flex items-center justify-between hover:opacity-90 transition"
+              >
+                <div>
+                  <p className="text-[12px] text-white/70 mb-1">Sem créditos este mês</p>
+                  <p className="text-white text-[17px] font-semibold">Adquirir créditos adicionais</p>
+                </div>
+                <CreditCard size={20} className="text-white" />
+              </Link>
+            ) : (
+              <Link
+                href="/colunistas#planos"
+                className="group bg-[#E0263B] rounded-3xl px-6 py-6 flex items-center justify-between hover:opacity-90 transition"
+              >
+                <div>
+                  <p className="text-[12px] text-white/70 mb-1">Sem plano ativo</p>
+                  <p className="text-white text-[17px] font-semibold">Escolher um plano de colunista</p>
+                </div>
+                <PenLine size={20} className="text-white" />
+              </Link>
+            )}
+
+            <Link
+              href="/dashboard/publicacoes"
+              className="group bg-white rounded-3xl px-6 py-6 flex items-center justify-between hover:shadow-[0_12px_30px_-18px_rgba(20,20,25,.35)] transition"
+            >
+              <div>
+                <p className="text-[12px] text-[#8a8b91] mb-1">Arquivo</p>
+                <p className="text-[#1b1b1d] text-[17px] font-semibold">Minhas publicações</p>
+              </div>
+              <span className="w-10 h-10 rounded-full bg-[#f4f4f2] flex items-center justify-center">
+                <FileText size={18} className="text-[#6b6c72]" />
+              </span>
+            </Link>
+          </section>
+        </div>
+
+        {/* COLUNA LATERAL — diretrizes e suporte */}
+        <aside className="space-y-6">
+          <section className="bg-white rounded-3xl p-6">
+            <p className="text-[12px] font-semibold text-[#E0263B]">Diretrizes</p>
+            <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.01em] text-[#1b1b1d]">Como criar seu artigo</h2>
+            <ol className="mt-5 space-y-4">
+              {GUIDE.map((g, i) => (
+                <li key={g.title} className="flex gap-3">
+                  <span className="w-6 h-6 shrink-0 rounded-full bg-[#f4f4f2] text-[12px] font-semibold text-[#1b1b1d] flex items-center justify-center">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="text-[14px] font-semibold text-[#1b1b1d]">{g.title}</p>
+                    <p className="text-[13px] leading-relaxed text-[#6b6c72]">{g.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-5 pt-5 border-t border-black/[0.06]">
+              <p className="text-[13px] font-semibold text-[#1b1b1d] mb-2">Regras editoriais</p>
+              <ul className="space-y-1.5 text-[13px] leading-relaxed text-[#6b6c72]">
+                {RULES.map((r) => (
+                  <li key={r} className="flex gap-2">
+                    <span className="text-[#E0263B]">·</span>
+                    {r}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/colunistas#termos" className="inline-block mt-3 text-[13px] font-semibold text-[#E0263B] hover:underline">
+                Ver termos completos
+              </Link>
+            </div>
+          </section>
+
+          <section className="bg-white rounded-3xl p-6">
+            <p className="text-[12px] font-semibold text-[#8a8b91]">Suporte ao colunista</p>
+            <h2 className="mt-1 text-[17px] font-semibold text-[#1b1b1d]">Ficou com alguma dúvida?</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-[#6b6c72]">
+              Fale com a Redação pelo e-mail ou WhatsApp.
+            </p>
+            <div className="mt-4 space-y-2">
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="flex items-center gap-3 rounded-2xl bg-[#f4f4f2] px-4 py-3 text-[14px] font-medium text-[#1b1b1d] hover:bg-[#ecebe8] transition"
+              >
+                <Mail size={16} className="text-[#6b6c72]" /> {SUPPORT_EMAIL}
+              </a>
+              <a
+                href={supportWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-2xl bg-[#f4f4f2] px-4 py-3 text-[14px] font-medium text-[#1b1b1d] hover:bg-[#ecebe8] transition"
+              >
+                <Phone size={16} className="text-[#6b6c72]" /> {SUPPORT_PHONE_DISPLAY}
+              </a>
+            </div>
+          </section>
+        </aside>
       </div>
     </main>
   );
 }
+
+// Passo a passo da criação de artigo (reflete o formulário de "Nova publicação" e o fluxo de revisão).
+const GUIDE = [
+  { title: "Título e resumo", text: "Um título claro e um resumo de até 160 caracteres, exibido na listagem." },
+  { title: "Categoria e capa", text: "Escolha a editoria e envie uma imagem de capa com o crédito do autor ou da fonte." },
+  { title: "Texto", text: "Escreva o artigo no editor. Cite fontes, dados e veículos sempre que usar informações de terceiros." },
+  { title: "Envio para análise", text: "Cada envio usa 1 crédito. A Redação revisa e aprova ou pede ajustes antes da publicação." },
+  { title: "Publicação", text: "Aprovado, o artigo vai ao ar assinado por você e pode ser divulgado nas redes da Monatiza." },
+];
+
+// Resumo dos termos do colaborador (texto completo em /colunistas#termos).
+const RULES = [
+  "Conteúdo de sua autoria ou com a fonte original citada.",
+  "Fotos e ilustrações sempre com o nome do autor ou da fonte.",
+  "Sem conteúdo pornográfico, racista, apologista ou que exponha terceiros.",
+  "A Redação pode editar ou recusar qualquer material enviado.",
+];

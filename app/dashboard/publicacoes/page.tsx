@@ -81,39 +81,39 @@ export default function MinhasPublicacoes() {
         </div>
       )}
 
-      <h1 className="text-2xl font-black text-[#0b0b0c] mb-1">Minhas publicações</h1>
+      <h1 className="text-2xl font-semibold text-[#1b1b1d] mb-1">Minhas publicações</h1>
       <p className="text-sm text-zinc-500 mb-5">Acompanhe o status de cada matéria enviada.</p>
 
       {/* Resumo de publicações do mês */}
-      <div className="bg-white border border-[#E8E6E1] rounded-2xl px-5 py-4 mb-6 flex flex-wrap items-center gap-x-8 gap-y-3">
+      <div className="bg-white rounded-3xl px-5 py-4 mb-6 flex flex-wrap items-center gap-x-8 gap-y-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">Publicações disponíveis</p>
-          <p className="text-2xl font-black" style={{ color: credits.balance > 0 ? "#0b0b0c" : "#E0263B" }}>
+          <p className="text-[11px]  text-zinc-400">Publicações disponíveis</p>
+          <p className="text-2xl font-semibold" style={{ color: credits.balance > 0 ? "#1b1b1d" : "#E0263B" }}>
             {loading ? "…" : credits.balance}
           </p>
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">Utilizadas</p>
-          <p className="text-2xl font-black text-zinc-500">{loading ? "…" : credits.total_used}</p>
+          <p className="text-[11px]  text-zinc-400">Utilizadas</p>
+          <p className="text-2xl font-semibold text-zinc-500">{loading ? "…" : credits.total_used}</p>
         </div>
         {planName && (
           <div>
-            <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">Plano</p>
-            <p className="text-sm font-bold text-[#0b0b0c] mt-1.5">{planName}</p>
+            <p className="text-[11px]  text-zinc-400">Plano</p>
+            <p className="text-sm font-bold text-[#1b1b1d] mt-1.5">{planName}</p>
           </div>
         )}
         <div className="ml-auto">
           {!loading && credits.balance > 0 ? (
             <Link
               href="/dashboard/novo"
-              className="inline-flex items-center gap-2 bg-[#0b0b0c] text-white px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-[#E0263B] transition"
+              className="inline-flex items-center gap-2 bg-[#1b1b1d] text-white px-4 py-2.5 rounded-full text-sm font-bold hover:bg-[#E0263B] transition"
             >
               <PenLine size={15} /> Nova publicação
             </Link>
           ) : !loading ? (
             <Link
               href="/dashboard/creditos"
-              className="inline-flex items-center gap-2 bg-[#E0263B] text-white px-4 py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition"
+              className="inline-flex items-center gap-2 bg-[#E0263B] text-white px-4 py-2.5 rounded-full text-sm font-bold hover:opacity-90 transition"
             >
               <CreditCard size={15} /> Suas publicações do mês acabaram — adquirir mais
             </Link>
@@ -124,14 +124,14 @@ export default function MinhasPublicacoes() {
       {loading ? (
         <p className="text-sm text-zinc-400">Carregando…</p>
       ) : articles.length === 0 ? (
-        <div className="bg-white border border-[#E8E6E1] rounded-2xl p-10 text-center">
+        <div className="bg-white rounded-3xl p-10 text-center">
           <p className="text-zinc-500 font-semibold">Você ainda não enviou nenhuma publicação.</p>
-          <Link href="/dashboard/novo" className="inline-block mt-4 bg-[#0b0b0c] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-[#E0263B] transition">
+          <Link href="/dashboard/novo" className="inline-block mt-4 bg-[#1b1b1d] text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-[#E0263B] transition">
             Nova publicação
           </Link>
         </div>
       ) : (
-        <div className="bg-white border border-[#E8E6E1] rounded-2xl overflow-hidden">
+        <div className="bg-white rounded-3xl overflow-hidden">
           <table className="w-full text-left">
             <thead>
               <tr className="text-[11px] uppercase tracking-wide text-zinc-400 border-b border-[#E8E6E1]">
@@ -147,7 +147,7 @@ export default function MinhasPublicacoes() {
                 const s = STATUS[a.status] || STATUS.em_analise;
                 return (
                   <tr key={a.id} className="border-b border-[#F0EFEC] last:border-0">
-                    <td className="px-5 py-4 font-semibold text-[#0b0b0c] max-w-[280px] truncate">{a.title}</td>
+                    <td className="px-5 py-4 font-semibold text-[#1b1b1d] max-w-[280px] truncate">{a.title}</td>
                     <td className="px-5 py-4 text-sm text-zinc-500 hidden sm:table-cell">{a.category}</td>
                     <td className="px-5 py-4 text-sm text-zinc-400 hidden sm:table-cell">
                       {new Date(a.created_at).toLocaleDateString("pt-BR")}

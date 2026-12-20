@@ -12,13 +12,13 @@ interface PendingChange {
   sentTo: string;
 }
 
-const cardCls = "bg-white border border-[#E8E6E1] rounded-2xl overflow-hidden";
-const headCls = "px-5 py-3.5 border-b border-[#E8E6E1] bg-[#fafafa]";
-const labelCls = "block text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-400 mb-1.5";
+const cardCls = "bg-white rounded-3xl overflow-hidden";
+const headCls = "px-5 py-3.5 border-b border-black/[0.06]";
+const labelCls = "block text-[11px] font-bold  text-zinc-400 mb-1.5";
 const inputCls =
-  "w-full rounded-xl border border-[#E8E6E1] bg-white px-3.5 py-2.5 text-sm text-[#0b0b0c] outline-none focus:border-[#0b0b0c] transition";
+  "w-full rounded-2xl border border-transparent bg-[#f4f4f2] px-4 py-3 text-sm text-[#1b1b1d] outline-none focus:bg-white focus:border-[#E0263B]/40 transition";
 const btnCls =
-  "inline-flex items-center gap-2 rounded-xl bg-[#0b0b0c] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#E0263B] transition disabled:opacity-40 disabled:cursor-not-allowed";
+  "inline-flex items-center gap-2 rounded-full bg-[#1b1b1d] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#E0263B] transition disabled:opacity-40 disabled:cursor-not-allowed";
 
 export default function PerfilColunista() {
   const [loading, setLoading] = useState(true);
@@ -131,7 +131,7 @@ export default function PerfilColunista() {
   return (
     <main className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-10 space-y-5">
       <div>
-        <h1 className="text-2xl font-black text-[#0b0b0c] mb-1">Perfil</h1>
+        <h1 className="text-2xl font-semibold text-[#1b1b1d] mb-1">Perfil</h1>
         <p className="text-sm text-zinc-500">Gerencie seus dados de colunista e de acesso ao painel.</p>
       </div>
 
@@ -145,7 +145,7 @@ export default function PerfilColunista() {
       {/* Nome */}
       <section className={cardCls}>
         <div className={headCls}>
-          <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0b0b0c]">Nome de colunista</span>
+          <span className="text-[11px] font-bold  text-[#1b1b1d]">Nome de colunista</span>
         </div>
         <div className="p-5 flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[220px]">
@@ -163,12 +163,12 @@ export default function PerfilColunista() {
       {/* E-mail */}
       <section className={cardCls}>
         <div className={headCls}>
-          <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0b0b0c]">E-mail de acesso</span>
+          <span className="text-[11px] font-bold  text-[#1b1b1d]">E-mail de acesso</span>
         </div>
         <div className="p-5 space-y-4">
           <div>
             <label className={labelCls}>E-mail atual</label>
-            <input className={`${inputCls} bg-[#F7F6F3] text-zinc-500`} value={email} readOnly />
+            <input className={`${inputCls} bg-[#f4f4f2] text-zinc-500`} value={email} readOnly />
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[220px]">
@@ -197,7 +197,7 @@ export default function PerfilColunista() {
       {/* Senha */}
       <section className={cardCls}>
         <div className={headCls}>
-          <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0b0b0c]">Senha</span>
+          <span className="text-[11px] font-bold  text-[#1b1b1d]">Senha</span>
         </div>
         <div className="p-5 space-y-3">
           <div className="flex flex-wrap items-end gap-3">
@@ -234,7 +234,7 @@ export default function PerfilColunista() {
           <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <p className="font-black text-[#0b0b0c]">Confirme com o código</p>
+                <p className="font-semibold text-[#1b1b1d]">Confirme com o código</p>
                 <p className="mt-1 text-xs text-zinc-500">
                   Enviamos um código de 6 dígitos para <b>{pending.sentTo}</b>. Ele expira em 10 minutos.
                 </p>
@@ -242,7 +242,7 @@ export default function PerfilColunista() {
               <button
                 onClick={() => setPending(null)}
                 aria-label="Cancelar"
-                className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-[#0b0b0c]"
+                className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-[#1b1b1d]"
               >
                 <X size={16} />
               </button>
@@ -251,7 +251,7 @@ export default function PerfilColunista() {
               autoFocus
               inputMode="numeric"
               maxLength={6}
-              className="w-full rounded-xl border border-[#E8E6E1] px-4 py-3 text-center text-2xl font-black tracking-[0.5em] outline-none focus:border-[#0b0b0c]"
+              className="w-full rounded-xl border border-[#E8E6E1] px-4 py-3 text-center text-2xl font-semibold tracking-[0.5em] outline-none focus:border-[#1b1b1d]"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             />
@@ -259,7 +259,7 @@ export default function PerfilColunista() {
             <div className="mt-4 flex items-center justify-between gap-3">
               <button
                 onClick={() => requestChange(pending.purpose)}
-                className="text-xs font-semibold text-zinc-500 hover:text-[#0b0b0c]"
+                className="text-xs font-semibold text-zinc-500 hover:text-[#1b1b1d]"
               >
                 Reenviar código
               </button>

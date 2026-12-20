@@ -22,12 +22,12 @@ const CATEGORIES = [
   "Revista",
 ];
 
-const cardCls = "bg-white border border-[#E8E6E1] rounded-2xl overflow-hidden";
-const headCls = "px-5 py-3.5 border-b border-[#E8E6E1] bg-[#fafafa] flex items-center justify-between";
-const cardLabelCls = "text-[11px] font-bold uppercase tracking-[0.1em] text-[#0b0b0c]";
-const labelCls = "block text-[11px] font-semibold text-zinc-400 uppercase tracking-[0.08em] mb-1.5";
+const cardCls = "bg-white rounded-3xl overflow-hidden";
+const headCls = "px-5 py-3.5 border-b border-black/[0.06] flex items-center justify-between";
+const cardLabelCls = "text-[11px] font-bold  text-[#1b1b1d]";
+const labelCls = "block text-[11px] font-semibold text-zinc-400  mb-1.5";
 const inputCls =
-  "w-full rounded-xl border border-[#E8E6E1] bg-white px-3.5 py-2.5 text-sm text-[#0b0b0c] outline-none focus:border-[#0b0b0c] transition";
+  "w-full rounded-2xl border border-transparent bg-[#f4f4f2] px-4 py-3 text-sm text-[#1b1b1d] outline-none focus:bg-white focus:border-[#E0263B]/40 transition";
 
 export default function NovaPublicacao() {
   const router = useRouter();
@@ -140,15 +140,15 @@ export default function NovaPublicacao() {
   if (credits <= 0) {
     return (
       <main className="max-w-2xl mx-auto px-4 md:px-6 py-12">
-        <div className="bg-white border border-[#E8E6E1] rounded-2xl p-10 text-center">
+        <div className="bg-white rounded-3xl p-10 text-center">
           <Lock size={36} className="mx-auto text-zinc-300 mb-4" />
-          <h1 className="text-xl font-black text-[#0b0b0c]">Suas publicações do mês acabaram</h1>
+          <h1 className="text-xl font-semibold text-[#1b1b1d]">Suas publicações do mês acabaram</h1>
           <p className="text-sm text-zinc-500 mt-2">
             Adquira publicações adicionais para enviar uma nova matéria agora, ou aguarde a renovação do seu plano.
           </p>
           <Link
             href="/dashboard/creditos"
-            className="inline-block mt-6 bg-[#0b0b0c] text-white px-6 py-3 rounded-xl text-sm font-semibold hover:bg-[#E0263B] transition"
+            className="inline-block mt-6 bg-[#1b1b1d] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-[#E0263B] transition"
           >
             Adquirir publicações
           </Link>
@@ -162,7 +162,7 @@ export default function NovaPublicacao() {
   return (
     <main className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-10">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-black text-[#0b0b0c]">Nova publicação</h1>
+        <h1 className="text-2xl font-semibold text-[#1b1b1d]">Nova publicação</h1>
         <span className="text-xs text-zinc-500 bg-white border border-[#E8E6E1] px-3 py-1 rounded-full">
           {credits} publicaç{credits > 1 ? "ões" : "ão"} disponíve{credits > 1 ? "is" : "l"}
         </span>
@@ -245,7 +245,7 @@ export default function NovaPublicacao() {
               className="mt-0.5 h-4 w-4 accent-[#E0263B]"
             />
             <span>
-              <span className="block text-[13px] font-bold text-[#0b0b0c]">Matéria premium (somente assinantes)</span>
+              <span className="block text-[13px] font-bold text-[#1b1b1d]">Matéria premium (somente assinantes)</span>
               <span className="block text-[12px] text-zinc-500">
                 Visitantes veem só a prévia + convite para assinar; assinantes leem completa e sem anúncios.
               </span>
@@ -273,14 +273,14 @@ export default function NovaPublicacao() {
           <button
             type="button"
             onClick={() => router.push("/dashboard")}
-            className="rounded-xl border border-[#E8E6E1] bg-white px-5 py-3 text-sm font-semibold text-zinc-600 hover:border-[#0b0b0c] transition"
+            className="rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-semibold text-zinc-600 hover:border-[#1b1b1d] transition"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="flex items-center gap-2 rounded-xl bg-[#E0263B] px-7 py-3 text-sm font-bold text-white hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 rounded-full bg-[#E0263B] px-7 py-3 text-sm font-bold text-white hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy && <Loader2 size={14} className="animate-spin" />}
             {uploading ? "Enviando imagem…" : sending ? "Enviando…" : "Enviar para análise"}

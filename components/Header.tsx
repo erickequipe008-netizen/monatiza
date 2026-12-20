@@ -21,8 +21,6 @@ export default function Header() {
 
   const accountHref = isSubscriber ? "/app" : "/assinantes";
   const accountLabel = isSubscriber ? "Minha conta" : "Assinar";
-  // atalho de acesso do colunista: somente na área de colunistas
-  const onColumnists = pathname === "/colunistas" || (pathname ?? "").startsWith("/colunistas/");
 
   return (
     <>
@@ -79,9 +77,8 @@ export default function Header() {
             >
               <Search size={22} />
             </button>
-            {onColumnists && (
-              <ColumnistEnterButton className="hidden lg:inline-flex items-center h-9 rounded-full bg-white text-black px-4 text-[13px] font-semibold hover:bg-zinc-200 transition" />
-            )}
+            {/* acesso do colunista em todas as páginas */}
+            <ColumnistEnterButton className="hidden lg:inline-flex items-center h-9 rounded-full bg-white text-black px-4 text-[13px] font-semibold hover:bg-zinc-200 transition" />
             <Link
               href={accountHref}
               aria-label={accountLabel}
@@ -184,12 +181,10 @@ export default function Header() {
 
             {/* rodapé do menu: acesso do colunista + assinar */}
             <div className="border-t border-zinc-800 p-5 space-y-3 shrink-0">
-              {onColumnists && (
-                <ColumnistEnterButton
-                  onClick={() => setMenuOpen(false)}
-                  className="block w-full rounded-full border border-zinc-600 py-3 text-center text-sm font-semibold hover:bg-white/10 transition"
-                />
-              )}
+              <ColumnistEnterButton
+                onClick={() => setMenuOpen(false)}
+                className="block w-full rounded-full border border-zinc-600 py-3 text-center text-sm font-semibold hover:bg-white/10 transition"
+              />
               <Link
                 href={accountHref}
                 onClick={() => setMenuOpen(false)}
