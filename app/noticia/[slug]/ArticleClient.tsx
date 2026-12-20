@@ -83,12 +83,49 @@ function ShareRow({
   copied,
   onCopy,
   size = 36,
+  pills = false,
 }: {
   links: ShareLink[];
   copied: boolean;
   onCopy: () => void;
   size?: number;
+  /** Botões com o nome da rede (padrão do topo da matéria). */
+  pills?: boolean;
 }) {
+  if (pills) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        {links.map((l) => (
+          <a
+            key={l.label}
+            href={l.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Compartilhar no ${l.label}`}
+            className={`${
+              l.label === "LinkedIn" ? "hidden sm:inline-flex" : "inline-flex"
+            } h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-white transition hover:opacity-90 md:h-9 md:px-3.5 md:text-[13px]`}
+            style={{ background: l.bg }}
+          >
+            <svg viewBox={l.icon.viewBox} width={14} height={14} fill="currentColor" aria-hidden="true">
+              <path d={l.icon.path} />
+            </svg>
+            {l.label}
+          </a>
+        ))}
+        <button
+          type="button"
+          onClick={onCopy}
+          aria-label="Copiar link"
+          title="Copiar link"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 text-zinc-600 transition hover:border-zinc-900 hover:text-zinc-900 md:h-9 md:w-9"
+        >
+          {copied ? <Check size={14} /> : <Link2 size={14} />}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center gap-2">
       {links.map((l) => (
@@ -237,8 +274,8 @@ export default function ArticleClient({
         <article className="mx-auto w-full min-w-0 max-w-[720px]">
 
           {/* Categoria + selo Premium */}
-          <div className="mb-3 flex items-center gap-3">
-            <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#dc2626]">
+          <div className="mb-2.5 flex items-center gap-3">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#dc2626] md:text-[13px]">
               {article.category}
             </span>
             {article.is_premium && (
@@ -249,77 +286,60 @@ export default function ArticleClient({
           </div>
 
           {/* Título */}
-          <h1 className="mb-4 font-serif text-[30px] font-black leading-[1.1] tracking-tight text-zinc-950 sm:text-[38px] md:text-[42px]">
+          <h1 className="mb-3 font-serif text-[25px] font-black leading-[1.12] tracking-tight text-zinc-950 sm:text-[34px] md:mb-4 md:text-[40px]">
             {article.title}
           </h1>
 
           {/* Linha fina */}
           {article.excerpt && (
-            <p className="mb-6 text-[17px] leading-[1.6] text-zinc-600 md:text-[19px]">
+            <p className="mb-5 font-serif text-[16px] leading-[1.5] text-zinc-500 md:mb-6 md:text-[19px]">
               {article.excerpt}
             </p>
           )}
 
-          {/* Autor + hora + compartilhar */}
-          <div className="mb-6 flex flex-col gap-4 border-y border-zinc-100 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              {article.author_avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={article.author_avatar} alt={authorName} className="h-10 w-10 rounded-full object-cover" />
-              ) : (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1b1b1b] text-[14px] font-bold text-white">
-                  {authorName.charAt(0).toUpperCase()}
-                </div>
-              )}
-              <div>
-                <p className="text-[14px] font-semibold leading-tight text-zinc-900">Por {authorName}</p>
-                <p className="mt-0.5 flex items-center gap-1 text-[12px] text-zinc-500">
-                  {published && (
-                    <time dateTime={toISO(article.created_at)} className="flex items-center gap-1">
-                      <Clock3 size={11} /> {published}
-                    </time>
-                  )}
-                </p>
-              </div>
-            </div>
-            <ShareRow links={shareLinks} copied={copied} onCopy={copyLink} />
+          {/* Autor + data */}
+          <div className="mb-4">
+            <p className="text-[14px] font-medium leading-tight text-[#dc2626] md:text-[15px]">{authorName}</p>
+            {published && (
+              <time dateTime={toISO(article.created_at)} className="mt-1 block text-[12.5px] text-zinc-500 md:text-[13px]">
+                {published}
+              </time>
+            )}
           </div>
+
+          {/* Compartilhar */}
+          <div className="mb-3">
+            <ShareRow links={shareLinks} copied={copied} onCopy={copyLink} pills />
+          </div>
+
+          {/* Siga a Monatiza no Google */}
+          <a
+            href="https://profile.google.com/@monatizabrazil?source=srp&token=bWlkOiAvZy8xMXAyYms4eHY0&pane_nb_mode=2&hl=pt-BR"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mb-6 flex h-10 w-full items-center justify-center gap-2.5 rounded-full border border-zinc-300 px-4 text-[13px] font-medium text-zinc-800 transition hover:border-zinc-900 sm:inline-flex sm:w-auto sm:px-5 md:h-11 md:text-[14px]"
+          >
+            <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true">
+              <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.81z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.92l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.72-4.95H1.27v3.1A12 12 0 0 0 12 24z" />
+              <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.62H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4.01-3.1z" />
+              <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4.01 3.1C6.22 6.88 8.87 4.77 12 4.77z" />
+            </svg>
+            Siga a Monatiza no Google
+          </a>
 
           {/* Imagem principal + crédito */}
           {article.image_url && (
-            <figure className="mb-8">
-              <div className="w-full overflow-hidden rounded-xl bg-zinc-100" style={{ aspectRatio: "16/9" }}>
+            <figure className="mb-7 md:mb-8">
+              <div className="w-full overflow-hidden rounded-lg bg-zinc-100 md:rounded-xl" style={{ aspectRatio: "16/9" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={article.image_url} alt={credit || article.title} className="h-full w-full object-cover" />
               </div>
               {(credit || article.image_caption) && (
-                <figcaption className="mt-2 text-[12.5px] leading-snug text-zinc-500">{credit || article.image_caption}</figcaption>
+                <figcaption className="mt-2 text-[12px] leading-snug text-zinc-500 md:text-[12.5px]">{credit || article.image_caption}</figcaption>
               )}
             </figure>
           )}
-
-          {/* ── Siga-nos no Google ── */}
-          <div className="mb-8 flex w-full flex-col items-start gap-2.5 rounded-xl bg-[#f6f6f7] px-4 py-3 sm:flex-row sm:items-center sm:gap-3">
-            <span className="font-serif text-[16px] font-semibold text-zinc-800">Siga-nos no</span>
-            <a
-              href="https://profile.google.com/@monatizabrazil?source=srp&token=bWlkOiAvZy8xMXAyYms4eHY0&pane_nb_mode=2&hl=pt-BR"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Seguir a Monatiza no Google"
-              className="flex max-w-full items-center transition hover:opacity-80"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/google-search-profile-badge.svg"
-                alt="Perfil da Monatiza na Pesquisa Google"
-                width="180"
-                height="46"
-                loading="eager"
-                decoding="async"
-                className="block h-auto max-h-[40px] w-auto max-w-full"
-              />
-            </a>
-          </div>
 
           {locked ? (
             /* Prévia (teaser) + paywall elegante para o visitante */
@@ -356,7 +376,6 @@ export default function ArticleClient({
                             allowFullScreen
                           />
                         </div>
-                        <figcaption className="mt-2 text-[12.5px] text-zinc-500">Vídeo incorporado · YouTube</figcaption>
                       </figure>
                     )}
                     {adsAfter.has(i) && (
@@ -478,6 +497,11 @@ export default function ArticleClient({
           color: #1a1a1a;
         }
         .article-body p { margin-bottom: 1.5em; }
+        @media (max-width: 640px) {
+          .article-body { font-size: 17px; line-height: 1.7; }
+          .article-body h2 { font-size: 22px; }
+          .article-body h3 { font-size: 18px; }
+        }
         .article-body h2 {
           font-size: 26px; font-weight: 800; line-height: 1.2;
           color: #0a0a0a; margin: 2em 0 0.75em; font-family: Georgia, serif;

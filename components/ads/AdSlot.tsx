@@ -71,7 +71,7 @@ export default function AdSlot({
           {label}
         </span>
         <div
-          className="w-full flex items-center justify-center rounded-md border border-dashed border-zinc-200 bg-zinc-50/70 text-[10px] uppercase tracking-widest text-zinc-300"
+          className="w-full flex items-center justify-center border border-dashed border-zinc-200 bg-zinc-50/70 text-[10px] uppercase tracking-widest text-zinc-300"
           style={{ minHeight: minHeight - 16 }}
         >
           {placement}

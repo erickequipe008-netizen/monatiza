@@ -50,7 +50,7 @@ export function HomeAdBand({
         ) : hasAdsense ? (
           <AdSlot placement={placement} format="auto" minHeight={250} />
         ) : (
-          <div className="mx-auto flex h-[250px] max-w-[970px] items-center justify-center rounded-lg bg-[#e6e6e6] text-[11px] uppercase tracking-widest text-zinc-400">
+          <div className="mx-auto flex h-[250px] max-w-[970px] items-center justify-center bg-[#e6e6e6] text-[11px] uppercase tracking-widest text-zinc-400">
             {placement}
           </div>
         )}
@@ -145,14 +145,14 @@ export function HomeAdBox({
 
   if (!image && hasAdsense && placement) {
     return (
-      <div className="overflow-hidden rounded-2xl bg-[#f2f2f2] py-3">
+      <div className="overflow-hidden bg-[#f2f2f2] py-3">
         <AdSlot placement={placement} format="auto" minHeight={h} />
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl bg-[#f2f2f2] p-3">
+    <div className="bg-[#f2f2f2] p-3">
       <p className="mb-2 text-center text-[10px] uppercase tracking-[0.2em] text-zinc-400 select-none">Publicidade</p>
       {image && ad ? (
         <a
@@ -160,7 +160,7 @@ export function HomeAdBox({
           target={ad.target_url ? "_blank" : undefined}
           rel={ad.target_url ? "noopener noreferrer sponsored" : undefined}
           aria-label={`Publicidade: ${ad.name}`}
-          className="group mx-auto block w-full max-w-[300px] overflow-hidden rounded-xl"
+          className="group mx-auto block w-full max-w-[300px] overflow-hidden"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -172,7 +172,7 @@ export function HomeAdBox({
         </a>
       ) : (
         <div
-          className="mx-auto flex w-full max-w-[300px] items-center justify-center rounded-lg bg-[#e6e6e6] text-[11px] uppercase tracking-widest text-zinc-400"
+          className="mx-auto flex w-full max-w-[300px] items-center justify-center bg-[#e6e6e6] text-[11px] uppercase tracking-widest text-zinc-400"
           style={{ height: h }}
         >
           300 × {h}

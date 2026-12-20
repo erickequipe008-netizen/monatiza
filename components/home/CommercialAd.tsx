@@ -28,7 +28,7 @@ export function CommercialAd({ ad, bare = false }: Props) {
   }
 
   const content = (
-    <div className="group relative w-full overflow-hidden rounded-xl">
+    <div className="group relative w-full overflow-hidden">
       <picture>
         {ad.mobile_image_url && (
           <source
@@ -66,7 +66,7 @@ export function CommercialAd({ ad, bare = false }: Props) {
         />
       </picture>
 
-      {!bare && <span className="absolute right-2 top-2 rounded bg-black/55 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white/90 backdrop-blur-sm">
+      {!bare && <span className="absolute right-2 top-2 bg-black/55 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white/90 backdrop-blur-sm">
         Publicidade
       </span>}
     </div>
