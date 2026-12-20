@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { extractMeta, withMeta } from "@/lib/youtube";
 
 export const runtime = "nodejs";
 
@@ -53,10 +54,14 @@ export async function POST(req: Request) {
     const meta = (user.user_metadata ?? {}) as { display_name?: string; name?: string };
     const journalistName = meta.display_name || meta.name || "Colunista";
 
+    // Colunista pode mandar só o crédito da imagem; vídeo do YouTube é exclusivo do admin.
+    const { credit } = extractMeta(content);
+    const safeContent = withMeta(content, { credit });
+
     const { error: insErr } = await supabaseAdmin.from("articles").insert({
       title,
       description: description ?? null,
-      content,
+      content: safeContent,
       category: category || "Negócios",
       image_url: image_url || null,
       slug: slugify(title),

@@ -7,8 +7,8 @@ import { supabase } from "@/lib/supabase/client";
 import { Loader2, Lock } from "lucide-react";
 import { RichEditor, ImageDropZone } from "@/components/editor/ArticleEditor";
 import { sanitizeArticleHtml } from "@/lib/sanitizeHtml";
-import YouTubeField, { CreditField } from "@/components/editor/YouTubeField";
-import { parseYouTubeId, withMeta, type VideoPos } from "@/lib/youtube";
+import { CreditField } from "@/components/editor/YouTubeField";
+import { withMeta } from "@/lib/youtube";
 
 const CATEGORIES = [
   "Negócios",
@@ -42,8 +42,6 @@ export default function NovaPublicacao() {
   const [category, setCategory] = useState("Negócios");
   const [isPremium, setIsPremium] = useState(false);
   const [content, setContent] = useState("");
-  const [video, setVideo] = useState("");
-  const [videoPos, setVideoPos] = useState<VideoPos>("meio");
   const [credit, setCredit] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -106,10 +104,6 @@ export default function NovaPublicacao() {
       setError("Preencha ao menos o título e o conteúdo.");
       return;
     }
-    if (video.trim() && !parseYouTubeId(video)) {
-      setError("O vídeo do YouTube não foi reconhecido. Confira o link ou remova.");
-      return;
-    }
     setSending(true);
     const {
       data: { session },
@@ -129,7 +123,7 @@ export default function NovaPublicacao() {
       body: JSON.stringify({
         title,
         description,
-        content: withMeta(sanitizeArticleHtml(content), { videoId: parseYouTubeId(video), videoPos, credit }),
+        content: withMeta(sanitizeArticleHtml(content), { credit }),
         category,
         image_url: imageUrl ?? "",
         is_premium: isPremium,
@@ -263,17 +257,6 @@ export default function NovaPublicacao() {
               </span>
             </span>
           </label>
-        </div>
-
-        {/* Vídeo do YouTube */}
-        <div className={cardCls}>
-          <div className={headCls}>
-            <span className={cardLabelCls}>Vídeo do YouTube</span>
-            <span className="text-[11px] text-zinc-400">Opcional</span>
-          </div>
-          <div className="p-5">
-            <YouTubeField value={video} onChange={setVideo} pos={videoPos} onPosChange={setVideoPos} />
-          </div>
         </div>
 
         {/* Conteúdo */}
