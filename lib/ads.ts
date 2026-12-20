@@ -13,8 +13,8 @@ export const ADSENSE_CLIENT = "ca-pub-2575495674688917";
 // (visível apenas em desenvolvimento) e NÃO aparece nenhuma caixa
 // vazia em produção — assim o site nunca fica "solto" ou quebrado.
 export const AD_SLOTS = {
-  homeTop: "",        // faixa horizontal (leaderboard) no topo da home
-  homeInFeed: "",     // retângulo no meio do feed da home
+  homeTop: "3964267790",    // "Bloco 3 anuncio horizontal" — faixa cinza do topo da home
+  homeInFeed: "3964267790", // mesmo bloco horizontal nas faixas do meio da home (trocar se vier um bloco próprio)
   homeSidebar1: "5958528244", // "bloco 01 - lateral Monatiza" (lateral da home, 1º espaço)
   homeSidebar2: "5328807008", // "Bloco de anuncio 02 - lado monatiza" (lateral da home, 2º espaço)
   articleInline: "",  // dentro do corpo da matéria (após a introdução)

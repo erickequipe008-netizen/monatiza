@@ -40,11 +40,14 @@ export function HomeAdBand({
   return (
     <div className={`w-full bg-[#f2f2f2] ${className}`}>
       <div className="mx-auto max-w-[1000px] px-4 py-5 md:py-7">
-        <p className="mb-2 text-center text-[10px] uppercase tracking-[0.2em] text-zinc-400 select-none">Publicidade</p>
+        {/* O AdSlot já escreve "Publicidade"; nos demais casos, escrevemos aqui. */}
+        {(hasCommercial || !hasAdsense) && (
+          <p className="mb-2 text-center text-[10px] uppercase tracking-[0.2em] text-zinc-400 select-none">Publicidade</p>
+        )}
         {hasCommercial ? (
           <CommercialAd ad={ad} bare />
         ) : hasAdsense ? (
-          <AdSlot placement={placement} format="horizontal" minHeight={250} />
+          <AdSlot placement={placement} format="auto" minHeight={250} />
         ) : (
           <div className="mx-auto flex h-[250px] max-w-[970px] items-center justify-center rounded-lg bg-[#e6e6e6] text-[11px] uppercase tracking-widest text-zinc-400">
             {placement}
