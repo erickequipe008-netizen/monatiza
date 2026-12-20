@@ -3,21 +3,32 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
+import { isAdminUser, ADMIN_HOME, rememberAdminAccess } from "@/lib/admin";
 
 /**
- * Acesso direto do colunista ao painel, exibido somente na área /colunistas.
- * Com sessão ativa, vai direto para o painel; sem sessão, abre o login
- * (que, depois de entrar, encaminha para o painel).
+ * Acesso direto ao painel, exibido no cabeçalho do site.
+ * Sem sessão abre o login; colunista logado vai para /dashboard;
+ * a conta do painel central vai para /admin/dashboard.
  */
 export function useColumnistEntry() {
   const [logged, setLogged] = useState(false);
+  const [admin, setAdmin] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (alive) setLogged(!!data.session);
+    const sync = async (session: { access_token: string; user: { id: string; email?: string } } | null) => {
+      const isAdmin = session ? await isAdminUser(session.user) : false;
+      if (!alive) return;
+      // garante o acesso ao painel central mesmo após o navegador do celular fechar a aba
+      if (isAdmin && session) rememberAdminAccess(session.access_token);
+      setLogged(!!session);
+      setAdmin(isAdmin);
+    };
+    supabase.auth.getSession().then(({ data }) => sync(data.session));
+    // fora do callback: consultar o Supabase dentro de onAuthStateChange pode travar o cliente
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setTimeout(() => sync(session), 0);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setLogged(!!session));
     return () => {
       alive = false;
       sub.subscription.unsubscribe();
@@ -26,8 +37,8 @@ export function useColumnistEntry() {
 
   return {
     logged,
-    href: logged ? "/dashboard" : "/login",
-    label: logged ? "Meu painel" : "Entrar como colunista",
+    href: admin ? ADMIN_HOME : logged ? "/dashboard" : "/login",
+    label: admin ? "Painel central" : logged ? "Meu painel" : "Entrar como colunista",
   };
 }
 

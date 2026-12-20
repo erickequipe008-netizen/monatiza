@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Home, FileText, CreditCard, Plus, LogOut, UserRound, Mail, Phone } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
+import { isAdminUser, ADMIN_HOME, rememberAdminAccess } from "@/lib/admin";
 import TutorialModal from "@/components/journalist/TutorialModal";
 import { SUPPORT_EMAIL, SUPPORT_PHONE_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 
@@ -38,6 +39,13 @@ export default function JournalistShell({ children }: { children: React.ReactNod
       } = await supabase.auth.getUser();
       if (!user) {
         router.push("/login");
+        return;
+      }
+      // a conta do painel central nunca deve cair no painel de colunista
+      if (await isAdminUser(user)) {
+        const { data: s } = await supabase.auth.getSession();
+        if (s.session) rememberAdminAccess(s.session.access_token);
+        router.replace(ADMIN_HOME);
         return;
       }
       const { data: c } = await supabase

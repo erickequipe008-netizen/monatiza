@@ -17,6 +17,7 @@ import {
   Megaphone,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
+import { isAdminUser } from "@/lib/admin";
 
 const NAV = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
@@ -58,15 +59,7 @@ export default function AdminShell({
       }
 
       // SOMENTE admin acessa o painel.
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      const isAdmin =
-        prof?.role === "admin" ||
-        user.email === "erickequipe008@gmail.com";
+      const isAdmin = await isAdminUser(user);
 
       if (!isAdmin) {
         router.push("/dashboard");

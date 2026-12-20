@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
+import { isAdminUser, ADMIN_HOME, rememberAdminAccess } from "@/lib/admin";
 
 /**
  * Retorno do OAuth (Google). O client Supabase troca o ?code= pela sessão
@@ -24,6 +25,15 @@ function CallbackInner() {
       done.current = true;
 
       const uid = data.session.user.id;
+
+      // conta do painel central: sem destino explícito, vai direto para o painel
+      if (await isAdminUser(data.session.user)) {
+        rememberAdminAccess(data.session.access_token);
+        if (!params.get("next")) {
+          window.location.replace(ADMIN_HOME);
+          return;
+        }
+      }
       const { data: prof } = await supabase
         .from("community_profiles")
         .select("user_id")

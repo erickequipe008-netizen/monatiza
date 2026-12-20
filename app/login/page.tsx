@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
+import { isAdminUser, ADMIN_HOME, rememberAdminAccess } from "@/lib/admin";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import AuthShell, { authInput, authIcon, authPrimary, authSecondary } from "@/components/auth/AuthShell";
 
@@ -16,6 +17,18 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  // conta do painel central já logada (ex.: celular que perdeu o cookie de /admin):
+  // recria o acesso e segue direto para o painel, sem pedir a senha de novo
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session && (await isAdminUser(data.session.user))) {
+        rememberAdminAccess(data.session.access_token);
+        router.replace(ADMIN_HOME);
+      }
+    })();
+  }, [router]);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -32,13 +45,13 @@ export default function LoginPage() {
 
     document.cookie = `sb-access-token=${data.session.access_token}; path=/`;
 
-    // roteia por papel: admin → painel admin; jornalista → dashboard próprio
-    const { data: prof } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", data.user.id)
-      .maybeSingle();
-    router.push(prof?.role === "admin" ? "/admin/dashboard" : "/dashboard");
+    // roteia por papel: admin → painel central; colunista → painel próprio
+    if (await isAdminUser(data.user)) {
+      rememberAdminAccess(data.session.access_token);
+      router.push(ADMIN_HOME);
+    } else {
+      router.push("/dashboard");
+    }
   }
 
   async function handleGoogleLogin() {
