@@ -19,8 +19,8 @@ export function ExclusiveSection({ dark, articles }: { dark?: boolean; articles:
   if (premium.length === 0) return null;
 
   return (
-    <section className="mx-auto my-12 max-w-[1280px] px-4 md:my-16">
-      <div className={`mb-7 flex items-end justify-between gap-4 border-t pt-5 ${dark ? "border-zinc-800" : "border-zinc-200"}`}>
+    <section className="mt-12 md:mt-14">
+      <div className={`mb-6 flex items-end justify-between gap-4 border-t pt-5 md:mb-7 ${dark ? "border-zinc-800" : "border-zinc-200"}`}>
         <div>
           <span className="pro-gradient-text inline-flex items-center gap-2 text-[12px] font-black uppercase tracking-[0.25em]">
             <Crown size={14} /> Exclusivo
@@ -31,16 +31,16 @@ export function ExclusiveSection({ dark, articles }: { dark?: boolean; articles:
         </div>
         <Link
           href="/assinantes"
-          className="pro-gradient-text flex shrink-0 items-center gap-1 text-[13px] font-bold transition hover:opacity-80"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1b1b1b] px-3.5 py-1.5 text-[12px] font-semibold text-white transition hover:bg-black"
         >
-          Assine e leia tudo <ArrowRight size={14} />
+          <span className="hidden sm:inline">Assine e leia tudo</span><span className="sm:hidden">Assinar</span> <ArrowRight size={13} />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 md:gap-7">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4 md:gap-x-6">
         {premium.map((a) => (
           <Link key={a.id} href={`/noticia/${a.slug}`} className="group block">
-            <div className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: "16/10" }}>
+            <div className="relative w-full overflow-hidden rounded-xl bg-zinc-100" style={{ aspectRatio: "16/10" }}>
               {a.image_url && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -55,7 +55,7 @@ export function ExclusiveSection({ dark, articles }: { dark?: boolean; articles:
             </div>
             <span className="pro-gradient-text mt-3 block text-[10px] font-black uppercase tracking-widest">{a.category}</span>
             <h3
-              className={`mt-1 font-serif text-[17px] font-bold leading-snug transition group-hover:opacity-80 ${
+              className={`mt-1 line-clamp-3 font-serif text-[15px] font-bold leading-snug md:text-[17px] transition group-hover:opacity-80 ${
                 dark ? "text-white" : "text-black"
               }`}
             >

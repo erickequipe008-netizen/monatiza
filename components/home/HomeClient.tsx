@@ -16,12 +16,9 @@ import ColumnistsShowcase from "@/components/home/ColumnistsShowcase";
 import { ExclusiveSection } from "@/components/home/ExclusiveSection";
 import { MagazinesShowcase } from "@/components/home/MagazinesShowcase";
 import { CategorySection } from "@/components/home/CategorySection";
-import { AdSlot } from "@/components/home/AdSlot";
+import { HomeAdBand } from "@/components/home/HomeAdBand";
 import HomeSidebar from "@/components/home/HomeSidebar";
-import {
-  CommercialAd,
-  type CommercialAdData,
-} from "@/components/home/CommercialAd";
+import type { CommercialAdData } from "@/components/home/CommercialAd";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 import type { MagazinePublic } from "@/types/magazine";
 
@@ -293,16 +290,13 @@ export default function HomeClient({
 
         {!loading && featured && (
           <>
+            {/* PUBLICIDADE — TOPO (faixa cinza) */}
+            <HomeAdBand placement="homeTop" ad={initialCommercialAd1} />
+
             {/* ==================================================
-                TOPO DA HOME - LARGURA COMPLETA
+                TOPO: MANCHETE, CHAMADAS, AGORA, COLUNISTAS
             ================================================== */}
-            <section className="fade-up mx-auto max-w-[1280px] px-4 pt-6">
-
-              {/* Publicidade comercial principal no topo da home */}
-              <div className="mb-8">
-                <CommercialAd ad={initialCommercialAd1} />
-              </div>
-
+            <section className="fade-up mx-auto max-w-[1280px] px-4 pt-6 md:pt-8">
               <HeroSection
                 dark={dark}
                 featured={featured}
@@ -310,19 +304,16 @@ export default function HomeClient({
               />
 
               {/* CHAMADAS COMPLEMENTARES DO DESTAQUE */}
-              <div className="grid grid-cols-1 border-b border-zinc-200 sm:grid-cols-3">
-                {secondaryArticles.slice(0, 3).map((article, index) => (
+              <div className="grid grid-cols-1 divide-y divide-zinc-200 border-b border-zinc-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                {secondaryArticles.slice(0, 3).map((article) => (
                   <a
                     key={article.id}
                     href={`/noticia/${article.slug}`}
-                    className={`group block py-5 sm:px-5 ${
-                      index > 0 ? "border-t sm:border-l sm:border-t-0 border-zinc-200" : ""
-                    }`}
+                    className="group block py-4 sm:px-5 sm:py-5 sm:first:pl-0 sm:last:pr-0"
                   >
-                    <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.16em] text-red-600">
+                    <span className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.16em] text-red-600">
                       {article.category || "Em destaque"}
                     </span>
-
                     <h3 className="line-clamp-2 text-[15px] font-bold leading-snug text-zinc-900 transition-colors group-hover:text-red-600">
                       {article.title}
                     </h3>
@@ -330,164 +321,63 @@ export default function HomeClient({
                 ))}
               </div>
 
-              <Ticker
-                dark={dark}
-                articles={tickerArticles}
-              />
-
-              {/* REVISTAS — prioridade no mobile */}
-              <div className="lg:hidden">
-                <MagazinesShowcase
-                  magazines={initialMagazines}
-                  dark={dark}
-                />
-              </div>
+              <Ticker dark={dark} articles={tickerArticles} />
 
               <ColumnistsShowcase />
 
-              <SecondaryGrid
-                dark={dark}
-                articles={secondaryArticles}
-              />
+              <SecondaryGrid dark={dark} articles={secondaryArticles} />
 
-              {/* REVISTAS — posição editorial do desktop */}
-              <div className="hidden lg:block">
-                <MagazinesShowcase
-                  magazines={initialMagazines}
-                  dark={dark}
-                />
-              </div>
-
-              <ArticleGrid
-                dark={dark}
-                articles={gridArticles}
-              />
-
+              <ArticleGrid dark={dark} articles={gridArticles} />
             </section>
 
+            {/* PUBLICIDADE — MEIO DA CAPA */}
+            <HomeAdBand placement="homeInFeed" className="mt-14" />
+
+            {/* REVISTAS — mesmo padrão visual de /colunistas */}
+            <MagazinesShowcase magazines={initialMagazines} dark={dark} />
+
             {/* ==================================================
-                CORPO EDITORIAL
-                ESQUERDA = CONTEÚDO
-                DIREITA = SIDEBAR
+                CORPO EDITORIAL: CONTEÚDO + SIDEBAR
             ================================================== */}
-            <section className="mx-auto max-w-[1280px] px-4 pb-8">
+            <section className="mx-auto max-w-[1280px] px-4">
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px] xl:gap-12">
+                <div className="min-w-0">
+                  <CategorySection title="Negócios" href="/negocios" dark={dark} articles={initialNegociosArticles} />
+                  <CategorySection title="Inteligência Artificial" href="/ia" dark={dark} articles={initialIaArticles} />
+                  <CategorySection title="Mercado" href="/mercado" dark={dark} articles={initialMercadoArticles} />
+                  <CategorySection title="Brasil" href="/brasil" dark={dark} articles={initialBrasilArticles} />
+                  <CategorySection title="Política" href="/politica" dark={dark} articles={initialPoliticaArticles} />
+                  <CategorySection title="Tecnologia" href="/tech" dark={dark} articles={initialTecnologiaArticles} />
+                </div>
 
-              <div className="mt-8 border-t border-neutral-200 pt-2">
-                <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px] xl:gap-12">
-
-                  {/* =============================================
-                      COLUNA EDITORIAL PRINCIPAL
-                  ============================================= */}
-                  <div className="min-w-0">
-
-                    <CategorySection
-                      title="Negócios"
-                      href="/negocios"
-                      dark={dark}
-                      articles={initialNegociosArticles}
+                {/* SIDEBAR — no celular desce naturalmente */}
+                <div className="min-w-0 lg:pt-12">
+                  <div className="lg:sticky lg:top-5">
+                    <HomeSidebar
+                      commercialAd1={initialCommercialAd1}
+                      commercialAd2={initialCommercialAd2}
                     />
-
-                    <CategorySection
-                      title="Inteligência Artificial"
-                      href="/ia"
-                      dark={dark}
-                      articles={initialIaArticles}
-                    />
-
-                    <CategorySection
-                      title="Mercado"
-                      href="/mercado"
-                      dark={dark}
-                      articles={initialMercadoArticles}
-                    />
-
-                    <CategorySection
-                      title="Brasil"
-                      href="/brasil"
-                      dark={dark}
-                      articles={initialBrasilArticles}
-                    />
-
-                    {/* Futuro AdSense dentro do editorial */}
-                    <AdSlot />
-
-                    <CategorySection
-                      title="Política"
-                      href="/politica"
-                      dark={dark}
-                      articles={initialPoliticaArticles}
-                    />
-
-                    <CategorySection
-                      title="Tecnologia"
-                      href="/tech"
-                      dark={dark}
-                      articles={initialTecnologiaArticles}
-                    />
-                  </div>
-
-                  {/* =============================================
-                      SIDEBAR
-                      No desktop acompanha a área editorial.
-                      No celular desce naturalmente.
-                  ============================================= */}
-                  <div className="min-w-0 border-neutral-200 lg:border-l lg:pl-7 xl:pl-8">
-                    <div className="lg:sticky lg:top-5">
-                      <HomeSidebar
-                        commercialAd1={initialCommercialAd1}
-                        commercialAd2={initialCommercialAd2}
-                      />
-                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* ==================================================
-                  CONTEÚDO EXCLUSIVO / ASSINANTES
-              ================================================== */}
-              <div className="mt-4 border-t border-neutral-200 pt-4">
-                <ExclusiveSection
-                  dark={dark}
-                  articles={articles}
-                />
+              {/* CONTEÚDO EXCLUSIVO / ASSINANTES */}
+              <ExclusiveSection dark={dark} articles={articles} />
+            </section>
+
+            {/* PUBLICIDADE — SEGUNDA FAIXA */}
+            <HomeAdBand placement="homeInFeed" ad={initialCommercialAd2} className="mt-14" />
+
+            {/* ==================================================
+                SEGUNDA PARTE EDITORIAL
+            ================================================== */}
+            <section className="mx-auto max-w-[1280px] px-4 pb-8">
+              <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2 xl:gap-x-12">
+                <CategorySection compact title="Empreende" href="/empreende" dark={dark} articles={initialEmpreendeArticles} />
+                <CategorySection compact title="Startups" href="/startups" dark={dark} articles={initialStartupsArticles} />
+                <CategorySection compact title="Carreira" href="/carreira" dark={dark} articles={initialCarreiraArticles} />
+                <CategorySection compact title="Saúde" href="/saude" dark={dark} articles={initialSaudeArticles} />
               </div>
-
-              {/* ==================================================
-                  SEGUNDA PARTE EDITORIAL
-              ================================================== */}
-              <div className="mt-4">
-
-                <CategorySection
-                  title="Empreende"
-                  href="/empreende"
-                  dark={dark}
-                  articles={initialEmpreendeArticles}
-                />
-
-                <CategorySection
-                  title="Startups"
-                  href="/startups"
-                  dark={dark}
-                  articles={initialStartupsArticles}
-                />
-
-                <CategorySection
-                  title="Carreira"
-                  href="/carreira"
-                  dark={dark}
-                  articles={initialCarreiraArticles}
-                />
-
-                <CategorySection
-                  title="Saúde"
-                  href="/saude"
-                  dark={dark}
-                  articles={initialSaudeArticles}
-                />
-              </div>
-
-              {/* Futuro AdSense horizontal */}
-              <AdSlot />
 
               <CommunityPromo className="mt-14" />
             </section>

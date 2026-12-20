@@ -1,71 +1,73 @@
 import Link from "next/link";
 
+const EDITORIAS = [
+  { label: "Negócios", href: "/negocios" },
+  { label: "Inteligência Artificial", href: "/ia" },
+  { label: "Tecnologia", href: "/tech" },
+  { label: "Mercado", href: "/mercado" },
+  { label: "Startups", href: "/startups" },
+  { label: "Brasil", href: "/brasil" },
+];
+
+const EMPRESA = [
+  { label: "Sobre", href: "/about" },
+  { label: "Editorial", href: "/editorial" },
+  { label: "Revista Monatiza", href: "/revista" },
+  { label: "Seja colunista", href: "/colunistas" },
+  { label: "Anuncie", href: "/anuncios" },
+  { label: "Contato", href: "/contact" },
+];
+
+const LEGAL = [
+  { label: "Privacidade", href: "/privacy" },
+  { label: "Cookies", href: "/cookies" },
+  { label: "Termos de uso", href: "/termos" },
+  { label: "Disclaimer", href: "/disclaimer" },
+  { label: "Acessibilidade", href: "/acessibilidade" },
+];
+
+function Col({ title, items }: { title: string; items: { label: string; href: string }[] }) {
+  return (
+    <div>
+      <h3 className="mb-4 text-[12px] font-semibold uppercase tracking-[0.16em] text-zinc-400">{title}</h3>
+      <ul className="space-y-2.5 text-[14px] text-zinc-300">
+        {items.map((i) => (
+          <li key={i.href}>
+            <Link href={i.href} className="transition hover:text-white">
+              {i.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Rodapé na mesma cor do cabeçalho (#1b1b1b).
 export default function Footer() {
   return (
-    <footer className="bg-black text-white border-t border-zinc-800">
-      <div className="max-w-7xl mx-auto px-6 py-16">
-
-        <div className="grid md:grid-cols-4 gap-10">
-
-          <div>
-            <h2 className="text-4xl font-bold mb-4">
+    <footer className="bg-[#1b1b1b] text-white">
+      <div className="mx-auto max-w-[1280px] px-4 pb-10 pt-14 md:px-6 md:pt-16">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="col-span-2 md:col-span-1">
+            <Link href="/" className="font-serif text-[34px] font-black leading-none tracking-tight">
               monatiza
-            </h2>
-
-            <p className="text-zinc-400 text-sm leading-6">
-              Portal brasileiro de notícias sobre tecnologia,
-              inteligência artificial, negócios, economia e inovação.
+            </Link>
+            <p className="mt-4 max-w-[340px] text-[14px] leading-6 text-zinc-400">
+              Portal brasileiro de notícias sobre tecnologia, inteligência artificial, negócios, economia e inovação.
             </p>
           </div>
 
-          <div>
-            <h3 className="font-semibold mb-4">
-              Empresa
-            </h3>
-
-            <ul className="space-y-2 text-zinc-400">
-              <li><Link href="/editorial">Editorial</Link></li>
-              <li><Link href="/contact">Contato</Link></li>
-              <li><Link href="/about">Sobre</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold mb-4">
-              Legal
-            </h3>
-
-            <ul className="space-y-2 text-zinc-400">
-              <li><Link href="/privacy">Privacidade</Link></li>
-              <li><Link href="/cookies">Cookies</Link></li>
-              <li><Link href="/terms">Termos</Link></li>
-              <li><Link href="/disclaimer">Disclaimer</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold mb-4">
-              Editorias
-            </h3>
-
-            <ul className="space-y-2 text-zinc-400">
-              <li>IA</li>
-              <li>Negócios</li>
-              <li>Tecnologia</li>
-              <li>Mercado</li>
-              <li>Startups</li>
-            </ul>
-          </div>
-
+          <Col title="Editorias" items={EDITORIAS} />
+          <Col title="Empresa" items={EMPRESA} />
+          <Col title="Legal" items={LEGAL} />
         </div>
 
-        <div className="border-t border-zinc-800 mt-12 pt-8">
-          <p className="text-zinc-500 text-sm">
-            © {new Date().getFullYear()} Monatiza Media.
-            Todos os direitos reservados.
+        <div className="mt-12 border-t border-white/10 pt-6">
+          <p className="text-[13px] text-zinc-500">
+            © {new Date().getFullYear()} Monatiza Media. Todos os direitos reservados.
           </p>
         </div>
-
       </div>
     </footer>
   );

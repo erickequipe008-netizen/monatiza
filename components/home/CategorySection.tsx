@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionTitle } from "@/components/home/SectionTitle";
 
 type Article = {
   id: string;
@@ -16,67 +17,33 @@ type Props = {
   href: string;
   articles: Article[];
   dark?: boolean;
+  /** Versão estreita (duas editorias lado a lado): tudo em uma coluna. */
+  compact?: boolean;
 };
 
-export function CategorySection({
-  title,
-  href,
-  articles,
-  dark = false,
-}: Props) {
+/**
+ * Bloco de editoria da capa.
+ * Desktop: destaque grande à esquerda + 3 matérias com miniatura à direita,
+ * e uma linha de 3 chamadas curtas embaixo. Celular: tudo empilhado.
+ */
+export function CategorySection({ title, href, articles, compact = false }: Props) {
   if (!articles || articles.length === 0) return null;
 
   const featured = articles[0];
-
-  // 3 matérias na coluna central
   const secondary = articles.slice(1, 4);
-
-  // 3 chamadas na coluna direita
   const list = articles.slice(4, 7);
-
   const featuredImage = featured.image_url || featured.image;
 
-  const muted = dark
-    ? "text-zinc-400"
-    : "text-zinc-600";
-
-  const border = dark
-    ? "border-white/10"
-    : "border-black/10";
-
   return (
-    <section className={`mt-16 border-t pt-8 ${border}`}>
+    <section className="mt-12 md:mt-14">
+      <SectionTitle title={title} href={href} />
 
-      {/* CABEÇALHO */}
-      <div className="mb-7 flex items-center justify-between gap-4">
-
-        <div className="flex items-center gap-3">
-          <span className="h-7 w-[4px] bg-[#dc2626]" />
-
-          <h2 className="text-xl font-black tracking-tight sm:text-2xl">
-            {title}
-          </h2>
-        </div>
-
-        <Link
-          href={href}
-          className="text-xs font-bold text-[#dc2626] hover:underline sm:text-sm"
-        >
-          Ver mais →
-        </Link>
-      </div>
-
-      {/* CONTEÚDO DA EDITORIA */}
-      <div className="grid grid-cols-1 gap-7 lg:grid-cols-[1.45fr_1fr_0.85fr]">
-
-        {/* MATÉRIA PRINCIPAL */}
+      <div className={`grid grid-cols-1 gap-6 ${compact ? "" : "md:grid-cols-[1.3fr_1fr] md:gap-8"}`}>
+        {/* DESTAQUE */}
         <article>
-          <Link
-            href={`/noticia/${featured.slug}`}
-            className="group block"
-          >
+          <Link href={`/noticia/${featured.slug}`} className="group block">
             {featuredImage && (
-              <div className="aspect-[16/9] overflow-hidden rounded-lg bg-zinc-100">
+              <div className="aspect-[16/9] overflow-hidden rounded-xl bg-zinc-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={featuredImage}
@@ -86,54 +53,39 @@ export function CategorySection({
                 />
               </div>
             )}
-
-            <h3 className="mt-4 text-xl font-black leading-tight tracking-tight group-hover:underline sm:text-2xl">
+            <h3 className="mt-4 text-[20px] font-black leading-[1.15] tracking-tight text-zinc-950 transition-colors group-hover:text-[#dc2626] md:text-[23px]">
               {featured.title}
             </h3>
-
             {(featured.excerpt || featured.description) && (
-              <p
-                className={`mt-2 line-clamp-3 text-sm leading-relaxed ${muted}`}
-              >
+              <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-zinc-600">
                 {featured.excerpt || featured.description}
               </p>
             )}
           </Link>
         </article>
 
-        {/* 3 MATÉRIAS CENTRAIS */}
-        <div className={`divide-y ${border}`}>
+        {/* 3 MATÉRIAS COM MINIATURA */}
+        <div className={`divide-y divide-zinc-200 border-t border-zinc-200 ${compact ? "" : "md:border-t-0"}`}>
           {secondary.map((article) => {
-            const image =
-              article.image_url || article.image;
-
+            const image = article.image_url || article.image;
             return (
-              <article
-                key={article.id}
-                className="py-4 first:pt-0"
-              >
+              <article key={article.id} className={`py-4 ${compact ? "" : "md:first:pt-0"}`}>
                 <Link
                   href={`/noticia/${article.slug}`}
-                  className="group grid grid-cols-[1fr_110px] gap-4"
+                  className="group grid grid-cols-[minmax(0,1fr)_96px] items-start gap-4 sm:grid-cols-[minmax(0,1fr)_120px]"
                 >
-                  <div>
-                    <h3 className="text-base font-bold leading-snug group-hover:underline">
+                  <div className="min-w-0">
+                    <h3 className="line-clamp-3 text-[15px] font-bold leading-snug text-zinc-900 transition-colors group-hover:text-[#dc2626] md:text-[16px]">
                       {article.title}
                     </h3>
-
-                    {(article.excerpt ||
-                      article.description) && (
-                      <p
-                        className={`mt-2 line-clamp-2 text-xs leading-relaxed ${muted}`}
-                      >
-                        {article.excerpt ||
-                          article.description}
+                    {(article.excerpt || article.description) && (
+                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-zinc-500">
+                        {article.excerpt || article.description}
                       </p>
                     )}
                   </div>
-
                   {image && (
-                    <div className="aspect-square overflow-hidden rounded-md bg-zinc-100">
+                    <div className="aspect-[4/3] overflow-hidden rounded-lg bg-zinc-100">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={image}
@@ -148,33 +100,27 @@ export function CategorySection({
             );
           })}
         </div>
+      </div>
 
-        {/* 3 CHAMADAS À DIREITA */}
-        <div
-          className={`divide-y border-t lg:border-l lg:border-t-0 lg:pl-6 ${border}`}
-        >
+      {/* CHAMADAS CURTAS */}
+      {list.length > 0 && (
+        <div className={`grid grid-cols-1 divide-y divide-zinc-200 border-t border-zinc-200 ${compact ? "" : "mt-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0"}`}>
           {list.map((article) => (
-            <article
+            <Link
               key={article.id}
-              className="py-5 first:pt-0"
+              href={`/noticia/${article.slug}`}
+              className={`group block py-4 ${compact ? "" : "sm:px-5 sm:first:pl-0 sm:last:pr-0"}`}
             >
-              <Link
-                href={`/noticia/${article.slug}`}
-                className="group block"
-              >
-                <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.15em] text-[#dc2626]">
-                  {title}
-                </span>
-
-                <h3 className="text-sm font-bold leading-snug group-hover:underline">
-                  {article.title}
-                </h3>
-              </Link>
-            </article>
+              <span className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.15em] text-[#dc2626]">
+                {title}
+              </span>
+              <h3 className="line-clamp-3 text-[14px] font-bold leading-snug text-zinc-900 transition-colors group-hover:text-[#dc2626]">
+                {article.title}
+              </h3>
+            </Link>
           ))}
         </div>
-
-      </div>
+      )}
     </section>
   );
 }

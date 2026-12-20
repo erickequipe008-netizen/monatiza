@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { PenLine, ArrowUpRight } from "lucide-react";
+import { SectionTitle } from "@/components/home/SectionTitle";
 
 const RED = "#d81f2c";
 
@@ -40,26 +41,15 @@ const COLUMNISTS: Columnist[] = [
  */
 export default function ColumnistsShowcase() {
   return (
-    <section className="my-9 border-y border-zinc-200 py-6">
-      <div className="mb-5 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-[13px] font-black uppercase tracking-[0.18em] text-zinc-900">
-          <span className="h-3.5 w-1 rounded-full" style={{ backgroundColor: RED }} />
-          Colunistas
-        </h2>
-        <Link
-          href="/colunistas"
-          className="inline-flex items-center gap-1 text-[12px] font-bold text-zinc-500 transition hover:text-[#d81f2c]"
-        >
-          Ver todos <ArrowUpRight size={14} />
-        </Link>
-      </div>
+    <section className="mt-12 md:mt-14">
+      <SectionTitle title="Colunistas" href="/colunistas" linkLabel="Ver todos" />
 
-      <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         {COLUMNISTS.map((c) => (
           <Link
             key={c.name}
             href="/colunistas"
-            className="group flex items-start gap-3.5 lg:border-l lg:border-zinc-100 lg:pl-6 lg:first:border-0 lg:first:pl-0"
+            className="group flex items-start gap-3.5 rounded-2xl border border-zinc-200 p-4 transition hover:border-zinc-300 hover:shadow-[0_12px_30px_-20px_rgba(20,20,25,.35)]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -82,7 +72,7 @@ export default function ColumnistsShowcase() {
         {/* Convite: seja colunista */}
         <Link
           href="/colunistas"
-          className="group flex items-start gap-3.5 lg:border-l lg:border-zinc-100 lg:pl-6"
+          className="group flex items-start gap-3.5 rounded-2xl bg-[#f6f6f7] p-4 transition hover:bg-[#efeff1]"
         >
           <span
             className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full text-white"

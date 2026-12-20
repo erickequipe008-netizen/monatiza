@@ -12,9 +12,11 @@ type CommercialAdData = {
 
 type Props = {
   ad?: CommercialAdData | null;
+  /** Sem margem externa e sem selo no canto (usado dentro da faixa cinza HomeAdBand). */
+  bare?: boolean;
 };
 
-export function CommercialAd({ ad }: Props) {
+export function CommercialAd({ ad, bare = false }: Props) {
   // Se não existir, estiver desativado ou não tiver nenhuma arte,
   // não aparece nada e não deixa espaço vazio.
   if (
@@ -64,16 +66,16 @@ export function CommercialAd({ ad }: Props) {
         />
       </picture>
 
-      <span className="absolute right-2 top-2 rounded bg-black/55 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white/90 backdrop-blur-sm">
+      {!bare && <span className="absolute right-2 top-2 rounded bg-black/55 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white/90 backdrop-blur-sm">
         Publicidade
-      </span>
+      </span>}
     </div>
   );
 
   return (
     <aside
       aria-label="Publicidade"
-      className="my-10 w-full sm:my-12"
+      className={bare ? "w-full" : "my-10 w-full sm:my-12"}
     >
       {ad.target_url ? (
         <a

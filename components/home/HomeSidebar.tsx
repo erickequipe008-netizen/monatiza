@@ -20,11 +20,11 @@ export default function HomeSidebar({
 }: HomeSidebarProps) {
   return (
     <aside className="w-full">
-      <div className="space-y-7">
+      <div className="space-y-6">
 
         {/* BRAND MONATIZA */}
-        <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
-          <div className="bg-neutral-950 px-5 py-3">
+        <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+          <div className="bg-[#1b1b1b] px-5 py-3">
             <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white">
               Monatiza
             </span>
@@ -87,7 +87,7 @@ export default function HomeSidebar({
         )}
 
         {/* REDES SOCIAIS */}
-        <section className="rounded-xl border border-neutral-200 bg-white p-5">
+        <section className="rounded-2xl border border-neutral-200 bg-white p-5">
           <div className="mb-4 border-b border-neutral-200 pb-3">
             <h3 className="text-lg font-black text-neutral-950">
               Redes Sociais
@@ -152,7 +152,7 @@ export default function HomeSidebar({
         <AdSlot />
 
         {/* BRAND / INSTITUCIONAL */}
-        <section className="overflow-hidden rounded-xl bg-neutral-950 p-6 text-white">
+        <section className="overflow-hidden rounded-2xl bg-[#1b1b1b] p-6 text-white">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-red-500">
             Faça parte
           </p>
@@ -208,7 +208,7 @@ export default function HomeSidebar({
         )}
 
         {/* NEWSLETTER */}
-        <section className="rounded-xl border border-neutral-200 bg-neutral-50 p-5">
+        <section className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-red-600">
             Newsletter
           </p>

@@ -32,15 +32,15 @@ export function HeroSection({ dark, featured, sideArticles }: HeroSectionProps) 
           </span>
         </div>
         <Link href={`/noticia/${featured.slug}`} className="group block">
-          <h1 className="text-[26px] sm:text-[34px] md:text-[44px] leading-[1.08] font-serif font-black tracking-tight mb-4 group-hover:text-red-600 transition-colors">
+          <h1 className="text-[27px] sm:text-[34px] md:text-[42px] leading-[1.08] font-serif font-black tracking-tight mb-4 group-hover:text-red-600 transition-colors">
             {featured.title}
           </h1>
         </Link>
-        <p className={`text-[15px] leading-relaxed mb-5 max-w-[600px] ${dark ? "text-zinc-400" : "text-zinc-600"}`}>
+        <p className={`text-[15px] md:text-[16px] leading-relaxed mb-5 max-w-[600px] ${dark ? "text-zinc-400" : "text-zinc-600"}`}>
           {featured.excerpt}
         </p>
         <Link href={`/noticia/${featured.slug}`}>
-          <div className="relative w-full overflow-hidden group" style={{ aspectRatio: "16/9" }}>
+          <div className="relative w-full overflow-hidden rounded-xl bg-zinc-100 group" style={{ aspectRatio: "16/9" }}>
             <img
               src={featured.image_url || "https://images.unsplash.com/photo-1498050108023-c5249f4df085"}
               alt={featured.title}
@@ -76,7 +76,7 @@ export function HeroSection({ dark, featured, sideArticles }: HeroSectionProps) 
             </div>
 
             {item.image_url && (
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm lg:mt-1 lg:aspect-video lg:rounded-none">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-zinc-100 lg:mt-1 lg:aspect-video">
                 <img
                   src={item.image_url}
                   alt={item.title}

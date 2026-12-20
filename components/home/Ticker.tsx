@@ -14,22 +14,27 @@ interface TickerProps {
   articles: Article[];
 }
 
-export function Ticker({ dark, articles }: TickerProps) {
+/** Faixa "Agora" com as últimas manchetes rolando. Pausa ao passar o mouse. */
+export function Ticker({ articles }: TickerProps) {
   if (articles.length === 0) return null;
   return (
-    <div className={`border-b overflow-hidden ${dark ? "bg-[#111] border-zinc-800" : "bg-zinc-900 border-zinc-900"}`}>
-      <div className="overflow-hidden whitespace-nowrap">
+    <div className="group/ticker mt-6 flex items-stretch overflow-hidden rounded-xl bg-[#1b1b1b]">
+      <span className="z-10 flex shrink-0 items-center gap-2 bg-[#dc2626] px-3.5 text-[11px] font-black uppercase tracking-[0.16em] text-white md:px-4">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" aria-hidden="true" />
+        Agora
+      </span>
+      <div className="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
         <div
-          className="flex gap-14 py-3 text-[12px] font-medium text-white"
-          style={{ animation: "marquee 38s linear infinite" }}
+          className="flex w-max gap-12 py-3 text-[13px] font-medium text-white group-hover/ticker:[animation-play-state:paused]"
+          style={{ animation: "marquee 42s linear infinite" }}
         >
           {[...articles, ...articles].map((item, i) => (
             <Link
               href={`/noticia/${item.slug}`}
               key={`${item.id}-${i}`}
-              className="flex items-center gap-3 shrink-0 hover:text-red-400 transition-colors"
+              className="flex shrink-0 items-center gap-2.5 transition-colors hover:text-red-300"
             >
-              <span className="text-red-500 font-bold text-[10px] uppercase tracking-wider">{item.category}</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-red-400">{item.category}</span>
               <span>{item.title}</span>
             </Link>
           ))}
