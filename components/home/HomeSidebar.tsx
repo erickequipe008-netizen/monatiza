@@ -1,238 +1,258 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowRight,
-  MessageCircle,
-} from "lucide-react";
+import { ArrowRight, Clock3, PenLine } from "lucide-react";
 
 import type { CommercialAdData } from "@/components/home/CommercialAd";
-import { AdSlot } from "@/components/home/AdSlot";
+import { HomeAdBox } from "@/components/home/HomeAdBand";
+import { BRAND_ICONS } from "@/components/icons/brandIcons";
+import { SOCIAL_LINKS, type SocialKey } from "@/lib/social";
+import { timeAgo } from "@/lib/timeAgo";
+import type { MagazinePublic } from "@/types/magazine";
+
+type SidebarArticle = {
+  id: string | number;
+  slug: string;
+  title: string;
+  category?: string | null;
+  image_url?: string | null;
+  image?: string | null;
+  created_at?: string;
+};
 
 type HomeSidebarProps = {
   commercialAd1?: CommercialAdData | null;
   commercialAd2?: CommercialAdData | null;
+  /** Lista "Mais recentes" (numerada). */
+  latest?: SidebarArticle[];
+  /** Lista "Leia também" (com miniatura). */
+  more?: SidebarArticle[];
+  /** Edição mais recente da revista. */
+  magazine?: MagazinePublic | null;
 };
+
+/* Cores oficiais das marcas */
+const SOCIAL_STYLE: Record<SocialKey, React.CSSProperties> = {
+  instagram: { background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)" },
+  linkedin: { background: "#0A66C2" },
+  youtube: { background: "#FF0000" },
+  facebook: { background: "#0866FF" },
+  whatsapp: { background: "#25D366" },
+};
+
+function SideTitle({ children, href }: { children: React.ReactNode; href?: string }) {
+  return (
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h3 className="flex items-center gap-2 text-[16px] font-bold tracking-tight text-zinc-950">
+        <span className="h-4 w-1 rounded-full bg-[#dc2626]" aria-hidden="true" />
+        {children}
+      </h3>
+      {href && (
+        <Link href={href} className="inline-flex items-center gap-1 text-[12px] font-semibold text-zinc-500 transition hover:text-zinc-950">
+          Ver mais <ArrowRight size={12} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+const card = "rounded-2xl border border-zinc-200 bg-white p-5";
 
 export default function HomeSidebar({
   commercialAd1,
   commercialAd2,
+  latest = [],
+  more = [],
+  magazine = null,
 }: HomeSidebarProps) {
   return (
-    <aside className="w-full">
+    <aside className="w-full" aria-label="Destaques laterais">
       <div className="space-y-6">
-
-        {/* BRAND MONATIZA */}
-        <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-          <div className="bg-[#1b1b1b] px-5 py-3">
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white">
-              Monatiza
-            </span>
-          </div>
-
-          <div className="p-5">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-red-600">
-              Conteúdo & Informação
-            </p>
-
-            <h3 className="text-xl font-black leading-tight text-neutral-950">
-              Informação para quem transforma ideias em movimento.
-            </h3>
-
-            <p className="mt-3 text-sm leading-6 text-neutral-600">
-              Negócios, inovação, tecnologia, carreira e as histórias
-              que movimentam o Brasil.
-            </p>
-
-            <Link
-              href="/revista"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-red-600 transition hover:gap-3"
-            >
-              Conheça a Revista Monatiza
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-        </section>
-
         {/* PUBLICIDADE 1 */}
-        {commercialAd1 && (
-          <section className="border-t border-neutral-200 pt-4">
-            <p className="mb-3 text-center text-[9px] font-medium uppercase tracking-[0.2em] text-neutral-400">
-              Publicidade
-            </p>
+        <HomeAdBox placement="homeInFeed" ad={commercialAd1} />
 
-            {commercialAd1.mobile_image_url && (
-              <a
-                href={commercialAd1.target_url || "#"}
-                target={commercialAd1.target_url ? "_blank" : undefined}
-                rel={commercialAd1.target_url ? "noopener noreferrer sponsored" : undefined}
-                aria-label={`Publicidade: ${commercialAd1.name}`}
-                className="group mx-auto block w-full max-w-[300px]"
-              >
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-neutral-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={commercialAd1.mobile_image_url}
-                    alt={commercialAd1.name || "Publicidade"}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                  <span className="absolute right-2 top-2 rounded bg-black/55 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white">
-                    Publicidade
-                  </span>
-                </div>
-              </a>
-            )}
+        {/* MAIS RECENTES — lista numerada */}
+        {latest.length > 0 && (
+          <section className={card}>
+            <SideTitle>Mais recentes</SideTitle>
+            <ol className="divide-y divide-zinc-100">
+              {latest.map((a, i) => (
+                <li key={a.id}>
+                  <Link href={`/noticia/${a.slug}`} className="group flex gap-3.5 py-3 first:pt-0">
+                    <span className="w-6 shrink-0 text-[24px] font-bold leading-none text-[#dc2626]/80 tabular-nums">
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0">
+                      {a.category && (
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">{a.category}</span>
+                      )}
+                      <p className="mt-0.5 line-clamp-3 text-[14px] font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-[#dc2626]">
+                        {a.title}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </section>
         )}
 
-        {/* REDES SOCIAIS */}
-        <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-          <div className="mb-4 border-b border-neutral-200 pb-3">
-            <h3 className="text-lg font-black text-neutral-950">
-              Redes Sociais
-            </h3>
-
-            <p className="mt-1 text-xs text-neutral-500">
-              Siga a Monatiza
-            </p>
+        {/* REDES SOCIAIS — ícones oficiais */}
+        <section className={card}>
+          <SideTitle>Siga a Monatiza</SideTitle>
+          <div className="grid grid-cols-5 gap-2">
+            {SOCIAL_LINKS.map((s) => {
+              const icon = BRAND_ICONS[s.key];
+              const inner = (
+                <>
+                  <span
+                    className="flex h-11 w-11 items-center justify-center rounded-full text-white shadow-sm transition group-hover:scale-105"
+                    style={SOCIAL_STYLE[s.key]}
+                  >
+                    <svg viewBox={icon.viewBox} width={20} height={20} fill="currentColor" aria-hidden="true">
+                      <path d={icon.path} />
+                    </svg>
+                  </span>
+                  <span className="text-[10.5px] text-zinc-500">{s.label}</span>
+                </>
+              );
+              return s.url ? (
+                <a
+                  key={s.key}
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Monatiza no ${s.label}`}
+                  className="group flex flex-col items-center gap-1.5"
+                >
+                  {inner}
+                </a>
+              ) : (
+                <span key={s.key} className="group flex flex-col items-center gap-1.5" title={`${s.label} em breve`}>
+                  {inner}
+                </span>
+              );
+            })}
           </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-
-            <a
-              href="#"
-              aria-label="Instagram"
-              title="Instagram"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-xs font-black text-neutral-800 transition hover:border-neutral-400 hover:bg-neutral-100"
-            >
-              IG
-            </a>
-
-            <a
-              href="#"
-              aria-label="LinkedIn"
-              title="LinkedIn"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-xs font-black text-neutral-800 transition hover:border-neutral-400 hover:bg-neutral-100"
-            >
-              in
-            </a>
-
-            <a
-              href="#"
-              aria-label="YouTube"
-              title="YouTube"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-[10px] font-black text-neutral-800 transition hover:border-neutral-400 hover:bg-neutral-100"
-            >
-              YT
-            </a>
-
-            <a
-              href="#"
-              aria-label="Facebook"
-              title="Facebook"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-sm font-black text-neutral-800 transition hover:border-neutral-400 hover:bg-neutral-100"
-            >
-              f
-            </a>
-
-            <a
-              href="/comunidade"
-              aria-label="Comunidade Monatiza"
-              title="Comunidade Monatiza"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-800 transition hover:border-neutral-400 hover:bg-neutral-100"
-            >
-              <MessageCircle size={17} />
-            </a>
-
-          </div>
-        </section>
-
-        {/* FUTURO GOOGLE ADS */}
-        <AdSlot />
-
-        {/* BRAND / INSTITUCIONAL */}
-        <section className="overflow-hidden rounded-2xl bg-[#1b1b1b] p-6 text-white">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-red-500">
-            Faça parte
-          </p>
-
-          <h3 className="mt-2 text-xl font-black leading-tight">
-            Sua voz também pode estar na Monatiza.
-          </h3>
-
-          <p className="mt-3 text-sm leading-6 text-neutral-300">
-            Compartilhe conhecimento, experiências e ideias com
-            nossos leitores.
-          </p>
-
           <Link
-            href="/colunistas"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-white"
+            href="/comunidade"
+            className="mt-4 flex items-center justify-center gap-1.5 rounded-full bg-[#f6f6f7] py-2.5 text-[13px] font-semibold text-zinc-800 transition hover:bg-[#ececee]"
           >
-            Conheça nossos colunistas
-            <ArrowRight size={15} />
+            Entre na Comunidade Monatiza <ArrowRight size={14} />
           </Link>
         </section>
 
         {/* PUBLICIDADE 2 */}
-        {commercialAd2 && (
-          <section className="border-t border-neutral-200 pt-4">
-            <p className="mb-3 text-center text-[9px] font-medium uppercase tracking-[0.2em] text-neutral-400">
-              Publicidade
-            </p>
+        <HomeAdBox placement="homeInFeed" />
 
-            {commercialAd2.mobile_image_url && (
-              <a
-                href={commercialAd2.target_url || "#"}
-                target={commercialAd2.target_url ? "_blank" : undefined}
-                rel={commercialAd2.target_url ? "noopener noreferrer sponsored" : undefined}
-                aria-label={`Publicidade: ${commercialAd2.name}`}
-                className="group mx-auto block w-full max-w-[300px]"
-              >
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-neutral-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={commercialAd2.mobile_image_url}
-                    alt={commercialAd2.name || "Publicidade"}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                  <span className="absolute right-2 top-2 rounded bg-black/55 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white">
-                    Publicidade
-                  </span>
-                </div>
-              </a>
-            )}
+        {/* LEIA TAMBÉM — com miniatura */}
+        {more.length > 0 && (
+          <section className={card}>
+            <SideTitle>Leia também</SideTitle>
+            <div className="divide-y divide-zinc-100">
+              {more.map((a) => {
+                const img = a.image_url || a.image;
+                return (
+                  <Link
+                    key={a.id}
+                    href={`/noticia/${a.slug}`}
+                    className="group grid grid-cols-[76px_minmax(0,1fr)] gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="aspect-square overflow-hidden rounded-lg bg-zinc-100">
+                      {img && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={img} alt={a.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      {a.category && (
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#dc2626]">{a.category}</span>
+                      )}
+                      <p className="mt-0.5 line-clamp-3 text-[13.5px] font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-[#dc2626]">
+                        {a.title}
+                      </p>
+                      {a.created_at && (
+                        <span className="mt-1 flex items-center gap-1 text-[11px] text-zinc-400">
+                          <Clock3 size={10} /> {timeAgo(a.created_at)}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           </section>
         )}
 
-        {/* NEWSLETTER */}
-        <section className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-red-600">
-            Newsletter
-          </p>
-
-          <h3 className="mt-2 text-lg font-black leading-tight text-neutral-950">
-            As principais notícias direto para você.
-          </h3>
-
-          <p className="mt-2 text-sm leading-5 text-neutral-600">
-            Acompanhe os destaques e conteúdos da Monatiza.
-          </p>
-
-          <Link
-            href="/newsletter"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-red-600"
+        {/* REVISTA — edição mais recente */}
+        <section className="rounded-2xl bg-[#f6f6f7] p-5">
+          <span
+            className="text-[12px] font-semibold"
+            style={{ background: "linear-gradient(100deg,#e0263b,#ef5a3c,#f0a43c)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
           >
-            Quero receber
-            <ArrowRight size={14} />
+            Revista Monatiza
+          </span>
+          {magazine ? (
+            <Link href={`/revista/${magazine.slug}`} className="group mt-3 grid grid-cols-[96px_minmax(0,1fr)] gap-4">
+              <div className="aspect-[3/4] overflow-hidden rounded-xl bg-white shadow-sm">
+                {magazine.cover_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={magazine.cover_url} alt={`Capa da revista ${magazine.title}`} loading="lazy" className="h-full w-full object-cover" />
+                )}
+              </div>
+              <div className="min-w-0 self-center">
+                {magazine.edition && <span className="text-[11px] font-medium text-zinc-500">Edição {magazine.edition}</span>}
+                <p className="mt-0.5 line-clamp-3 text-[15px] font-semibold leading-snug text-zinc-950 group-hover:underline">{magazine.title}</p>
+                <span className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-medium text-zinc-600">
+                  Ler edição <ArrowRight size={12} />
+                </span>
+              </div>
+            </Link>
+          ) : (
+            <p className="mt-2 text-[15px] font-semibold leading-snug text-zinc-950">
+              Informação para quem transforma ideias em movimento.
+            </p>
+          )}
+          <Link
+            href="/revista"
+            className="mt-4 flex items-center justify-center gap-1.5 rounded-full bg-[#1b1b1b] py-2.5 text-[13px] font-medium text-white transition hover:bg-black"
+          >
+            Todas as edições <ArrowRight size={14} />
           </Link>
         </section>
 
-        {/* FUTURO GOOGLE ADS */}
-        <AdSlot />
+        {/* FAÇA PARTE — colunistas */}
+        <section className="rounded-2xl bg-[#1b1b1b] p-6 text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#dc2626]">
+            <PenLine size={18} />
+          </span>
+          <h3 className="mt-4 text-[19px] font-bold leading-tight">Sua voz também pode estar na Monatiza.</h3>
+          <p className="mt-2 text-[14px] leading-6 text-zinc-300">
+            Compartilhe conhecimento, experiências e ideias com nossos leitores.
+          </p>
+          <Link
+            href="/colunistas"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-semibold text-[#1b1b1b] transition hover:bg-zinc-200"
+          >
+            Seja colunista <ArrowRight size={14} />
+          </Link>
+        </section>
 
+        {/* PUBLICIDADE 3 — vertical */}
+        <HomeAdBox placement="homeInFeed" ad={commercialAd2} tall />
+
+        {/* NEWSLETTER */}
+        <section className={card}>
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#dc2626]">Newsletter gratuita</span>
+          <h3 className="mt-2 text-[17px] font-bold leading-tight text-zinc-950">As principais notícias direto no seu e-mail.</h3>
+          <p className="mt-2 text-[13.5px] leading-5 text-zinc-600">Os destaques da Monatiza, toda manhã.</p>
+          <Link
+            href="#newsletter"
+            className="mt-4 inline-flex items-center gap-2 rounded-full border border-zinc-300 px-4 py-2 text-[13px] font-semibold text-zinc-900 transition hover:border-zinc-900"
+          >
+            Quero receber <ArrowRight size={14} />
+          </Link>
+        </section>
       </div>
     </aside>
   );

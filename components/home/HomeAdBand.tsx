@@ -54,3 +54,62 @@ export function HomeAdBand({
     </div>
   );
 }
+
+/**
+ * Caixa cinza de publicidade da lateral (300×250 ou 300×600).
+ * Mesmas regras da faixa: anúncio comercial (arte quadrada/vertical do painel)
+ * ou AdSense; sem conteúdo, não aparece.
+ */
+export function HomeAdBox({
+  placement,
+  ad,
+  tall = false,
+}: {
+  placement: AdPlacement;
+  ad?: CommercialAdData | null;
+  tall?: boolean;
+}) {
+  const { isSubscriber } = useSubscriber();
+  const eligible = isAdEligiblePath(usePathname());
+  const preview = process.env.NEXT_PUBLIC_AD_PREVIEW === "1";
+
+  const image = ad && ad.active ? ad.mobile_image_url || ad.desktop_image_url : null;
+  const hasAdsense = !!AD_SLOTS[placement];
+
+  if (isSubscriber || !eligible) return null;
+  if (!image && !hasAdsense && !preview) return null;
+
+  const h = tall ? 600 : 250;
+
+  return (
+    <div className="rounded-2xl bg-[#f2f2f2] p-3">
+      <p className="mb-2 text-center text-[10px] uppercase tracking-[0.2em] text-zinc-400 select-none">Publicidade</p>
+      {image && ad ? (
+        <a
+          href={ad.target_url || undefined}
+          target={ad.target_url ? "_blank" : undefined}
+          rel={ad.target_url ? "noopener noreferrer sponsored" : undefined}
+          aria-label={`Publicidade: ${ad.name}`}
+          className="group mx-auto block w-full max-w-[300px] overflow-hidden rounded-xl"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={image}
+            alt={ad.name || "Publicidade"}
+            loading="lazy"
+            className="block w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+          />
+        </a>
+      ) : hasAdsense ? (
+        <AdSlot placement={placement} format={tall ? "vertical" : "rectangle"} minHeight={h} />
+      ) : (
+        <div
+          className="mx-auto flex w-full max-w-[300px] items-center justify-center rounded-lg bg-[#e6e6e6] text-[11px] uppercase tracking-widest text-zinc-400"
+          style={{ height: h }}
+        >
+          300 × {h}
+        </div>
+      )}
+    </div>
+  );
+}

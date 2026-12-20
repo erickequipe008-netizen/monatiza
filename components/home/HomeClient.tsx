@@ -127,6 +127,12 @@ export default function HomeClient({
 
   const tickerArticles = articles.slice(0, 8);
 
+  // Lateral: matérias que ainda não apareceram no topo da capa
+  // (se faltar, repete as mais recentes para a coluna não ficar vazia).
+  const sidebarPool = rest.length > 14 ? rest.slice(14) : rest;
+  const sidebarLatest = sidebarPool.slice(0, 5);
+  const sidebarMore = (sidebarPool.length > 5 ? sidebarPool.slice(5, 11) : rest.slice(0, 6));
+
   const dark = darkMode;
 
   const handleSearch = (
@@ -351,11 +357,14 @@ export default function HomeClient({
                 </div>
 
                 {/* SIDEBAR — no celular desce naturalmente */}
-                <div className="min-w-0 lg:pt-12">
-                  <div className="lg:sticky lg:top-5">
+                <div className="min-w-0 lg:pt-14">
+                  <div>
                     <HomeSidebar
                       commercialAd1={initialCommercialAd1}
                       commercialAd2={initialCommercialAd2}
+                      latest={sidebarLatest}
+                      more={sidebarMore}
+                      magazine={initialMagazines[0] ?? null}
                     />
                   </div>
                 </div>

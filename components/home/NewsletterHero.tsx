@@ -36,7 +36,7 @@ export default function NewsletterHero({ images = [] }: { images?: string[] }) {
   }
 
   return (
-    <section className="border-t border-zinc-200 bg-white">
+    <section id="newsletter" className="scroll-mt-32 border-t border-zinc-200 bg-white">
       <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-8 md:py-20">
         {/* Texto + captura */}
         <div className="order-2 md:order-1">
