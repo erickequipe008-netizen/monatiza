@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ColumnistEnterButton from "@/components/colunistas/ColumnistEnterButton";
 import { useState } from "react";
 
 import { Menu, Search, Moon, Sun, X, ChevronRight } from "lucide-react";
@@ -21,6 +22,8 @@ export default function Header() {
 
   const accountHref = isSubscriber ? "/app" : "/assinantes";
   const accountLabel = isSubscriber ? "Minha conta" : "Assinar";
+  // atalho de acesso do colunista: somente na área de colunistas
+  const onColumnists = pathname === "/colunistas" || (pathname ?? "").startsWith("/colunistas/");
 
   return (
     <>
@@ -71,6 +74,9 @@ export default function Header() {
               {darkMode ? <Sun size={22} /> : <Moon size={22} />}
             </button>
 
+            {onColumnists && (
+              <ColumnistEnterButton className="rounded-full bg-white text-black px-5 py-2.5 text-[14px] font-semibold hover:bg-zinc-200 transition" />
+            )}
             <Link
               href={accountHref}
               className="border border-white px-5 py-3 text-[14px] font-semibold hover:bg-white hover:text-black transition"
@@ -160,6 +166,12 @@ export default function Header() {
                 {darkMode ? <Sun size={18} /> : <Moon size={18} />}
                 Alterar tema
               </button>
+              {onColumnists && (
+                <ColumnistEnterButton
+                  onClick={() => setMenuOpen(false)}
+                  className="block w-full border border-zinc-600 py-3.5 text-center text-sm font-bold hover:bg-white/10 transition"
+                />
+              )}
               <Link
                 href={accountHref}
                 onClick={() => setMenuOpen(false)}

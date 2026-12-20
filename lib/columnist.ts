@@ -1,5 +1,9 @@
 // Planos do programa de colunistas — usados pelo checkout, webhook e páginas.
 // Valores em centavos (BRL). Créditos = artigos liberados por mês no plano.
+//
+// Os valores valem apenas para NOVAS assinaturas: o checkout cria o preço no
+// Stripe na hora (price_data), então quem já assina segue com o preço gravado
+// na própria assinatura do Stripe. Tabela anterior: 9500 / 7000 / 5000.
 
 export interface ColumnistPerk {
   text: string;
@@ -20,7 +24,7 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     id: 1,
     name: "Plano 1 — Completo",
     badge: "Plano 1 · Completo",
-    amount: 9500,
+    amount: 22000,
     credits: 4,
     perks: [
       { text: "Até 4 artigos por mês no site (1 por semana)", included: true },
@@ -31,7 +35,7 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     id: 2,
     name: "Plano 2 — Intermediário",
     badge: "Plano 2 · Intermediário",
-    amount: 7000,
+    amount: 14000,
     credits: 4,
     perks: [
       { text: "Até 4 artigos por mês no site (1 por semana)", included: true },
@@ -42,7 +46,7 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     id: 3,
     name: "Plano 3 — Essencial",
     badge: "Plano 3 · Essencial",
-    amount: 5000,
+    amount: 9500,
     credits: 3,
     perks: [
       { text: "Até 3 artigos por mês no site (1 por semana)", included: true },

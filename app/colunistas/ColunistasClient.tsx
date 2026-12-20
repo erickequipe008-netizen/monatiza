@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { COLUMNIST_PLANS, formatBRL } from "@/lib/columnist";
+import { useColumnistEntry } from "@/components/colunistas/ColumnistEnterButton";
 
 const AREAS = [
   "Negócios & Empreendedorismo",
@@ -14,6 +15,83 @@ const AREAS = [
   "Moda",
   "Esportes",
   "Cultura & Eventos",
+];
+
+const NAV = [
+  { href: "#sobre", label: "Sobre" },
+  { href: "#como-funciona", label: "Como funciona" },
+  { href: "#planos", label: "Planos" },
+  { href: "#colunistas", label: "Colunistas" },
+  { href: "#termos", label: "Termos" },
+  { href: "#cadastro", label: "Cadastro" },
+];
+
+const AUDIENCE = [
+  {
+    title: "Especialistas",
+    text: "Pesquisadores, consultores e profissionais com domínio técnico de um tema e vontade de explicá-lo com clareza.",
+  },
+  {
+    title: "Profissionais liberais",
+    text: "Advogados, médicos, contadores, jornalistas e comunicadores que acompanham de perto o que acontece na sua área.",
+  },
+  {
+    title: "Escritórios independentes",
+    text: "Consultorias, agências e escritórios que querem assinar análises e aproximar sua marca de novos leitores.",
+  },
+];
+
+const STEPS = [
+  {
+    title: "Cadastro e plano",
+    text: "Você escolhe um dos três planos, aceita os termos de uso e conta sua região e área de cobertura.",
+  },
+  {
+    title: "Produção do conteúdo",
+    text: "Escreve artigos, envia fotos e vídeos — de sua autoria ou com a fonte original devidamente citada.",
+  },
+  {
+    title: "Revisão da Redação",
+    text: "Nossos jornalistas revisam, ajustam e aprovam (ou pedem revisão) antes de qualquer publicação.",
+  },
+  {
+    title: "Publicação e divulgação",
+    text: "O artigo vai ao ar no site e é divulgado nas redes sociais da Monatiza, sempre assinado por você.",
+  },
+];
+
+const COLUMNISTS = [
+  {
+    name: "Luciana Paula",
+    area: "Comunicação & Negócios",
+    img: "/colunistas/luciana-paula.jpg",
+    quote: "Comunicação não é falar, é impactar — e cada coluna é uma conversa com a minha região.",
+    verified: "Verificada",
+  },
+  {
+    name: "Pedro Henrique",
+    area: "Tecnologia & Startups",
+    img: "/colunistas/pedro-henrique.jpg",
+    quote: "Cubro lançamentos de tecnologia e startups no interior — pautas que precisam de quem conhece o terreno.",
+    verified: "Verificado",
+  },
+  {
+    name: "Fábio Martins",
+    area: "Esportes & Cultura",
+    img: "/colunistas/fabio-martins.jpg",
+    quote: "De peças teatrais a campeonatos amadores, minha coluna dá palco a quem ainda não tinha vitrine.",
+    verified: "Verificado",
+  },
+];
+
+const TERMS = [
+  <>Todo material enviado deve ser <b>de sua autoria</b>, exceto quando a fonte, o autor ou o veículo original forem citados.</>,
+  <>Toda foto, ilustração ou infográfico deve trazer o <b>nome do fotógrafo, autor ou fonte</b> de origem.</>,
+  <>Não há <b>vínculo empregatício</b>. Todo conteúdo publicado é sem fins lucrativos para o colaborador.</>,
+  <>O Jornal se reserva o direito de <b>negar ou editar</b> qualquer material enviado.</>,
+  <>Não publicamos conteúdo <b>pornográfico, racista ou apologista</b>, nem que exponha ou prejudique terceiros.</>,
+  <>O Jornal <b>não se responsabiliza</b> por danos causados pelo conteúdo do colaborador, isentando-se de ações judiciais.</>,
+  <>A parceria tem duração mínima de <b>4 meses</b>. Após esse período, o colunista pode se desligar quando quiser.</>,
 ];
 
 export default function ColunistasClient() {
@@ -31,6 +109,9 @@ export default function ColunistasClient() {
   const [site, setSite] = useState("");
   const [bio, setBio] = useState("");
 
+  const entry = useColumnistEntry();
+  const rootRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     (async () => {
       const {
@@ -45,10 +126,41 @@ export default function ColunistasClient() {
     })();
   }, []);
 
+  // rolagem suave só enquanto esta página estiver aberta (antes vazava para o site todo)
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = "smooth";
+    return () => {
+      html.style.scrollBehavior = prev;
+    };
+  }, []);
+
+  // entrada suave das seções ao rolar (desativada para quem prefere menos movimento)
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    root.classList.add("anim");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (en.isIntersecting) {
+            en.target.classList.add("in");
+            io.unobserve(en.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    root.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   function pickPlan(id: 1 | 2 | 3) {
     setSelected(id);
     // leva direto ao formulário de cadastro; adiado para depois do re-render
-    // (a suavidade vem do scroll-behavior no CSS — smooth via JS é cancelado pelo re-render)
+    // (a suavidade vem do scroll-behavior do documento — smooth via JS é cancelado pelo re-render)
     setTimeout(() => {
       document.getElementById("cadastro")?.scrollIntoView({ block: "start" });
     }, 80);
@@ -143,508 +255,512 @@ export default function ColunistasClient() {
   const plans = [COLUMNIST_PLANS[1], COLUMNIST_PLANS[2], COLUMNIST_PLANS[3]];
 
   return (
-    <div className="colu">
+    <div className="colu" ref={rootRef}>
       <style>{CSS}</style>
 
-      <nav className="bar3">
-        <div className="wrap">
-          <a href="#sobre">Sobre o programa</a>
-          <a href="#como-funciona">Como funciona</a>
-          <a href="#planos">Planos</a>
-          <a href="#colunistas">Colunistas</a>
-          <a href="#termos">Termos de uso</a>
-          <a href="#cadastro">Cadastro</a>
+      {/* ABERTURA */}
+      <header className="hero">
+        <div className="glow" aria-hidden />
+        <div className="wrap narrow center">
+          <span className="eyebrow">
+            <span className="dot" /> Programa de colunistas · Chamada permanente
+          </span>
+          <h1 className="display">
+            Seu conhecimento merece <span className="grad">espaço editorial</span>.
+          </h1>
+          <p className="lede">
+            A Monatiza abre espaço para especialistas, profissionais e escritórios independentes que têm
+            conhecimento e experiência para contribuir com o debate público e levar informação relevante aos
+            leitores.
+          </p>
+          <div className="cta-row">
+            <a href="#planos" className="btn primary">
+              Conhecer os planos
+            </a>
+            <a href={entry.href} className="btn tonal">
+              {entry.logged ? "Ir para meu painel" : "Já sou colunista · Entrar"}
+            </a>
+          </div>
+        </div>
+
+        <figure className="wrap hero-figure" data-reveal>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/colunistas/microfone.jpg" alt="Microfone de estúdio sobre uma mesa" />
+          <figcaption>&ldquo;Toda pauta começa em algum lugar que o jornal ainda não cobriu.&rdquo;</figcaption>
+        </figure>
+      </header>
+
+      {/* NAVEGAÇÃO DA PÁGINA (atalhos para as seções) */}
+      <nav className="chipnav" aria-label="Seções da página">
+        <div className="chipnav-inner">
+          {NAV.map((n) => (
+            <a key={n.href} href={n.href}>
+              {n.label}
+            </a>
+          ))}
+          <a href={entry.href} className="chip-enter">
+            {entry.logged ? "Meu painel" : "Entrar"}
+          </a>
         </div>
       </nav>
 
-      <div className="wrap article-layout">
-        <main>
-          <div className="kicker-row">
-            <span className="kicker">Colunistas</span>
-            <span className="time-dot" />
-            <span className="time">Chamada permanente</span>
-          </div>
-          <h1 className="headline">Programa de colunistas da Revista Monatiza</h1>
-          <p className="lede">
-            <b>
-              A Revista Monatiza mantém um programa de colaboração para jornalistas, especialistas e vozes
-              regionais que desejam assinar colunas sobre negócios, tecnologia, política, economia,
-              gastronomia, saúde, moda e esportes.
-            </b>{" "}
-            Nesta página você encontra como a colaboração funciona, as regras editoriais, os planos
-            disponíveis e o formulário de cadastro.
+      {/* SOBRE */}
+      <section className="sec" id="sobre">
+        <div className="wrap narrow center" data-reveal>
+          <p className="label">Sobre o programa</p>
+          <h2 className="h2">Um canal permanente para quem tem algo relevante a dizer</h2>
+          <p className="body">
+            A <b>Revista Monatiza</b> é referência em <b>negócios, empreendedorismo e tecnologia</b>, com
+            cobertura também em política, economia, gastronomia, saúde e vida, moda e esportes — além de
+            matérias e cobertura de eventos, shows, lançamentos de livros, CDs e peças teatrais em todo o país.
           </p>
-
-          <div className="byline">
-            <div className="av" />
-            <div className="who">
-              <b>Redação Monatiza</b>
-              <span>Atualizado hoje · Imprensa Digital Monatiza</span>
-            </div>
+          <p className="body">
+            O programa de colunistas é um canal permanente para <b>colaboradores externos</b>: pessoas com uma
+            pauta relevante podem se cadastrar e publicar artigos no site, sempre com apoio e revisão de uma
+            equipe de jornalistas antes da publicação. A colaboração é organizada em planos mensais, que
+            definem quantos artigos podem ser publicados por mês.
+          </p>
+          <p className="small-label">Áreas de cobertura aceitas</p>
+          <div className="chips">
+            {AREAS.map((a) => (
+              <span key={a} className="chip">
+                {a}
+              </span>
+            ))}
           </div>
+        </div>
+      </section>
 
-          <div className="hero-art">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="hero-bg" src="/colunistas/microfone.jpg" alt="Microfone de estúdio sobre uma mesa" />
-            <div className="hero-shade" />
-            <div className="cap">&quot;Toda pauta começa em algum lugar que o jornal ainda não cobriu.&quot;</div>
+      {/* QUEM PODE PARTICIPAR */}
+      <section className="sec soft">
+        <div className="wrap center">
+          <div className="narrow" data-reveal>
+            <p className="label">Quem pode participar</p>
+            <h2 className="h2">Vozes com experiência real no assunto</h2>
           </div>
-          <p className="hero-caption">Imagem ilustrativa.</p>
-
-          <div className="prose" id="sobre">
-            <p>
-              A <b>Revista Monatiza</b> é referência em <b>negócios, empreendedorismo e tecnologia</b>, com
-              cobertura também em política, economia, gastronomia, saúde e vida, moda e esportes — além de
-              matérias e cobertura de eventos, shows, lançamentos de livros, CDs e peças teatrais em todo o país.
-            </p>
-            <p>
-              O programa de colunistas é um canal permanente para <b>colaboradores externos</b>: pessoas com
-              uma pauta relevante podem se cadastrar e publicar artigos no site, sempre com apoio e revisão de
-              uma equipe de jornalistas antes da publicação. A colaboração é organizada em planos mensais,
-              detalhados mais abaixo, que definem quantos artigos podem ser publicados por mês.
-            </p>
-            <p>As áreas de cobertura aceitas atualmente são:</p>
-            <div className="tag-row">
-              {AREAS.slice(0, 8).map((a) => (
-                <span key={a} className="area-pill">
-                  {a}
-                </span>
-              ))}
-            </div>
+          <div className="grid3">
+            {AUDIENCE.map((a) => (
+              <article key={a.title} className="tile" data-reveal>
+                <h3>{a.title}</h3>
+                <p>{a.text}</p>
+              </article>
+            ))}
           </div>
+        </div>
+      </section>
 
-          <div className="prose" id="como-funciona">
-            <h2>Como funciona a colaboração</h2>
-            <p>O processo é simples e todo colunista passa pelas mesmas quatro etapas, do cadastro até a publicação nas redes:</p>
-            <div className="steps">
-              <div className="step">
-                <span className="n">01</span>
-                <h3>Cadastro e plano</h3>
-                <p>Você escolhe um dos três planos, aceita os termos de uso e conta sua região e área de cobertura.</p>
-              </div>
-              <div className="step">
-                <span className="n">02</span>
-                <h3>Produção do conteúdo</h3>
-                <p>Escreve artigos, envia fotos e vídeos — de sua autoria ou com a fonte original devidamente citada.</p>
-              </div>
-              <div className="step">
-                <span className="n">03</span>
-                <h3>Revisão da Redação</h3>
-                <p>Nossos jornalistas revisam, ajustam e aprovam (ou pedem revisão) antes de qualquer publicação.</p>
-              </div>
-              <div className="step">
-                <span className="n">04</span>
-                <h3>Publicação e divulgação</h3>
-                <p>O artigo vai ao ar no site e é divulgado nas redes sociais da Monatiza, sempre assinado por você.</p>
-              </div>
-            </div>
+      {/* COMO FUNCIONA */}
+      <section className="sec" id="como-funciona">
+        <div className="wrap center">
+          <div className="narrow" data-reveal>
+            <p className="label">Como funciona</p>
+            <h2 className="h2">Do cadastro à publicação, em quatro etapas</h2>
+            <p className="body">Todo colunista passa pelo mesmo processo, com acompanhamento da Redação.</p>
           </div>
+          <ol className="steps">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="step" data-reveal>
+                <span className="num">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-          <div className="prose" id="planos">
-            <h2>Planos de colunista</h2>
-            <p>
+      {/* PLANOS */}
+      <section className="sec soft" id="planos">
+        <div className="wrap center">
+          <div className="narrow" data-reveal>
+            <p className="label">Investimento</p>
+            <h2 className="h2">Planos de colunista</h2>
+            <p className="body">
               A colaboração funciona por assinatura mensal. Cada plano define <b>quantos artigos você pode
               publicar por mês</b> no site — e, conforme o plano, seus artigos também são publicados no
               Instagram da Monatiza. Assim que o pagamento é confirmado, seu acesso de colunista é liberado
               automaticamente. Ao selecionar um plano, você será levado ao formulário de cadastro.
             </p>
-            <div className="plans">
-              {plans.map((p) => (
-                <div
+          </div>
+
+          <div className="plans">
+            {plans.map((p) => {
+              const isSel = selected === p.id;
+              return (
+                <button
+                  type="button"
                   key={p.id}
-                  className={`plan${selected === p.id ? " selected" : ""}`}
+                  className={`plan${isSel ? " selected" : ""}${p.id === 1 ? " featured" : ""}`}
                   onClick={() => pickPlan(p.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === "Enter" && pickPlan(p.id)}
+                  aria-pressed={isSel}
+                  data-reveal
                 >
-                  <span className="badge">{p.badge}</span>
-                  <div className="price">
-                    {formatBRL(p.amount).replace(",00", "")} <small>/ mês</small>
-                  </div>
-                  <div className="cadence">Assinatura mensal · renovação automática</div>
+                  <span className="plan-badge">{p.badge}</span>
+                  <span className="price">
+                    {formatBRL(p.amount).replace(",00", "")}
+                    <small> / mês</small>
+                  </span>
+                  <span className="cadence">Assinatura mensal · renovação automática</span>
                   <ul>
                     {p.perks.map((perk) => (
                       <li key={perk.text} className={perk.included ? "" : "off"}>
-                        {perk.text}
+                        <span className="tick" aria-hidden>
+                          {perk.included ? "✓" : "–"}
+                        </span>
+                        <span>{perk.text}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="pick">{selected === p.id ? "Plano selecionado ✓" : "Selecionar este plano"}</div>
-                </div>
-              ))}
-            </div>
-            <div className="plan-note">
-              <b>Permanência mínima de 4 meses</b> em qualquer plano. Depois desse período, o colunista pode
-              encerrar a colaboração quando quiser, sem multa.
-            </div>
+                  <span className="pick">{isSel ? "Plano selecionado ✓" : "Selecionar este plano"}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="prose" id="colunistas">
-            <h2>Quem já escreve na Monatiza</h2>
-            <p>Colunistas de diferentes regiões e áreas já publicam com regularidade. Veja alguns exemplos:</p>
-            <div className="columnists">
-              <div className="col-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="col-avatar" src="/colunistas/luciana-paula.jpg" alt="Luciana Paula" />
-                <div className="kicker">Comunicação &amp; Negócios</div>
-                <h4>Luciana Paula</h4>
-                <blockquote>&quot;Comunicação não é falar, é impactar — e cada coluna é uma conversa com a minha região.&quot;</blockquote>
-                <div className="meta">
-                  <span className="verified">✓ Verificada</span>
-                </div>
-              </div>
-              <div className="col-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="col-avatar" src="/colunistas/pedro-henrique.jpg" alt="Pedro Henrique" />
-                <div className="kicker">Tecnologia &amp; Startups</div>
-                <h4>Pedro Henrique</h4>
-                <blockquote>
-                  &quot;Cubro lançamentos de tecnologia e startups no interior — pautas que precisam de quem conhece o terreno.&quot;
-                </blockquote>
-                <div className="meta">
-                  <span className="verified">✓ Verificado</span>
-                </div>
-              </div>
-              <div className="col-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="col-avatar" src="/colunistas/fabio-martins.jpg" alt="Fábio Martins" />
-                <div className="kicker">Esportes &amp; Cultura</div>
-                <h4>Fábio Martins</h4>
-                <blockquote>
-                  &quot;De peças teatrais a campeonatos amadores, minha coluna dá palco a quem ainda não tinha vitrine.&quot;
-                </blockquote>
-                <div className="meta">
-                  <span className="verified">✓ Verificado</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <p className="plan-note" data-reveal>
+            <b>Permanência mínima de 4 meses</b> em qualquer plano. Depois desse período, o colunista pode
+            encerrar a colaboração quando quiser, sem multa.
+          </p>
+        </div>
+      </section>
 
-          <div className="prose" id="termos">
-            <h2>Termos de uso do colaborador</h2>
-            <p>Ao se cadastrar, todo colunista concorda com as regras abaixo:</p>
-            <div className="terms-list">
-              {[
-                <>Todo material enviado deve ser <b>de sua autoria</b>, exceto quando a fonte, o autor ou o veículo original forem citados.</>,
-                <>Toda foto, ilustração ou infográfico deve trazer o <b>nome do fotógrafo, autor ou fonte</b> de origem.</>,
-                <>Não há <b>vínculo empregatício</b>. Todo conteúdo publicado é sem fins lucrativos para o colaborador.</>,
-                <>O Jornal se reserva o direito de <b>negar ou editar</b> qualquer material enviado.</>,
-                <>Não publicamos conteúdo <b>pornográfico, racista ou apologista</b>, nem que exponha ou prejudique terceiros.</>,
-                <>O Jornal <b>não se responsabiliza</b> por danos causados pelo conteúdo do colaborador, isentando-se de ações judiciais.</>,
-                <>A parceria tem duração mínima de <b>4 meses</b>. Após esse período, o colunista pode se desligar quando quiser.</>,
-              ].map((t, i) => (
-                <div className="term-item" key={i}>
-                  <span className="num">{i + 1}</span>
-                  <p>{t}</p>
-                </div>
-              ))}
-            </div>
+      {/* COLUNISTAS */}
+      <section className="sec" id="colunistas">
+        <div className="wrap center">
+          <div className="narrow" data-reveal>
+            <p className="label">Quem já escreve na Monatiza</p>
+            <h2 className="h2">Colunistas de diferentes regiões e áreas</h2>
           </div>
+          <div className="grid3">
+            {COLUMNISTS.map((c) => (
+              <figure key={c.name} className="person" data-reveal>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.img} alt={c.name} />
+                <span className="person-area">{c.area}</span>
+                <figcaption>
+                  <b>{c.name}</b>
+                  <span className="verified">✓ {c.verified}</span>
+                </figcaption>
+                <blockquote>&ldquo;{c.quote}&rdquo;</blockquote>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
 
-          <div className="prose" id="cadastro">
-            <h2>Cadastro</h2>
-            <p>
+      {/* TERMOS */}
+      <section className="sec soft" id="termos">
+        <div className="wrap narrow center">
+          <div data-reveal>
+            <p className="label">Regras da colaboração</p>
+            <h2 className="h2">Termos de uso do colaborador</h2>
+            <p className="body">Ao se cadastrar, todo colunista concorda com as regras abaixo:</p>
+          </div>
+          <ol className="terms">
+            {TERMS.map((t, i) => (
+              <li key={i} data-reveal>
+                <span className="tnum">{String(i + 1).padStart(2, "0")}</span>
+                <p>{t}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* CADASTRO */}
+      <section className="sec" id="cadastro">
+        <div className="wrap form-wrap">
+          <div className="center" data-reveal>
+            <p className="label">Cadastro</p>
+            <h2 className="h2">Comece a publicar na Monatiza</h2>
+            <p className="body">
               Preencha os dados abaixo, confira o plano escolhido e conclua o pagamento. Com o pagamento
               confirmado, seu acesso de colunista é liberado e você já pode enviar seus artigos.
             </p>
-            <div className="form-card">
-              <form onSubmit={submit}>
-                <div className="form-grid">
-                  <div className="field">
-                    <label htmlFor="nome">Nome completo</label>
-                    <input id="nome" required placeholder="Seu nome" value={nome} onChange={(e) => setNome(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="email">E-mail</label>
-                    <input
-                      id="email"
-                      type="email"
-                      required
-                      placeholder="voce@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      readOnly={!!loggedEmail}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="telefone">Telefone / WhatsApp</label>
-                    <input id="telefone" required placeholder="(11) 90000-0000" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="regiao">Cidade / Região</label>
-                    <input id="regiao" required placeholder="Ex: Vale do Paraíba, SP" value={regiao} onChange={(e) => setRegiao(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="area">Área de cobertura</label>
-                    <select id="area" value={area} onChange={(e) => setArea(e.target.value)}>
-                      {AREAS.map((a) => (
-                        <option key={a}>{a}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="field">
-                    <label htmlFor="site">Site ou portal próprio (opcional — Plano 3)</label>
-                    <input id="site" placeholder="https://seusite.com.br" value={site} onChange={(e) => setSite(e.target.value)} />
-                  </div>
-                  <div className="field full">
-                    <label htmlFor="sobre-voce">Fale sobre você e sua pauta</label>
-                    <textarea
-                      id="sobre-voce"
-                      placeholder="Conte um pouco da sua experiência e o que pretende cobrir."
-                      value={bio}
-                      onChange={(e) => setBio(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="selected-plan-box">
-                    Plano selecionado:{" "}
-                    <b>
-                      {selected
-                        ? `${COLUMNIST_PLANS[selected].name} — ${formatBRL(COLUMNIST_PLANS[selected].amount)}/mês (até ${COLUMNIST_PLANS[selected].credits} artigos por mês)`
-                        : "nenhum — escolha um plano acima"}
-                    </b>
-                  </div>
-
-                  <div className="terms-accept">
-                    <input type="checkbox" id="accept-terms" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-                    <label htmlFor="accept-terms">
-                      Li e aceito os <a href="#termos">termos de uso</a> do colaborador/colunista, incluindo a
-                      permanência mínima de 4 meses na parceria.
-                    </label>
-                  </div>
-
-                  {error && <div className="form-error">{error}</div>}
-
-                  <button type="submit" className="submit-btn" disabled={!accepted || busy}>
-                    {busy ? "Abrindo pagamento seguro…" : "Continuar para o pagamento"}
-                  </button>
-                  <p className="pay-hint">
-                    O pagamento é processado em ambiente seguro e criptografado. Concluída a confirmação,
-                    você será direcionado ao painel do colunista, onde poderá redigir e enviar suas matérias
-                    para a revisão da Redação antes da publicação.
-                  </p>
-                </div>
-              </form>
-            </div>
-
-            <div className="login-box">
-              <div>
-                <p className="login-title">Já sou colunista</p>
-                <p className="login-sub">Acesse seu painel para publicar e acompanhar suas matérias.</p>
-              </div>
-              <a href="/login" className="login-btn">
-                Entrar no painel
-              </a>
-            </div>
           </div>
-        </main>
 
-        <aside className="sidebar">
-          <div className="side-cta">
-            <h5>Resumo do programa</h5>
-            <p>
-              Cadastro com plano mensal, produção do conteúdo, revisão pela Redação e publicação no site
-              assinada por você.
+          <form className="form" onSubmit={submit} data-reveal>
+            <div className={`plan-summary${selected ? " on" : ""}`}>
+              <span className="ps-label">Plano selecionado</span>
+              <b>
+                {selected
+                  ? `${COLUMNIST_PLANS[selected].name} — ${formatBRL(COLUMNIST_PLANS[selected].amount)}/mês (até ${COLUMNIST_PLANS[selected].credits} artigos por mês)`
+                  : "nenhum — escolha um plano acima"}
+              </b>
+              <a href="#planos">{selected ? "Trocar" : "Ver planos"}</a>
+            </div>
+
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="nome">Nome completo</label>
+                <input id="nome" required placeholder="Seu nome" value={nome} onChange={(e) => setNome(e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="email">E-mail</label>
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  placeholder="voce@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  readOnly={!!loggedEmail}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="telefone">Telefone / WhatsApp</label>
+                <input
+                  id="telefone"
+                  type="tel"
+                  required
+                  placeholder="(11) 90000-0000"
+                  value={telefone}
+                  onChange={(e) => setTelefone(e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="regiao">Cidade / Região</label>
+                <input id="regiao" required placeholder="Ex: Vale do Paraíba, SP" value={regiao} onChange={(e) => setRegiao(e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="area">Área de cobertura</label>
+                <select id="area" value={area} onChange={(e) => setArea(e.target.value)}>
+                  {AREAS.map((a) => (
+                    <option key={a}>{a}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="site">Site ou portal próprio (opcional — Plano 3)</label>
+                <input id="site" placeholder="https://seusite.com.br" value={site} onChange={(e) => setSite(e.target.value)} />
+              </div>
+              <div className="field full">
+                <label htmlFor="sobre-voce">Fale sobre você e sua pauta</label>
+                <textarea
+                  id="sobre-voce"
+                  placeholder="Conte um pouco da sua experiência e o que pretende cobrir."
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <label className="accept" htmlFor="accept-terms">
+              <input type="checkbox" id="accept-terms" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+              <span>
+                Li e aceito os <a href="#termos">termos de uso</a> do colaborador/colunista, incluindo a
+                permanência mínima de 4 meses na parceria.
+              </span>
+            </label>
+
+            {error && (
+              <div className="form-error" role="alert">
+                {error}
+              </div>
+            )}
+
+            <button type="submit" className="btn primary submit" disabled={!accepted || busy}>
+              {busy ? "Abrindo pagamento seguro…" : "Continuar para o pagamento"}
+            </button>
+            <p className="pay-hint">
+              O pagamento é processado em ambiente seguro e criptografado. Concluída a confirmação, você será
+              direcionado ao painel do colunista, onde poderá redigir e enviar suas matérias para a revisão da
+              Redação antes da publicação.
             </p>
-            <a href="#planos">Conhecer os planos →</a>
-          </div>
+          </form>
 
-          <div className="side-block">
-            <div className="side-title">Como funciona a publicação</div>
-            <div className="side-item">
-              <div className="side-thumb t1" />
-              <div className="side-text">
-                <div className="kicker">Envio</div>
-                <h5>Você escreve e envia seus artigos direto do painel do colunista</h5>
-                <span className="time">Acesso liberado após a confirmação do pagamento</span>
-              </div>
+          <div className="login-card" data-reveal>
+            <div>
+              <p className="login-title">Já sou colunista</p>
+              <p className="login-sub">
+                {entry.logged
+                  ? "Você já está conectado. Acesse seu painel para publicar e acompanhar suas matérias."
+                  : "Acesse seu painel para publicar e acompanhar suas matérias."}
+              </p>
             </div>
-            <div className="side-item">
-              <div className="side-thumb t2" />
-              <div className="side-text">
-                <div className="kicker">Revisão</div>
-                <h5>Toda matéria passa pela Redação antes de ir ao ar</h5>
-                <span className="time">Curadoria editorial</span>
-              </div>
-            </div>
-            <div className="side-item">
-              <div className="side-thumb t3" />
-              <div className="side-text">
-                <div className="kicker">Divulgação</div>
-                <h5>Artigos publicados são divulgados nas redes da Monatiza</h5>
-                <span className="time">Sempre com a sua assinatura</span>
-              </div>
-            </div>
+            <a href={entry.href} className="btn dark">
+              {entry.logged ? "Ir para meu painel" : "Entrar no painel"}
+            </a>
           </div>
-
-          <div className="side-block">
-            <div className="side-title">Ecossistema Monatiza</div>
-            <div className="side-item">
-              <div className="side-text">
-                <h5>Revista Empreende Brasil</h5>
-                <span className="time">Negócios &amp; empreendedorismo</span>
-              </div>
-            </div>
-            <div className="side-item">
-              <div className="side-text">
-                <h5>Monatiza Saúde</h5>
-                <span className="time">Saúde &amp; bem-estar</span>
-              </div>
-            </div>
-            <div className="side-item">
-              <div className="side-text">
-                <h5>Monatiza Play</h5>
-                <span className="time">Cultura &amp; entretenimento</span>
-              </div>
-            </div>
-          </div>
-        </aside>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
 
 const CSS = `
-html{scroll-behavior:smooth;}
 .colu{
-  --paper:#ffffff; --paper-2:#f6f6f3; --paper-3:#efefeb;
-  --ink:#15161a; --ink-dim:#5b5e66; --ink-faint:#93969e;
-  --line:#e6e5e0; --red:#d81f2c; --gold:#b8862f; --gold-soft:#f4ecdb;
-  --serif:'PT Serif', Georgia, serif;
-  --sans:'Inter', -apple-system, sans-serif;
-  background:var(--paper); color:var(--ink); font-family:var(--sans); line-height:1.5;
+  --bg:#ffffff; --surface:#f7f7f5; --surface-2:#efeeeb;
+  --ink:#1b1b1d; --ink-2:#4a4b50; --ink-3:#8a8b91;
+  --line:rgba(20,20,25,.08);
+  --red:#e0263b; --amber:#f08a3c; --gold:#d9a441;
+  --grad:linear-gradient(100deg,#e0263b 0%,#ef5a3c 45%,#f0a43c 100%);
+  --sans:"Inter","SF Pro Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r-lg:28px; --r-md:20px; --r-sm:14px;
+  background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.6;
+  -webkit-font-smoothing:antialiased; overflow-x:clip;
 }
 .colu *{box-sizing:border-box;}
 .colu a{color:inherit; text-decoration:none;}
-.colu ::selection{background:#f6d9b8;}
-.colu .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+.colu ::selection{background:#fde2d4;}
+.colu b{font-weight:600; color:var(--ink);}
+.colu .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+.colu .narrow{max-width:760px; margin-left:auto; margin-right:auto;}
+.colu .center{text-align:center;}
 
-.colu .bar3{background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30;}
-.colu .bar3 .wrap{display:flex; gap:26px; padding:14px 24px; overflow-x:auto; scrollbar-width:none;}
-.colu .bar3 .wrap::-webkit-scrollbar{display:none;}
-.colu .bar3 a{font-size:13.5px; font-weight:600; color:var(--ink-dim); white-space:nowrap;}
-.colu .bar3 a:hover{color:var(--ink);}
+/* animação discreta */
+.colu.anim [data-reveal]{opacity:0; transform:translateY(16px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);}
+.colu.anim [data-reveal].in{opacity:1; transform:none;}
 
-.colu .article-layout{display:grid; grid-template-columns:1fr 340px; gap:56px; padding:44px 24px 40px;}
-@media (max-width:980px){ .colu .article-layout{grid-template-columns:1fr; gap:40px;} }
+/* ABERTURA */
+.colu .hero{position:relative; padding:72px 0 24px; isolation:isolate;}
+.colu .glow{position:absolute; inset:0 0 auto 0; height:620px; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(42% 55% at 30% 30%, rgba(224,38,59,.12), transparent 70%),
+    radial-gradient(40% 50% at 72% 26%, rgba(240,164,60,.16), transparent 70%),
+    radial-gradient(60% 60% at 50% 70%, rgba(255,214,196,.25), transparent 75%);
+  filter:blur(8px);}
+.colu .eyebrow{display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:500; color:var(--ink-2);
+  background:rgba(255,255,255,.75); backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:999px; padding:7px 16px;}
+.colu .eyebrow .dot{width:7px; height:7px; border-radius:50%; background:var(--grad);}
+@media (max-width:480px){
+  .colu .hero{padding-top:36px;}
+  .colu .eyebrow{font-size:12px; padding:6px 12px; white-space:nowrap;}
+}
+.colu .display{font-size:clamp(38px,6.4vw,72px); line-height:1.05; letter-spacing:-.035em; font-weight:500; margin:26px auto 22px; max-width:900px;}
+.colu .grad{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.colu .lede{font-size:clamp(17px,2vw,20px); line-height:1.65; color:var(--ink-2); max-width:680px; margin:0 auto;}
+.colu .cta-row{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:34px;}
+.colu .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; height:50px; padding:0 26px; border-radius:999px;
+  font-size:15px; font-weight:600; border:0; cursor:pointer; transition:transform .2s ease, background .2s ease, box-shadow .2s ease, opacity .2s;}
+.colu .btn:hover{transform:translateY(-1px);}
+.colu .btn.primary{background:var(--ink); color:#fff; box-shadow:0 6px 20px -8px rgba(20,20,25,.5);}
+.colu .btn.primary:hover{background:#000;}
+.colu .btn.tonal{background:rgba(255,255,255,.85); color:var(--ink); border:1px solid var(--line); backdrop-filter:blur(8px);}
+.colu .btn.tonal:hover{background:#fff;}
+.colu .btn.dark{background:var(--ink); color:#fff; height:46px;}
+.colu .btn:disabled{opacity:.4; cursor:not-allowed; transform:none; box-shadow:none;}
+.colu .hero-figure{margin:64px auto 0;}
+.colu .hero-figure img{display:block; width:100%; height:clamp(240px,42vw,460px); object-fit:cover; border-radius:var(--r-lg);}
+.colu .hero-figure figcaption{margin-top:16px; text-align:center; font-size:14px; color:var(--ink-3); font-style:italic;}
 
-.colu .kicker-row{display:flex; align-items:center; gap:10px; margin-bottom:18px;}
-.colu .kicker{font-size:12.5px; font-weight:800; color:var(--red); letter-spacing:0.3px; text-transform:uppercase;}
-.colu .time-dot{width:4px; height:4px; border-radius:50%; background:var(--ink-faint);}
-.colu .time{font-size:12.5px; color:var(--ink-faint); display:flex; align-items:center; gap:5px;}
+/* NAVEGAÇÃO EM CHIPS */
+/* não é sticky: o CSS global (overflow-x:hidden em html/body) impede position:sticky */
+.colu .chipnav{position:relative; z-index:2; display:flex; justify-content:center; padding:36px 16px 0; pointer-events:none;}
+.colu .chipnav-inner{pointer-events:auto; display:flex; gap:2px; align-items:center; max-width:100%; overflow-x:auto; scrollbar-width:none;
+  background:rgba(255,255,255,.82); backdrop-filter:saturate(160%) blur(14px); -webkit-backdrop-filter:saturate(160%) blur(14px);
+  border:1px solid var(--line); border-radius:999px; padding:5px; box-shadow:0 8px 30px -14px rgba(20,20,25,.25);}
+.colu .chipnav-inner::-webkit-scrollbar{display:none;}
+.colu .chipnav a{white-space:nowrap; font-size:13.5px; font-weight:500; color:var(--ink-2); padding:8px 14px; border-radius:999px; transition:background .2s,color .2s;}
+.colu .chipnav a:hover{background:var(--surface-2); color:var(--ink);}
+.colu .chipnav a.chip-enter{background:var(--ink); color:#fff; margin-left:4px;}
+.colu .chipnav a.chip-enter:hover{background:#000;}
 
-.colu h1.headline{font-family:var(--serif); font-weight:700; font-size:clamp(30px,4.4vw,50px); line-height:1.1; margin:0 0 22px; letter-spacing:-0.5px; max-width:800px;}
-.colu .lede{font-size:19px; font-weight:400; color:#2b2d33; line-height:1.55; margin:0 0 24px; max-width:700px;}
-.colu .lede b{font-weight:700;}
-.colu .byline{display:flex; align-items:center; gap:12px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:28px;}
-.colu .byline .av{width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#e8c98a,#a9772a); flex-shrink:0;}
-.colu .byline .who b{font-size:13.5px; display:block;}
-.colu .byline .who span{font-size:12px; color:var(--ink-faint);}
+/* SEÇÕES */
+.colu .sec{padding:96px 0; scroll-margin-top:130px;}
+@media (max-width:640px){ .colu .sec{padding:72px 0; scroll-margin-top:110px;} }
+.colu .sec.soft{background:var(--surface);}
+.colu .label{display:inline-block; font-size:13px; font-weight:600; letter-spacing:.02em; margin:0 0 14px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.colu .h2{font-size:clamp(28px,4vw,44px); line-height:1.12; letter-spacing:-.03em; font-weight:500; margin:0 0 20px;}
+.colu .body{font-size:17px; line-height:1.75; color:var(--ink-2); margin:0 0 16px;}
+.colu .small-label{font-size:13px; font-weight:500; color:var(--ink-3); margin:36px 0 14px;}
+.colu .chips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;}
+.colu .chip{font-size:14px; padding:8px 16px; border-radius:999px; background:var(--surface); color:var(--ink-2);}
 
-.colu .hero-art{width:100%; aspect-ratio:16/8; border-radius:4px; margin-bottom:14px;
-  background:linear-gradient(120deg, rgba(216,31,44,0.14), transparent 55%),
-    linear-gradient(200deg, rgba(184,134,47,0.22), transparent 60%), #1c1e24;
-  position:relative; overflow:hidden;}
-.colu .hero-art .hero-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-.colu .hero-art .hero-shade{position:absolute; inset:0; background:linear-gradient(90deg, rgba(10,8,10,0.55) 0%, rgba(10,8,10,0.15) 45%, transparent 70%), linear-gradient(to top, rgba(10,8,10,0.55), transparent 45%);}
-.colu .hero-art .cap{position:absolute; bottom:16px; left:20px; max-width:58%; font-family:var(--serif); font-style:italic; color:#f5f1e8; font-size:15px; line-height:1.45; text-shadow:0 1px 8px rgba(0,0,0,0.5);}
-.colu .hero-caption{font-size:12px; color:var(--ink-faint); margin:0 0 32px;}
+.colu .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:44px; text-align:left;}
+@media (max-width:900px){ .colu .grid3{grid-template-columns:1fr; max-width:520px; margin-left:auto; margin-right:auto;} }
+.colu .tile{background:#fff; border-radius:var(--r-lg); padding:30px 28px;}
+.colu .tile h3{font-size:19px; font-weight:600; letter-spacing:-.01em; margin:0 0 10px;}
+.colu .tile p{font-size:15px; color:var(--ink-2); margin:0; line-height:1.65;}
 
-.colu .prose h2{font-family:var(--serif); font-size:26px; font-weight:700; margin:44px 0 14px;}
-.colu .prose > p{font-size:16px; color:#33353b; line-height:1.75; margin:0 0 18px; max-width:720px;}
-.colu .prose p b{font-weight:700; color:var(--ink);}
+/* ETAPAS */
+.colu .steps{list-style:none; padding:0; margin:52px 0 0; display:grid; grid-template-columns:repeat(4,1fr); gap:28px; position:relative; text-align:center;}
+.colu .steps::before{content:""; position:absolute; top:22px; left:12.5%; right:12.5%; height:1px; background:linear-gradient(90deg,transparent,rgba(224,38,59,.35),rgba(240,164,60,.35),transparent);}
+.colu .step .num{position:relative; display:inline-flex; width:44px; height:44px; border-radius:50%; align-items:center; justify-content:center;
+  background:#fff; border:1px solid var(--line); font-weight:600; font-size:15px; box-shadow:0 4px 14px -8px rgba(224,38,59,.5);}
+.colu .step h3{font-size:17px; font-weight:600; margin:18px 0 8px;}
+.colu .step p{font-size:14.5px; color:var(--ink-2); margin:0 auto; max-width:240px; line-height:1.65;}
+@media (max-width:900px){
+  .colu .steps{grid-template-columns:1fr; max-width:460px; margin-left:auto; margin-right:auto; text-align:left; gap:26px;}
+  .colu .steps::before{top:22px; bottom:22px; left:22px; right:auto; width:1px; height:auto; background:linear-gradient(180deg,rgba(224,38,59,.35),rgba(240,164,60,.35));}
+  .colu .step{display:grid; grid-template-columns:44px 1fr; column-gap:18px;}
+  .colu .step .num{grid-row:span 2;}
+  .colu .step h3{margin:9px 0 4px;}
+  .colu .step p{max-width:none; margin:0;}
+}
 
-.colu .tag-row{display:flex; flex-wrap:wrap; gap:9px; margin:6px 0 8px;}
-.colu .area-pill{font-size:13px; font-weight:700; padding:8px 15px; border-radius:5px; background:var(--paper-3); color:#3a3c42; border:1px solid var(--line);}
+/* PLANOS */
+.colu .plans{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:48px; text-align:left; align-items:stretch;}
+@media (max-width:900px){ .colu .plans{grid-template-columns:1fr; max-width:440px; margin-left:auto; margin-right:auto;} }
+.colu .plan{position:relative; display:flex; flex-direction:column; width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer;
+  background:#fff; border:1.5px solid transparent; border-radius:var(--r-lg); padding:30px 28px 26px;
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;}
+.colu .plan:hover{transform:translateY(-3px); box-shadow:0 18px 40px -24px rgba(20,20,25,.35);}
+.colu .plan:focus-visible{outline:2px solid var(--red); outline-offset:3px;}
+.colu .plan.featured{box-shadow:0 18px 40px -26px rgba(224,38,59,.45);}
+.colu .plan.selected{border-color:transparent; background:linear-gradient(#fff,#fff) padding-box, var(--grad) border-box; box-shadow:0 20px 46px -24px rgba(224,38,59,.5);}
+.colu .plan-badge{align-self:flex-start; font-size:12.5px; font-weight:600; color:var(--ink-2); background:var(--surface); padding:6px 12px; border-radius:999px;}
+.colu .plan.featured .plan-badge{background:#fdecea; color:#b81d2f;}
+.colu .price{display:block; font-size:44px; font-weight:500; letter-spacing:-.035em; line-height:1; margin:26px 0 8px;}
+.colu .price small{font-size:16px; font-weight:400; color:var(--ink-3); letter-spacing:0;}
+.colu .cadence{display:block; font-size:13px; color:var(--ink-3); margin-bottom:22px;}
+.colu .plan ul{list-style:none; padding:22px 0 0; margin:0 0 26px; border-top:1px solid var(--line); display:grid; gap:12px; flex:1;}
+.colu .plan li{display:flex; gap:10px; font-size:14.5px; line-height:1.5; color:var(--ink);}
+.colu .plan li .tick{flex-shrink:0; width:20px; height:20px; border-radius:50%; background:#fdecea; color:var(--red); font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; margin-top:1px;}
+.colu .plan li.off{color:var(--ink-3);}
+.colu .plan li.off span:last-child{text-decoration:line-through;}
+.colu .plan li.off .tick{background:var(--surface-2); color:var(--ink-3);}
+.colu .pick{display:flex; align-items:center; justify-content:center; height:46px; border-radius:999px; font-size:14.5px; font-weight:600; background:var(--surface); color:var(--ink); transition:background .2s,color .2s;}
+.colu .plan:hover .pick{background:var(--surface-2);}
+.colu .plan.selected .pick{background:var(--ink); color:#fff;}
+.colu .plan-note{max-width:640px; margin:32px auto 0; font-size:14.5px; color:var(--ink-2); line-height:1.65;}
 
-.colu .steps{display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin:28px 0 12px;}
-@media (max-width:640px){ .colu .steps{grid-template-columns:1fr;} }
-.colu .step{background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:26px 24px;}
-.colu .step .n{font-family:var(--serif); font-weight:700; font-size:14px; color:var(--red); margin-bottom:12px; display:block;}
-.colu .step h3{font-size:16px; margin:0 0 9px; font-weight:700;}
-.colu .step p{font-size:14px; color:var(--ink-dim); margin:0; line-height:1.7;}
+/* COLUNISTAS */
+.colu .person{margin:0; text-align:center; padding:8px 12px;}
+.colu .person img{width:112px; height:112px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 18px; box-shadow:0 0 0 6px #fff, 0 0 0 7px var(--line);}
+.colu .person-area{font-size:12.5px; font-weight:600; color:var(--red); letter-spacing:.02em;}
+.colu .person figcaption{display:flex; justify-content:center; align-items:center; gap:8px; margin:6px 0 12px; font-size:18px;}
+.colu .verified{font-size:12px; font-weight:500; color:#137a4b; background:#e8f6ee; padding:3px 9px; border-radius:999px;}
+.colu .person blockquote{margin:0 auto; max-width:300px; font-size:15.5px; line-height:1.65; color:var(--ink-2);}
 
-.colu .plans{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:24px 0 8px;}
-@media (max-width:900px){ .colu .plans{grid-template-columns:1fr;} }
-.colu .plan{border:1px solid var(--line); border-radius:6px; padding:24px 22px; cursor:pointer; transition:box-shadow .15s, border-color .15s; background:var(--paper);}
-.colu .plan:hover{box-shadow:0 4px 18px rgba(0,0,0,0.06);}
-.colu .plan.selected{border-color:var(--gold); background:var(--gold-soft);}
-.colu .plan .badge{font-family:monospace; font-size:10.5px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold); margin-bottom:14px; display:block;}
-.colu .plan .price{font-family:var(--serif); font-weight:700; font-size:32px; margin-bottom:2px;}
-.colu .plan .price small{font-family:var(--sans); font-size:13px; color:var(--ink-faint); font-weight:500;}
-.colu .plan .cadence{font-size:12px; color:var(--ink-faint); margin-bottom:18px;}
-.colu .plan ul{list-style:none; padding:0; margin:0 0 20px;}
-.colu .plan li{font-size:13.5px; color:#3a3c42; padding:9px 0; border-top:1px solid var(--line); display:flex; gap:8px;}
-.colu .plan li:first-child{border-top:none;}
-.colu .plan li::before{content:'—'; color:var(--gold); flex-shrink:0;}
-.colu .plan li.off{color:var(--ink-faint); text-decoration:line-through;}
-.colu .plan li.off::before{content:'×'; color:var(--ink-faint); text-decoration:none;}
-.colu .plan .pick{text-align:center; font-weight:700; font-size:13px; padding:11px; border-radius:5px; border:1px solid var(--ink); color:var(--ink);}
-.colu .plan.selected .pick{background:var(--gold); border-color:var(--gold); color:#fff;}
-.colu .plan-note{margin:14px 0 26px; padding:9px 12px; border-radius:5px; background:var(--paper-2); border:1px solid var(--line); font-size:11px; font-weight:300; color:var(--ink-dim); line-height:1.55; letter-spacing:0.1px;}
-.colu .plan-note b{font-weight:600;}
+/* TERMOS */
+.colu .terms{list-style:none; padding:0; margin:36px 0 0; text-align:left; display:grid; gap:10px;}
+.colu .terms li{display:flex; gap:18px; align-items:flex-start; background:#fff; border-radius:var(--r-md); padding:18px 22px;}
+.colu .terms .tnum{flex-shrink:0; font-size:13px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; padding-top:2px;}
+.colu .terms p{margin:0; font-size:15.5px; line-height:1.65; color:var(--ink-2);}
 
-.colu .columnists{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:28px 0 12px;}
-@media (max-width:900px){ .colu .columnists{grid-template-columns:1fr;} }
-.colu .col-card{border:1px solid var(--line); border-radius:12px; padding:28px 22px 22px; text-align:center; display:flex; flex-direction:column; align-items:center;}
-.colu .col-avatar{width:96px; height:96px; border-radius:50%; object-fit:cover; object-position:center 22%; margin-bottom:16px; border:3px solid var(--gold-soft); box-shadow:0 4px 16px rgba(0,0,0,0.10); display:flex; align-items:center; justify-content:center;}
-.colu .col-avatar.c2{background:linear-gradient(135deg,#a9e0d8,#1c8c82);}
-.colu .col-avatar.c3{background:linear-gradient(135deg,#d8c8f2,#7c5cc4);}
-.colu .col-avatar .initials{font-family:var(--serif); font-weight:700; font-size:28px; color:#fff;}
-.colu .col-card .kicker{font-size:11px; margin-bottom:7px;}
-.colu .col-card h4{margin:0 0 10px; font-size:17px; font-weight:700;}
-.colu .col-card blockquote{margin:0 0 16px; font-family:var(--serif); font-style:italic; font-size:13.5px; color:#3a3c42; line-height:1.6;}
-.colu .col-card .meta{margin-top:auto; width:100%; display:flex; justify-content:center; font-size:11.5px; color:var(--ink-faint); font-weight:600; border-top:1px solid var(--line); padding-top:12px;}
-.colu .verified{color:#178a7d;}
-
-.colu .terms-list{border-top:1px solid var(--line); margin-top:14px; max-width:640px;}
-.colu .term-item{display:flex; gap:12px; padding:9px 0; border-bottom:1px solid var(--line);}
-.colu .term-item .num{font-family:var(--serif); font-weight:400; font-size:11px; color:var(--ink-faint); flex-shrink:0; width:16px; padding-top:1px;}
-.colu .term-item p{margin:0; font-size:11.5px; font-weight:300; color:var(--ink-dim); line-height:1.55; letter-spacing:0.1px;}
-.colu .term-item p b{font-weight:600; color:#4a4c52;}
-
-.colu .form-card{background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:36px; margin-top:24px;}
-@media (max-width:640px){ .colu .form-card{padding:22px 18px;} }
-.colu .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+/* CADASTRO */
+.colu .form-wrap{max-width:760px;}
+.colu .form{margin-top:40px; background:var(--surface); border-radius:var(--r-lg); padding:32px; text-align:left;}
+@media (max-width:640px){ .colu .form{padding:22px 18px;} }
+.colu .plan-summary{display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; background:#fff; border-radius:var(--r-md); padding:16px 20px; margin-bottom:26px; font-size:14.5px;}
+.colu .plan-summary .ps-label{font-size:12.5px; color:var(--ink-3); width:100%;}
+.colu .plan-summary b{flex:1; min-width:200px; font-weight:600; color:var(--ink-3);}
+.colu .plan-summary.on b{color:var(--ink);}
+.colu .plan-summary a{font-size:13.5px; font-weight:600; color:var(--red);}
+.colu .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
 @media (max-width:640px){ .colu .form-grid{grid-template-columns:1fr;} }
-.colu .field{display:flex; flex-direction:column; gap:6px;}
+.colu .field{display:flex; flex-direction:column; gap:7px;}
 .colu .field.full{grid-column:1/-1;}
-.colu .field label{font-size:12.5px; font-weight:700; color:var(--ink-dim);}
-.colu .field input, .colu .field select, .colu .field textarea{background:#fff; border:1px solid var(--line); border-radius:6px; padding:11px 13px; font-family:var(--sans); font-size:14px; color:var(--ink); outline:none;}
-.colu .field input:focus, .colu .field select:focus, .colu .field textarea:focus{border-color:var(--gold);}
-.colu .field input[readonly]{background:var(--paper-3); color:var(--ink-dim);}
-.colu .field textarea{resize:vertical; min-height:78px;}
-.colu .selected-plan-box{grid-column:1/-1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:var(--gold-soft); border:1px solid #e6cf9c; border-radius:8px; padding:13px 16px; font-size:13.5px;}
-.colu .selected-plan-box b{color:var(--gold);}
-.colu .terms-accept{grid-column:1/-1; display:flex; gap:11px; align-items:flex-start; margin-top:4px; padding:15px; border-radius:8px; border:1px solid var(--line); background:#fff;}
-.colu .terms-accept input{margin-top:3px; width:16px; height:16px; accent-color:var(--gold); flex-shrink:0;}
-.colu .terms-accept label{font-size:12.8px; color:var(--ink-dim); line-height:1.6;}
-.colu .terms-accept a{color:var(--red); text-decoration:underline; font-weight:600;}
-.colu .form-error{grid-column:1/-1; padding:12px 15px; border-radius:8px; background:#fdecec; border:1px solid #f3c3c3; color:#9d1c1c; font-size:13px; line-height:1.5;}
-.colu .submit-btn{grid-column:1/-1; margin-top:4px; padding:15px; border-radius:7px; border:none; background:var(--ink); color:#fff; font-weight:700; font-size:15px; cursor:pointer;}
-.colu .submit-btn:disabled{opacity:0.35; cursor:not-allowed;}
-.colu .pay-hint{grid-column:1/-1; margin:2px 0 0; font-size:12px; color:var(--ink-faint); text-align:center; line-height:1.6;}
-.colu .login-box{margin-top:18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border:1px solid var(--line); border-radius:10px; padding:18px 22px; background:var(--paper);}
-.colu .login-title{margin:0 0 3px; font-size:14.5px; font-weight:700; color:var(--ink);}
-.colu .login-sub{margin:0; font-size:12.5px; color:var(--ink-dim);}
-.colu .login-btn{display:inline-block; padding:11px 22px; border-radius:7px; border:1px solid var(--ink); font-size:13px; font-weight:700; color:var(--ink); transition:background .15s, color .15s;}
-.colu .login-btn:hover{background:var(--ink); color:#fff;}
+.colu .field label{font-size:13px; font-weight:500; color:var(--ink-2); padding-left:4px;}
+.colu .field input,.colu .field select,.colu .field textarea{font:inherit; font-size:15px; color:var(--ink); background:#fff; border:1px solid transparent; border-radius:var(--r-sm);
+  padding:13px 16px; outline:none; transition:border-color .2s, box-shadow .2s; width:100%;}
+.colu .field select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,#8a8b91 50%),linear-gradient(135deg,#8a8b91 50%,transparent 50%);
+  background-position:calc(100% - 20px) 52%, calc(100% - 15px) 52%; background-size:5px 5px; background-repeat:no-repeat; padding-right:40px;}
+.colu .field textarea{min-height:120px; resize:vertical;}
+.colu .field input:focus,.colu .field select:focus,.colu .field textarea:focus{border-color:rgba(224,38,59,.45); box-shadow:0 0 0 4px rgba(224,38,59,.08);}
+.colu .field input[readonly]{color:var(--ink-3);}
+.colu .accept{display:flex; gap:12px; align-items:flex-start; margin:24px 0 0; font-size:14.5px; color:var(--ink-2); line-height:1.55; cursor:pointer;}
+.colu .accept input{width:18px; height:18px; margin-top:2px; accent-color:var(--red); flex-shrink:0;}
+.colu .accept a{color:var(--red); font-weight:600;}
+.colu .form-error{margin-top:18px; background:#fdecea; color:#a3192a; border-radius:var(--r-sm); padding:12px 16px; font-size:14px;}
+.colu .submit{width:100%; height:54px; margin-top:24px; font-size:15.5px;}
+.colu .pay-hint{font-size:13px; color:var(--ink-3); line-height:1.6; margin:14px 0 0; text-align:center;}
+.colu .login-card{margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;
+  border:1px solid var(--line); border-radius:var(--r-lg); padding:22px 26px;}
+.colu .login-title{font-size:17px; font-weight:600; margin:0;}
+.colu .login-sub{font-size:14px; color:var(--ink-2); margin:4px 0 0;}
+@media (max-width:640px){ .colu .login-card{flex-direction:column; align-items:stretch; text-align:center;} }
 
-.colu .sidebar{padding-top:2px;}
-.colu .side-block{margin-bottom:36px;}
-.colu .side-title{font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--red); margin-bottom:16px; padding-bottom:10px; border-bottom:2px solid var(--ink);}
-.colu .side-item{display:flex; gap:12px; padding:16px 0; border-bottom:1px solid var(--line);}
-.colu .side-item:last-child{border-bottom:none;}
-.colu .side-thumb{width:84px; height:64px; border-radius:4px; flex-shrink:0;}
-.colu .side-thumb.t1{background:linear-gradient(135deg,#f3d7ae,#b8862f);}
-.colu .side-thumb.t2{background:linear-gradient(135deg,#c9cdf2,#5a5fbf);}
-.colu .side-thumb.t3{background:linear-gradient(135deg,#a9e0d8,#1c8c82);}
-.colu .side-text .kicker{font-size:10.5px; margin-bottom:5px;}
-.colu .side-text h5{font-size:13.5px; font-weight:700; margin:0 0 5px; line-height:1.35;}
-.colu .side-text .time{font-size:11px;}
-.colu .side-cta{background:#0d0d0e; color:#fff; border-radius:8px; padding:22px 20px; margin-bottom:36px;}
-.colu .side-cta h5{font-family:var(--serif); font-size:18px; font-weight:700; margin:0 0 10px;}
-.colu .side-cta p{font-size:13px; color:#c9cacd; line-height:1.6; margin:0 0 16px;}
-.colu .side-cta a{display:inline-block; background:var(--gold); color:#1a1206; font-weight:700; font-size:13px; padding:11px 18px; border-radius:6px;}
+@media (prefers-reduced-motion: reduce){ .colu *{transition:none !important;} }
 `;

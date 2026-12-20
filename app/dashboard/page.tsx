@@ -25,6 +25,8 @@ export default function DashboardHome() {
   const [stats, setStats] = useState({ publicados: 0, pendentes: 0, disponiveis: 0, usados: 0 });
   const [colPlan, setColPlan] = useState<ColumnistPlanRow | null>(null);
   const [justJoined, setJustJoined] = useState(false);
+  // valor efetivamente cobrado na última mensalidade (assinantes antigos mantêm o preço original)
+  const [paidAmount, setPaidAmount] = useState<number | null>(null);
 
   useEffect(() => {
     setJustJoined(new URLSearchParams(window.location.search).get("colunista") === "1");
@@ -67,7 +69,21 @@ export default function DashboardHome() {
         .select("plan, monthly_credits, status")
         .eq("user_id", user.id)
         .maybeSingle();
-      if (cp) setColPlan(cp as ColumnistPlanRow);
+      if (cp) {
+        setColPlan(cp as ColumnistPlanRow);
+        // mensalidades do plano ficam em credit_transactions com o id do checkout (cs_) ou da fatura (in_)
+        const { data: lastPay } = await supabase
+          .from("credit_transactions")
+          .select("amount_paid")
+          .eq("journalist_id", user.id)
+          .eq("credits_added", cp.monthly_credits)
+          .or("stripe_payment_id.like.cs_%,stripe_payment_id.like.in_%")
+          .gt("amount_paid", 0)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (lastPay?.amount_paid) setPaidAmount(Math.round(Number(lastPay.amount_paid) * 100));
+      }
 
       setStats({ publicados, pendentes, disponiveis: c?.balance ?? 0, usados: c?.total_used ?? 0 });
       setLoading(false);
@@ -112,7 +128,7 @@ export default function DashboardHome() {
             <div className="min-w-0">
               <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">Seu plano de colunista</p>
               <p className="font-black text-[#0b0b0c]">
-                {planCfg.name} · {formatBRL(planCfg.amount)}/mês
+                {planCfg.name} · {formatBRL(paidAmount ?? planCfg.amount)}/mês
               </p>
               <p className="text-xs text-zinc-500">
                 {planCfg.credits} créditos de publicação por mês, renovados a cada mensalidade
