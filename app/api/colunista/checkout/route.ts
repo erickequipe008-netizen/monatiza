@@ -70,6 +70,18 @@ export async function POST(req: Request) {
           },
         },
       ],
+      // Pix Automático: o colunista autoriza a cobrança mensal uma vez no app do banco
+      // e o Stripe debita todo mês (o banco avisa 3 dias antes). Cartão continua disponível.
+      // O Pix aparece se estiver ativo em Configurações → Métodos de pagamento do Stripe.
+      payment_method_options: {
+        pix: {
+          // em modo assinatura o Stripe só aceita valor máximo e frequência
+          mandate_options: {
+            amount: planCfg.amount,
+            payment_schedule: "monthly",
+          },
+        },
+      },
       customer_email: user.email ?? undefined,
       client_reference_id: user.id,
       metadata: { user_id: user.id, type: "columnist", plan: String(planCfg.id) },

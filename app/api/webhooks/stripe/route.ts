@@ -94,8 +94,14 @@ export async function POST(req: Request) {
   }
 
   try {
-    if (event.type === "checkout.session.completed") {
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const session = event.data.object as Stripe.Checkout.Session;
+
+      // Pagamento ainda não compensou (ex.: Pix pendente): espera o evento
+      // checkout.session.async_payment_succeeded para ativar/liberar.
+      if (event.type === "checkout.session.completed" && session.payment_status === "unpaid") {
+        return NextResponse.json({ received: true, pending: true });
+      }
 
       // Compra de revista digital (pagamento único): registra o pedido e
       // entrega o e-mail com o link seguro de download.
