@@ -55,7 +55,8 @@ export default function AuthShell({
 
           <nav aria-label="Acesso" className="mt-8 flex gap-1 rounded-full bg-[#f1f0ee] p-1">
             {tab("login", "/login", "Entrar")}
-            {tab("register", "/register", "Criar conta")}
+            {/* novos colunistas começam escolhendo um plano na página do programa */}
+            {tab("register", "/colunistas#planos", "Criar conta")}
           </nav>
 
           <div className="mt-6">{children}</div>
