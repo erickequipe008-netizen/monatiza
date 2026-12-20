@@ -7,6 +7,14 @@ import type { CommercialAdData } from "@/components/home/CommercialAd";
 
 export const revalidate = 300;
 
+// A capa é a única página com canonical para a raiz do site.
+export const metadata = {
+  alternates: {
+    canonical: SITE_URL,
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: "Monatiza — últimas notícias" }] },
+  },
+};
+
 async function getArticles() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -128,10 +136,20 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        // NewsMediaOrganization: o tipo que o Google usa para veículos de notícia.
+        "@type": "NewsMediaOrganization",
         "@id": `${SITE_URL}/#organization`,
         name: SITE_NAME,
         url: SITE_URL,
+        publishingPrinciples: `${SITE_URL}/editorial-policy`,
+        ethicsPolicy: `${SITE_URL}/editorial-policy`,
+        sameAs: ["https://www.instagram.com/monatizabrazil/"],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "Redação",
+          email: "contato@monatiza.com",
+          availableLanguage: ["pt-BR"],
+        },
         logo: {
           "@type": "ImageObject",
           url: SITE_LOGO,

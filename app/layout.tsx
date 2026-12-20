@@ -23,8 +23,26 @@ export const metadata = {
     "google-adsense-account": "ca-pub-2575495674688917",
   },
 
+  // Sem canonical global: cada página aponta para si mesma (a capa define o seu
+  // em app/page.tsx). Um canonical aqui fazia /colunistas, /about etc. dizerem ao
+  // Google que eram cópias da página inicial.
   alternates: {
-    canonical: "https://www.monatiza.com",
+    types: {
+      "application/rss+xml": [{ url: "/feed.xml", title: "Monatiza — últimas notícias" }],
+    },
+  },
+
+  // Imagens grandes no Google Notícias / Discover e trechos completos na busca.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 
   openGraph: {

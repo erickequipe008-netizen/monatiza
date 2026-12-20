@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ArticleClient from "./ArticleClient";
-import { SITE_URL, newsArticleJsonLd, plainText, toISO } from "@/lib/seo";
+import { SITE_URL, articleBreadcrumbJsonLd, newsArticleJsonLd, plainText, toISO } from "@/lib/seo";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 
 // ISR: a página é gerada no servidor e revalidada a cada 5 min.
@@ -164,6 +164,10 @@ export default async function Page({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleBreadcrumbJsonLd(article)) }}
       />
       <ArticleClient article={article} related={related} moreToRead={moreToRead} body={body} locked={locked} preview={preview} />
     </>

@@ -85,12 +85,55 @@ export function newsArticleJsonLd(a: ArticleLike) {
     dateModified: published,
     articleSection: a.category || undefined,
     url,
-    author: { "@type": "Person", name: authorName },
+    // "Redação" é a própria publicação; nomes de jornalistas são pessoas.
+    author: /^reda[cç][aã]o/i.test(authorName)
+      ? { "@type": "Organization", name: authorName, url: SITE_URL }
+      : { "@type": "Person", name: authorName },
     publisher: {
-      "@type": "Organization",
+      "@type": "NewsMediaOrganization",
+      "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
+      url: SITE_URL,
       logo: { "@type": "ImageObject", url: SITE_LOGO, width: 1200, height: 630 },
     },
     inLanguage: "pt-BR",
+  };
+}
+
+/** Caminho da editoria a partir do nome da categoria (para o breadcrumb). */
+const CATEGORY_PATHS: Record<string, string> = {
+  "negócios": "/negocios",
+  negocios: "/negocios",
+  ia: "/ia",
+  "inteligência artificial": "/ia",
+  mercado: "/mercado",
+  economia: "/mercado",
+  brasil: "/brasil",
+  "política": "/politica",
+  politica: "/politica",
+  tecnologia: "/tech",
+  tech: "/tech",
+  empreende: "/empreende",
+  startups: "/startups",
+  carreira: "/carreira",
+  "saúde": "/saude",
+  saude: "/saude",
+  revista: "/revista",
+};
+
+export function categoryPath(category?: string | null): string | null {
+  return CATEGORY_PATHS[String(category ?? "").trim().toLowerCase()] ?? null;
+}
+
+/** BreadcrumbList: Início › Editoria › Matéria (aparece no resultado do Google). */
+export function articleBreadcrumbJsonLd(a: ArticleLike) {
+  const items: { name: string; item: string }[] = [{ name: "Início", item: SITE_URL }];
+  const path = categoryPath(a.category);
+  if (path && a.category) items.push({ name: a.category, item: `${SITE_URL}${path}` });
+  items.push({ name: plainText(a.title, 110), item: `${SITE_URL}/noticia/${a.slug}` });
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: it.item })),
   };
 }
