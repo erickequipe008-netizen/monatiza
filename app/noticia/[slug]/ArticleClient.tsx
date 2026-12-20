@@ -8,6 +8,7 @@ import SocialFollow from "@/components/home/SocialFollow";
 import { BRAND_ICONS } from "@/components/icons/brandIcons";
 import { freshTime } from "@/lib/timeAgo";
 import { extractMeta, youtubeEmbedUrl } from "@/lib/youtube";
+import { toISO } from "@/lib/seo";
 import Paywall from "@/components/premium/Paywall";
 import SubscribeCTA from "@/components/premium/SubscribeCTA";
 import ContinueReading from "@/components/premium/ContinueReading";
@@ -47,6 +48,27 @@ function adPositions(total: number): Set<number> {
   if (total >= 10) pos.add(7); // depois do 8º
   if (total >= 16) pos.add(13); // depois do 14º
   return pos;
+}
+
+/** Data e hora reais da publicação, no horário de Brasília: "20/12/2026 às 14h30". */
+function publishedAt(dateStr?: string | null) {
+  if (!dateStr) return "";
+  const d = new Date(toISO(dateStr));
+  if (Number.isNaN(d.getTime())) return "";
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    })
+      .formatToParts(d)
+      .map((p) => [p.type, p.value])
+  );
+  return `${parts.day}/${parts.month}/${parts.year} às ${parts.hour}h${parts.minute}`;
 }
 
 const X_ICON = {
@@ -155,7 +177,7 @@ export default function ArticleClient({
       ? blocks.length - 1
       : Math.max(0, Math.ceil(blocks.length / 2) - 1)
     : -1;
-  const published = freshTime(article.created_at);
+  const published = publishedAt(article.created_at);
   const [copied, setCopied] = useState(false);
   const teaserParas = (preview || "")
     .split(/\n\n+/)
@@ -252,12 +274,10 @@ export default function ArticleClient({
               <div>
                 <p className="text-[14px] font-semibold leading-tight text-zinc-900">Por {authorName}</p>
                 <p className="mt-0.5 flex items-center gap-1 text-[12px] text-zinc-500">
-                  {published ? (
-                    <>
+                  {published && (
+                    <time dateTime={toISO(article.created_at)} className="flex items-center gap-1">
                       <Clock3 size={11} /> {published}
-                    </>
-                  ) : (
-                    "Monatiza"
+                    </time>
                   )}
                 </p>
               </div>
