@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import ColumnistEnterButton from "@/components/colunistas/ColumnistEnterButton";
 import { useState } from "react";
 
-import { Menu, Search, X, ChevronRight } from "lucide-react";
+import { Menu, Search, X, ChevronRight, UserRound } from "lucide-react";
 
 import { NAV_ITEMS } from "@/lib/categories";
 import { iconFor } from "@/components/iconMap";
@@ -29,69 +29,85 @@ export default function Header() {
       {/* animação do menu lateral */}
       <style>{`@keyframes drawerIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }`}</style>
 
-      {/* HEADER */}
-      <header className="fixed top-0 left-0 w-full z-50 bg-black text-white border-b border-zinc-800">
+      {/* HEADER — menu, logo à esquerda, busca larga no centro e conta à direita */}
+      <header className="fixed top-0 left-0 w-full z-50 bg-[#1b1b1b] text-white">
         {/* TOPO */}
-        {/* grade de 3 colunas iguais nas laterais: o logo fica sempre no centro exato,
-            independentemente do que aparecer à esquerda ou à direita */}
-        <div className="max-w-[1600px] mx-auto h-[64px] md:h-[78px] px-4 md:px-5 grid grid-cols-[1fr_auto_1fr] items-center">
-          {/* ESQUERDA — botão do menu */}
+        <div className="max-w-[1600px] mx-auto h-[64px] md:h-[78px] px-3 md:px-6 flex items-center gap-2 md:gap-5">
+          {/* menu */}
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Abrir menu"
-            className="justify-self-start flex items-center gap-2 -ml-2 px-2.5 py-2 rounded-full hover:bg-white/10 transition"
+            className="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-white/10 transition"
           >
-            <Menu size={24} />
-            <span className="hidden sm:inline text-[13px] font-semibold tracking-wide">Menu</span>
+            <Menu size={26} strokeWidth={2.2} />
           </button>
 
-          {/* LOGO */}
-          <Link href="/" className="justify-self-center">
-            <h1 className="text-[24px] md:text-[42px] font-serif font-black tracking-tight">
-              monatiza
-            </h1>
+          {/* logo */}
+          <Link href="/" className="shrink-0 mr-auto md:mr-0" aria-label="Monatiza — página inicial">
+            <h1 className="text-[26px] md:text-[34px] font-serif font-black tracking-tight leading-none">monatiza</h1>
           </Link>
 
-          {/* DIREITA — ações compactas (a busca fica também dentro do menu) */}
-          <div className="justify-self-end flex items-center gap-2 md:gap-2.5">
-            {onColumnists && (
-              <ColumnistEnterButton className="hidden md:inline-flex items-center h-9 rounded-full bg-white text-black px-4 text-[13px] font-semibold hover:bg-zinc-200 transition" />
-            )}
-            <Link
-              href={accountHref}
-              className="hidden md:inline-flex items-center h-9 rounded-full border border-white/40 px-4 text-[13px] font-semibold hover:bg-white hover:text-black hover:border-white transition"
-            >
-              {accountLabel}
-            </Link>
+          {/* busca (computador) */}
+          <form
+            role="search"
+            className="hidden md:flex flex-1 min-w-0 md:ml-6"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = searchQuery.trim();
+              if (q) window.location.href = `/busca?q=${encodeURIComponent(q)}`;
+            }}
+          >
+            <label className="flex w-full items-center gap-3 h-[46px] rounded-full bg-[#383838] px-5 focus-within:bg-[#444] transition">
+              <Search size={18} className="text-zinc-400 shrink-0" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Pesquise por notícias, negócios, tecnologia e mais"
+                aria-label="Pesquisar"
+                className="flex-1 min-w-0 bg-transparent text-[15px] text-white placeholder:text-zinc-400 outline-none"
+              />
+            </label>
+          </form>
+
+          {/* ações */}
+          <div className="shrink-0 flex items-center gap-1 md:gap-2 md:ml-4">
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Buscar"
-              className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-white/10 transition"
+              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-white/10 transition"
             >
-              <Search size={18} />
+              <Search size={22} />
             </button>
+            {onColumnists && (
+              <ColumnistEnterButton className="hidden lg:inline-flex items-center h-9 rounded-full bg-white text-black px-4 text-[13px] font-semibold hover:bg-zinc-200 transition" />
+            )}
+            <Link
+              href={accountHref}
+              aria-label={accountLabel}
+              title={accountLabel}
+              className="inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-white/10 transition"
+            >
+              <UserRound size={26} strokeWidth={1.8} />
+            </Link>
           </div>
         </div>
 
         {/* CATEGORIAS */}
-        <div className="border-t border-zinc-800 bg-black">
-          <nav
-            className="max-w-[1600px] mx-auto h-[44px] md:h-[50px] px-4 md:px-5 flex items-center gap-5 md:gap-7 overflow-x-auto whitespace-nowrap text-[12px] md:text-[14px] font-semibold"
-          >
-            {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`shrink-0 transition ${active ? "text-red-500" : "hover:text-red-500"}`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+        <nav className="max-w-[1600px] mx-auto h-[44px] md:h-[50px] px-4 md:px-[38px] flex items-center gap-6 md:gap-7 overflow-x-auto whitespace-nowrap text-[13px] md:text-[14px] font-normal [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {NAV_ITEMS.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`shrink-0 transition ${active ? "text-red-500" : "text-zinc-100 hover:text-red-400"}`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
       </header>
 
       {/* ESPAÇO HEADER */}
@@ -104,7 +120,7 @@ export default function Header() {
           onClick={() => setMenuOpen(false)}
         >
           <div
-            className="w-full md:w-[400px] h-full bg-[#0d0d0d] text-white flex flex-col shadow-2xl"
+            className="w-full md:w-[400px] h-full bg-[#1b1b1b] text-white flex flex-col shadow-2xl"
             style={{ animation: "drawerIn .25s ease-out" }}
             onClick={(e) => e.stopPropagation()}
           >
