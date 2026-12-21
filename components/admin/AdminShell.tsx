@@ -15,6 +15,7 @@ import {
   Flag,
   BookOpen,
   Megaphone,
+  GraduationCap,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { isAdminUser } from "@/lib/admin";
@@ -26,6 +27,7 @@ const NAV = [
   { label: "Denúncias", href: "/admin/denuncias", icon: Flag },
   { label: "Artigos", href: "/admin/articles", icon: FileText },
   { label: "Revistas", href: "/admin/revistas", icon: BookOpen },
+  { label: "Cursos", href: "/admin/cursos", icon: GraduationCap },
   { label: "Publicidade", href: "/admin/publicidade", icon: Megaphone },
   { label: "Créditos", href: "/admin/creditos", icon: CreditCard },
   { label: "Perfil", href: "/admin/settings", icon: User },
@@ -103,8 +105,8 @@ export default function AdminShell({
         className="sticky top-0 z-40 bg-[#0b0b0c] text-white"
         style={{ fontFamily: "sans-serif" }}
       >
-        <div className="max-w-6xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 min-w-0">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
             <Link
               href="/admin/dashboard"
               className="flex items-center gap-2 shrink-0"
@@ -129,7 +131,7 @@ export default function AdminShell({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm whitespace-nowrap transition ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] whitespace-nowrap transition ${
                       active
                         ? "bg-white/10 text-white"
                         : "text-white/60 hover:text-white hover:bg-white/5"

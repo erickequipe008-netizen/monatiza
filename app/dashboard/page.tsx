@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
-import { FileText, Clock3, CreditCard, CheckCircle2, Plus, PenLine, Mail, Phone } from "lucide-react";
+import { FileText, Clock3, CreditCard, CheckCircle2, Plus, PenLine, Mail, Phone, GraduationCap, ArrowRight } from "lucide-react";
+import NoticesBox from "@/components/journalist/NoticesBox";
 import { SUPPORT_EMAIL, SUPPORT_PHONE_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { COLUMNIST_PLANS, formatBRL } from "@/lib/columnist";
 
@@ -207,6 +208,8 @@ export default function DashboardHome() {
           )}
 
           {/* Números */}
+          <NoticesBox />
+
           <section>
             <h2 className="text-[13px] font-medium text-[#8a8b91] mb-3 px-1">Seus números</h2>
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
@@ -288,6 +291,20 @@ export default function DashboardHome() {
 
         {/* COLUNA LATERAL — diretrizes e suporte */}
         <aside className="space-y-6">
+          <Link
+            href="/dashboard/cursos"
+            className="group flex items-center gap-4 rounded-3xl bg-[#1b1b1d] p-5 text-white transition hover:bg-black"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-white group-hover:bg-[#E0263B]">
+              <GraduationCap size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12px] text-white/55">Cursos da Redação</span>
+              <span className="block text-[15px] font-semibold">Materiais para estudar</span>
+            </span>
+            <ArrowRight size={17} className="text-white/60" />
+          </Link>
+
           <section className="bg-white rounded-3xl p-6">
             <p className="text-[12px] font-semibold text-[#E0263B]">Diretrizes</p>
             <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.01em] text-[#1b1b1d]">Como criar seu artigo</h2>

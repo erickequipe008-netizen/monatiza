@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, FileText, CreditCard, Plus, LogOut, UserRound, Mail, Phone } from "lucide-react";
+import { Home, FileText, CreditCard, Plus, LogOut, UserRound, Mail, Phone, Bell, GraduationCap } from "lucide-react";
+import { useColumnistMessages } from "@/lib/columnistMessages";
 import { supabase } from "@/lib/supabase/client";
 import { isAdminUser, ADMIN_HOME, rememberAdminAccess } from "@/lib/admin";
 import TutorialModal from "@/components/journalist/TutorialModal";
@@ -12,6 +13,8 @@ import { SUPPORT_EMAIL, SUPPORT_PHONE_DISPLAY, supportWhatsAppUrl } from "@/lib/
 const NAV = [
   { label: "Início", href: "/dashboard", icon: Home },
   { label: "Publicações", href: "/dashboard/publicacoes", icon: FileText },
+  { label: "Avisos", href: "/dashboard/avisos", icon: Bell },
+  { label: "Cursos", href: "/dashboard/cursos", icon: GraduationCap },
   { label: "Créditos", href: "/dashboard/creditos", icon: CreditCard },
   { label: "Perfil", href: "/dashboard/perfil", icon: UserRound },
 ];
@@ -31,6 +34,7 @@ export default function JournalistShell({ children }: { children: React.ReactNod
   const router = useRouter();
   const [credits, setCredits] = useState(0);
   const [checking, setChecking] = useState(true);
+  const { unread } = useColumnistMessages();
 
   useEffect(() => {
     (async () => {
@@ -77,7 +81,7 @@ export default function JournalistShell({ children }: { children: React.ReactNod
       style={{ fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" }}
     >
       <header className="sticky top-0 z-40 bg-[#1b1b1b] text-white">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <Link href="/dashboard" className="flex items-baseline gap-2 shrink-0">
               <span className="font-serif font-black text-[22px] tracking-tight leading-none">monatiza</span>
@@ -91,12 +95,17 @@ export default function JournalistShell({ children }: { children: React.ReactNod
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-2 h-9 px-3.5 rounded-full text-[14px] transition ${
+                    className={`flex items-center gap-2 h-9 px-3 rounded-full text-[14px] transition ${
                       active ? "bg-white/[0.12] text-white" : "text-white/60 hover:text-white hover:bg-white/[0.06]"
                     }`}
                   >
                     <Icon size={15} />
                     {item.label}
+                    {item.href === "/dashboard/avisos" && unread > 0 && (
+                      <span className="ml-0.5 min-w-[18px] rounded-full bg-[#E0263B] px-1.5 text-center text-[11px] font-bold leading-[18px] text-white">
+                        {unread > 9 ? "9+" : unread}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -104,9 +113,29 @@ export default function JournalistShell({ children }: { children: React.ReactNod
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {/* Cursos e Avisos — no celular ficam como ícones no topo */}
+            <Link
+              href="/dashboard/cursos"
+              aria-label="Cursos"
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/[0.08]"
+            >
+              <GraduationCap size={18} />
+            </Link>
+            <Link
+              href="/dashboard/avisos"
+              aria-label={unread > 0 ? `Avisos (${unread} novos)` : "Avisos"}
+              className="relative md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/[0.08]"
+            >
+              <Bell size={18} />
+              {unread > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 min-w-[17px] rounded-full bg-[#E0263B] px-1 text-center text-[10px] font-bold leading-[17px] text-white">
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+            </Link>
             <Link
               href="/dashboard/creditos"
-              className="h-9 inline-flex items-center text-[13px] text-white/80 bg-white/[0.08] hover:bg-white/[0.14] px-3.5 rounded-full transition"
+              className="h-9 inline-flex md:hidden min-[1440px]:inline-flex items-center text-[13px] text-white/80 bg-white/[0.08] hover:bg-white/[0.14] px-3.5 rounded-full transition"
               title="Seus créditos"
             >
               {credits} créd.

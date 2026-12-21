@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
-import { ExternalLink, CheckCircle2, CreditCard, PenLine } from "lucide-react";
+import { ExternalLink, CheckCircle2, CreditCard, PenLine, MessageSquareWarning } from "lucide-react";
+import { useColumnistMessages } from "@/lib/columnistMessages";
 import { COLUMNIST_PLANS } from "@/lib/columnist";
 
 interface Article {
@@ -33,6 +34,9 @@ export default function MinhasPublicacoes() {
   const [credits, setCredits] = useState<Credits>({ balance: 0, total_used: 0 });
   const [planName, setPlanName] = useState<string | null>(null);
   const [justJoined, setJustJoined] = useState(false);
+  const { messages } = useColumnistMessages(100);
+  // feedback da Redação para cada matéria rejeitada
+  const feedbackFor = (id: number) => messages.find((m) => m.kind === "rejeicao" && m.article_id === id);
 
   useEffect(() => {
     setJustJoined(new URLSearchParams(window.location.search).get("colunista") === "1");
@@ -162,6 +166,14 @@ export default function MinhasPublicacoes() {
                           className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-[#E0263B] transition"
                         >
                           <ExternalLink size={14} /> Ver
+                        </Link>
+                      )}
+                      {a.status === "rejeitado" && feedbackFor(a.id) && (
+                        <Link
+                          href={`/dashboard/avisos#aviso-${feedbackFor(a.id)!.id}`}
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-red-600 hover:underline"
+                        >
+                          <MessageSquareWarning size={14} /> Ver motivo
                         </Link>
                       )}
                     </td>
