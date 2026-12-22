@@ -14,6 +14,20 @@ export const TEAM_AUTHORS = [
   "Luciana Paula",
 ];
 
+/**
+ * Bio da página de autor definida pela Redação (tem prioridade sobre o painel).
+ * Quem não está nesta lista usa a bio do painel (tabela journalists):
+ * Erick Boniz edita a própria em Admin → Perfil (Currículo / biografia).
+ */
+export const AUTHOR_BIOS: Record<string, string> = {
+  "Rafael Andrade": "Jornalista e escritor independente, com formação pela Fundação Getulio Vargas (FGV).",
+  "Camila Rocha": "Jornalista formada em Jornalismo e Marketing Digital pela Uniasselvi.",
+  "Beatriz Nogueira": "Formada em Jornalismo e Gestão Comercial pela PUC. Autora de dois livros.",
+  "Lucas Mendes": "Formado em Jornalismo e Publicidade pela FMU.",
+  "Luciana Paula":
+    "Luciana Paula Simões Evangelista é comunicadora, apresentadora, escritora e empreendedora em Piracicaba (SP) e região, com 32 anos de carreira. Bacharel em Comunicação Social, com habilitação em Jornalismo e registro DRT, e formada em Tecnologia em Teologia, começou no rádio aos 17 anos e recebeu homenagens nacionais pela trajetória.",
+};
+
 export const NEWSROOM = "Redação Monatiza";
 export const NEWSROOM_SLUG = "redacao-monatiza";
 
