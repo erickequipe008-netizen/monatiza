@@ -41,7 +41,7 @@ export async function GET() {
     <news:news>
       <news:publication>
         <news:name>${SITE_NAME}</news:name>
-        <news:language>pt-BR</news:language>
+        <news:language>pt</news:language>
       </news:publication>
       <news:publication_date>${toISO(article.created_at)}</news:publication_date>
       <news:title>${escapeXml(article.title)}</news:title>

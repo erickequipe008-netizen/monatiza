@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
-import { SITE_URL, toISO } from "@/lib/seo";
+import { SITE_URL, absoluteUrl, toISO } from "@/lib/seo";
 import { ALL_AUTHOR_SLUGS } from "@/lib/authors";
 
 export const revalidate = 3600;
@@ -58,21 +58,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!supabaseUrl || !supabaseKey) return staticUrls;
 
   const supabase = createClient(supabaseUrl, supabaseKey);
-  const { data: articles } = await supabase
-    .from("articles")
-    .select("slug, created_at")
-    .eq("status", "publicado")
-    .order("created_at", { ascending: false })
-    .limit(5000);
+  // tenta com data de atualização (coluna nova); sem ela, só a de publicação
+  type Row = { slug: string | null; created_at: string; image_url?: string | null; updated_at?: string | null };
+  let articles: Row[] | null = null;
+  {
+    const r = await supabase
+      .from("articles")
+      .select("slug, created_at, image_url, updated_at")
+      .eq("status", "publicado")
+      .order("created_at", { ascending: false })
+      .limit(5000);
+    articles = (r.data as Row[] | null) ?? null;
+    if (r.error) {
+      const r2 = await supabase
+        .from("articles")
+        .select("slug, created_at, image_url")
+        .eq("status", "publicado")
+        .order("created_at", { ascending: false })
+        .limit(5000);
+      articles = (r2.data as Row[] | null) ?? null;
+    }
+  }
 
   const articleUrls: MetadataRoute.Sitemap = (articles || [])
     .filter((a) => a.slug)
-    .map((article) => ({
-      url: `${SITE_URL}/noticia/${article.slug}`,
-      lastModified: new Date(toISO(article.created_at)),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    }));
+    .map((article) => {
+      const img = absoluteUrl(article.image_url);
+      const mod = article.updated_at && toISO(article.updated_at) > toISO(article.created_at) ? article.updated_at : article.created_at;
+      return {
+        url: `${SITE_URL}/noticia/${article.slug}`,
+        lastModified: new Date(toISO(mod)),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+        ...(img ? { images: [img] } : {}),
+      };
+    });
 
   return [...staticUrls, ...articleUrls];
 }

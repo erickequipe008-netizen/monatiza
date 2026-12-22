@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { coverWarning } from "@/lib/imageCheck";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
@@ -46,6 +47,7 @@ export default function NovaPublicacao() {
   const [credit, setCredit] = useState("");
   const [sources, setSources] = useState<Source[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imgWarn, setImgWarn] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -72,6 +74,7 @@ export default function NovaPublicacao() {
 
   function handleImageChange(file: File) {
     setImageFile(file);
+    coverWarning(file).then(setImgWarn);
     const r = new FileReader();
     r.onloadend = () => setImagePreview(r.result as string);
     r.readAsDataURL(file);
@@ -244,6 +247,7 @@ export default function NovaPublicacao() {
                   setImagePreview(null);
                 }}
               />
+                {imgWarn && <p style={{ color:"#b45309", fontSize:12, marginTop:6, lineHeight:1.4 }}>{imgWarn}</p>}
             </div>
           </div>
           <div className="px-5 pb-5">

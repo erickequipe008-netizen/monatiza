@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ArticleClient from "./ArticleClient";
-import { SITE_URL, articleBreadcrumbJsonLd, newsArticleJsonLd, plainText, toISO } from "@/lib/seo";
+import { SITE_URL, absoluteUrl, articleBreadcrumbJsonLd, newsArticleJsonLd, plainText, toISO } from "@/lib/seo";
+import { authorHref, bylineName } from "@/lib/authors";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 
 // ISR: a página é gerada no servidor e revalidada a cada 5 min.
@@ -122,7 +123,12 @@ export async function generateMetadata({
     const start = plainText(await getArticlePreview(slug), 160);
     desc = differs(start) ? start : "";
   }
-  const image = article.image_url || article.image || `${SITE_URL}/opengraph-image`;
+  // imagem própria da matéria (URL absoluta); sem ela, a arte padrão do site
+  const ownImage = absoluteUrl(article.image_url) || absoluteUrl(article.image);
+  const image = ownImage || `${SITE_URL}/opengraph-image`;
+  const extras = await getExtras(slug);
+  const author = bylineName(article.journalist_name, article.author);
+  const authorPage = authorHref(author);
   const url = `${SITE_URL}/noticia/${article.slug}`;
 
   return {
@@ -137,15 +143,20 @@ export async function generateMetadata({
       article.title,
     ].filter(Boolean),
     alternates: { canonical: url },
+    authors: [{ name: author, ...(authorPage ? { url: `${SITE_URL}${authorPage}` } : {}) }],
     openGraph: {
       title: article.title,
       description: desc,
       url,
       siteName: "Monatiza",
-      images: [{ url: image, width: 1200, height: 630, alt: article.title }],
+      // tamanho só é declarado para a arte padrão (1200×630); a foto da matéria
+      // vai sem medidas fixas para as redes não cortarem errado
+      images: ownImage ? [{ url: ownImage, alt: article.title }] : [{ url: image, width: 1200, height: 630, alt: article.title }],
       locale: "pt_BR",
       type: "article",
       publishedTime: toISO(article.created_at),
+      ...(extras.updated_at ? { modifiedTime: toISO(extras.updated_at) } : {}),
+      authors: [authorPage ? `${SITE_URL}${authorPage}` : author],
       section: article.category || undefined,
     },
     twitter: {

@@ -3,6 +3,7 @@
 export const dynamic = "force-dynamic";
 
 import { useState, useRef, useCallback, useEffect } from "react";
+import { coverWarning } from "@/lib/imageCheck";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import YouTubeField, { CreditField } from "@/components/editor/YouTubeField";
@@ -349,6 +350,7 @@ export default function NewArticlePage() {
   const [sources, setSources] = useState<Source[]>([]);
   const [reviewer, setReviewer] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imgWarn, setImgWarn] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -384,6 +386,7 @@ export default function NewArticlePage() {
 
   function handleImageChange(file: File) {
     setImageFile(file);
+    coverWarning(file).then(setImgWarn);
     const r = new FileReader();
     r.onloadend = () => setImagePreview(r.result as string);
     r.readAsDataURL(file);
@@ -487,7 +490,8 @@ export default function NewArticlePage() {
               </div>
               <div>
                 <label style={labelStyle}>Imagem de capa</label>
-                <ImageDropZone imageFile={imageFile} imagePreview={imagePreview} onFileChange={handleImageChange} onClear={() => { setImageFile(null); setImagePreview(null); }} />
+                <ImageDropZone imageFile={imageFile} imagePreview={imagePreview} onFileChange={handleImageChange} onClear={() => { setImageFile(null); setImagePreview(null); setImgWarn(""); }} />
+                {imgWarn && <p style={{ color:"#b45309", fontSize:12, marginTop:6, lineHeight:1.4 }}>{imgWarn}</p>}
               </div>
             </div>
 

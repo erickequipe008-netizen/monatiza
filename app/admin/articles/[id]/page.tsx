@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { coverWarning } from "@/lib/imageCheck";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { Loader2, ArrowLeft, Check } from "lucide-react";
@@ -52,6 +53,7 @@ export default function EditArticlePage() {
   const [ready, setReady] = useState(false);
 
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imgWarn, setImgWarn] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const [saving, setSaving] = useState(false);
@@ -104,6 +106,7 @@ export default function EditArticlePage() {
 
   function handleImageChange(file: File) {
     setImageFile(file);
+    coverWarning(file).then(setImgWarn);
     const r = new FileReader();
     r.onloadend = () => setImagePreview(r.result as string);
     r.readAsDataURL(file);
@@ -274,6 +277,7 @@ export default function EditArticlePage() {
                     setImagePreview(null);
                   }}
                 />
+                {imgWarn && <p style={{ color:"#b45309", fontSize:12, marginTop:6, lineHeight:1.4 }}>{imgWarn}</p>}
               </div>
             </div>
             <div className="px-5 pb-5">

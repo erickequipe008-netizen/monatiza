@@ -6,6 +6,15 @@ export const SITE_URL = "https://www.monatiza.com";
 export const SITE_NAME = "Monatiza";
 export const SITE_LOGO = `${SITE_URL}/opengraph-image`;
 
+/** URL absoluta (o Google não segue caminhos relativos em imagens/dados estruturados). */
+export function absoluteUrl(u?: string | null): string | null {
+  const s = (u || "").trim();
+  if (!s) return null;
+  if (/^https?:\/\//i.test(s)) return s.replace(/^http:\/\//i, "https://");
+  if (s.startsWith("//")) return `https:${s}`;
+  return `${SITE_URL}${s.startsWith("/") ? "" : "/"}${s}`;
+}
+
 /**
  * Normaliza datas do banco para ISO 8601 com fuso (UTC).
  * O campo `created_at` é `timestamp without time zone` e chega como
@@ -63,7 +72,7 @@ export function plainText(input?: string | null, max = 200): string {
 /** Monta o JSON-LD NewsArticle (essencial para o Google News). */
 export function newsArticleJsonLd(a: ArticleLike) {
   const url = `${SITE_URL}/noticia/${a.slug}`;
-  const image = a.image_url || a.image || SITE_LOGO;
+  const image = absoluteUrl(a.image_url) || absoluteUrl(a.image) || SITE_LOGO;
   const published = toISO(a.created_at);
   const authorName = bylineName(a.journalist_name, a.author);
   const authorPage = authorHref(authorName);
