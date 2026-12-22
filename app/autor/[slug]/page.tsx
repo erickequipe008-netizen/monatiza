@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { Globe, Mail } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 import { SITE_URL, SITE_NAME, SITE_LOGO, plainText } from "@/lib/seo";
-import { AUTHOR_BIOS, AUTHOR_LINKS, NEWSROOM, authorFromSlug, slugify } from "@/lib/authors";
+import { AUTHOR_BIOS, AUTHOR_LINKS, NEWSROOM, aliasSlugTarget, authorFromSlug, authorNames, slugify } from "@/lib/authors";
 import { BRAND_ICONS } from "@/components/icons/brandIcons";
 import { SUPPORT_EMAIL } from "@/lib/support";
 
@@ -64,7 +64,7 @@ async function getArticles(name: string): Promise<Card[]> {
   q =
     name === NEWSROOM
       ? q.or("journalist_name.is.null,journalist_name.eq.,journalist_name.ilike.reda*,journalist_name.ilike.*@*")
-      : q.ilike("journalist_name", name);
+      : q.or(authorNames(name).map((n) => `journalist_name.ilike."${n.replace(/"/g, "")}"`).join(","));
   const { data } = await q.order("created_at", { ascending: false }).limit(60);
   return (data as unknown as Card[]) || [];
 }
@@ -89,6 +89,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function AuthorPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const alias = aliasSlugTarget(slug);
+  if (alias) permanentRedirect(`/autor/${alias}`); // ex.: /autor/erick-sousa → /autor/erick-boniz
   const name = authorFromSlug(slug);
   if (!name) notFound();
 

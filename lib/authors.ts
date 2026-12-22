@@ -10,9 +10,17 @@ export const TEAM_AUTHORS = [
   "Beatriz Nogueira",
   "Erick Boniz",
   "Lucas Mendes",
-  "Erick Sousa",
   "Luciana Paula",
 ];
+
+/**
+ * Nomes diferentes da MESMA pessoa → nome oficial da página.
+ * As matérias assinadas com o apelido aparecem com o nome oficial e entram
+ * na mesma página de autor (o endereço antigo redireciona).
+ */
+export const AUTHOR_ALIASES: Record<string, string> = {
+  "Erick Sousa": "Erick Boniz",
+};
 
 /**
  * Bio da página de autor definida pela Redação (tem prioridade sobre o painel).
@@ -57,7 +65,23 @@ export const isNewsroomByline = (raw?: string | null) => {
 export function bylineName(journalistName?: string | null, author?: string | null): string {
   const raw = (journalistName || "").trim() || (author || "").trim();
   if (isNewsroomByline(raw)) return NEWSROOM;
-  return raw;
+  return canonicalAuthor(raw);
+}
+
+/** Nome oficial do autor (resolve apelidos, sem diferenciar maiúsculas/acentos). */
+export function canonicalAuthor(name: string): string {
+  const slug = slugify(name);
+  const hit = Object.entries(AUTHOR_ALIASES).find(([alias]) => slugify(alias) === slug);
+  return hit ? hit[1] : name;
+}
+
+/** Todos os nomes com que um autor assina (oficial + apelidos). */
+export const authorNames = (name: string) => [name, ...Object.keys(AUTHOR_ALIASES).filter((a) => AUTHOR_ALIASES[a] === name)];
+
+/** Slug antigo (apelido) → slug oficial, para redirecionar. */
+export function aliasSlugTarget(slug: string): string | null {
+  const hit = Object.entries(AUTHOR_ALIASES).find(([alias]) => slugify(alias) === slug);
+  return hit ? slugify(hit[1]) : null;
 }
 
 const TEAM_BY_SLUG = new Map(TEAM_AUTHORS.map((n) => [slugify(n), n]));
