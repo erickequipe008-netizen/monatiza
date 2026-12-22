@@ -1,20 +1,28 @@
 import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
+  // Áreas privadas/utilitárias sem valor editorial. Atenção ao prefixo:
+  // "/editorial/" (com barra) bloqueia só a área interna da revista e
+  // NÃO atinge a página pública /editorial-policy.
+  const privateAreas = [
+    "/admin",
+    "/dashboard",
+    "/editorial/",
+    "/api/",
+    "/app$",
+    "/app/",
+    "/painel",
+    "/login",
+    "/register",
+    "/auth/",
+  ];
+
   return {
     rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        // Áreas privadas/utilitárias sem valor editorial: fora do rastreamento
-        // para o Google avaliar o site apenas pelo conteúdo real (notícias).
-        disallow: ["/admin", "/dashboard", "/editorial", "/api", "/app", "/painel"],
-      },
+      { userAgent: "*", allow: "/", disallow: privateAreas },
+      // robô do AdSense: precisa ver as páginas onde os anúncios aparecem
+      { userAgent: "Mediapartners-Google", allow: "/", disallow: ["/admin", "/dashboard", "/painel"] },
     ],
-
-    sitemap: [
-      "https://www.monatiza.com/sitemap.xml",
-      "https://www.monatiza.com/news-sitemap.xml",
-    ],
+    sitemap: ["https://www.monatiza.com/sitemap.xml", "https://www.monatiza.com/news-sitemap.xml"],
   };
 }

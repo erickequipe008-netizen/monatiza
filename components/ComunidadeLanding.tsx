@@ -133,8 +133,8 @@ export default function ComunidadeLanding() {
         </div>
 
         <div className="cm-reveal mt-6 flex flex-wrap items-center justify-center gap-3" style={{ transitionDelay: "320ms" }}>
-          <StoreButton href="#" icon={<AppleMark />} top="Baixar na" bottom="App Store" />
-          <StoreButton href="#" icon={<GooglePlayMark />} top="Disponível no" bottom="Google Play" />
+          <StoreButton icon={<AppleMark />} top="Baixar na" bottom="App Store" />
+          <StoreButton icon={<GooglePlayMark />} top="Disponível no" bottom="Google Play" />
         </div>
 
         <div className="cm-reveal mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5" style={{ transitionDelay: "400ms" }}>
@@ -295,8 +295,8 @@ export default function ComunidadeLanding() {
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
             <div className="flex items-center gap-3">
-              <StoreButton href="#" icon={<AppleMark />} top="Baixar na" bottom="App Store" compact />
-              <StoreButton href="#" icon={<GooglePlayMark />} top="Disponível no" bottom="Google Play" compact />
+              <StoreButton icon={<AppleMark />} top="Baixar na" bottom="App Store" compact />
+              <StoreButton icon={<GooglePlayMark />} top="Disponível no" bottom="Google Play" compact />
             </div>
             <p className="text-[13px] text-zinc-600">Disponível para iPhone e Android.</p>
           </div>
@@ -306,18 +306,26 @@ export default function ComunidadeLanding() {
   );
 }
 
-function StoreButton({ href, icon, top, bottom, compact }: { href: string; icon: React.ReactNode; top: string; bottom: string; compact?: boolean }) {
-  return (
-    <Link
-      href={href}
-      className={`group inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] transition hover:border-white/25 hover:bg-white/[0.08] ${compact ? "px-4 py-2" : "px-5 py-2.5"}`}
-    >
+/** Botão de loja. Sem link (app ainda não publicado na loja) aparece como "Em breve". */
+function StoreButton({ href, icon, top, bottom, compact }: { href?: string; icon: React.ReactNode; top: string; bottom: string; compact?: boolean }) {
+  const cls = `group inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] ${compact ? "px-4 py-2" : "px-5 py-2.5"}`;
+  const inner = (
+    <>
       <span className="text-white">{icon}</span>
       <span className="text-left leading-tight">
-        <span className="block text-[10px] font-medium uppercase tracking-wide text-zinc-500">{top}</span>
+        <span className="block text-[10px] font-medium uppercase tracking-wide text-zinc-500">{href ? top : "Em breve na"}</span>
         <span className="block text-[15px] font-bold text-white">{bottom}</span>
       </span>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={`${cls} transition hover:border-white/25 hover:bg-white/[0.08]`}>
+      {inner}
     </Link>
+  ) : (
+    <span className={`${cls} cursor-default opacity-80`} aria-label={`${bottom}: em breve`}>
+      {inner}
+    </span>
   );
 }
 

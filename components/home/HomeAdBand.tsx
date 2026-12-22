@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import AdSlot from "@/components/ads/AdSlot";
 import { AD_SLOTS, type AdPlacement } from "@/lib/ads";
 import { isAdEligiblePath } from "@/lib/ads-areas";
+import { ADS_ENABLED } from "@/lib/adsFlag";
 import { useSubscriber } from "@/components/premium/SubscriberProvider";
 import { CommercialAd, type CommercialAdData } from "@/components/home/CommercialAd";
 
@@ -33,7 +34,7 @@ export function HomeAdBand({
   const preview = process.env.NEXT_PUBLIC_AD_PREVIEW === "1";
 
   const hasCommercial = !!ad && ad.active && !!(ad.desktop_image_url || ad.mobile_image_url);
-  const hasAdsense = !!AD_SLOTS[placement];
+  const hasAdsense = ADS_ENABLED && !!AD_SLOTS[placement];
 
   if (isSubscriber || !eligible) return null;
   if (!hasCommercial && !hasAdsense && !preview) return null;
@@ -104,7 +105,7 @@ export function HomeAdBox({
   const wideEnough = useMinWidth(minWidth);
 
   const image = ad && ad.active ? ad.mobile_image_url || ad.desktop_image_url : null;
-  const hasAdsense = !!placement && !!AD_SLOTS[placement];
+  const hasAdsense = ADS_ENABLED && !!placement && !!AD_SLOTS[placement];
 
   if (isSubscriber || !eligible || !wideEnough) return null;
   if (!image && !hasAdsense && !preview) return null;

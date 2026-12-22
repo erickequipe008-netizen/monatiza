@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { ADSENSE_CLIENT, AD_SLOTS, type AdPlacement } from "@/lib/ads";
 import { isAdEligiblePath } from "@/lib/ads-areas";
+import { ADS_ENABLED } from "@/lib/adsFlag";
 import { useSubscriber } from "@/components/premium/SubscriberProvider";
 
 type AdSlotProps = {
@@ -41,7 +42,8 @@ export default function AdSlot({
   className = "",
   label = "Publicidade",
 }: AdSlotProps) {
-  const slot = AD_SLOTS[placement];
+  // chave geral desligada → nenhum bloco (sem rótulo, sem espaço vazio)
+  const slot = ADS_ENABLED ? AD_SLOTS[placement] : "";
   const pushed = useRef(false);
   const { isSubscriber } = useSubscriber();
   const eligible = isAdEligiblePath(usePathname());
@@ -64,7 +66,7 @@ export default function AdSlot({
   // vazia "Publicidade" durante a revisão do AdSense). Em desenvolvimento,
   // mostra o espaço reservado tracejado para conferência de layout.
   if (!slot) {
-    if (process.env.NODE_ENV === "production") return null;
+    if (process.env.NODE_ENV === "production" || !ADS_ENABLED) return null;
     return (
       <div className={`w-full text-center ${className}`} style={{ minHeight }} aria-hidden="true">
         <span className="block text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-1 select-none">

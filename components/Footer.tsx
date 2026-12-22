@@ -11,7 +11,7 @@ const EDITORIAS = [
 
 const EMPRESA = [
   { label: "Sobre", href: "/about" },
-  { label: "Editorial", href: "/editorial" },
+  { label: "Política editorial", href: "/editorial-policy" },
   { label: "Revista Monatiza", href: "/revista" },
   { label: "Seja colunista", href: "/colunistas" },
   { label: "Anuncie", href: "/anuncios" },

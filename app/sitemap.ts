@@ -18,9 +18,20 @@ const STATIC_PATHS = [
   "/carreira",
   "/saude",
   "/revista",
+  "/colunistas",
+  // institucionais (transparência: quem somos, política editorial, contato e legais)
   "/about",
+  "/editorial-policy",
   "/contact",
+  "/anuncios",
+  "/privacy",
+  "/cookies",
+  "/termos",
+  "/disclaimer",
+  "/acessibilidade",
 ];
+
+const INSTITUTIONAL = new Set(["/about", "/editorial-policy", "/contact", "/anuncios", "/privacy", "/cookies", "/termos", "/disclaimer", "/acessibilidade"]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -29,8 +40,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticUrls: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
     url: `${SITE_URL}${path}`,
     lastModified: new Date(),
-    changeFrequency: path === "" ? "hourly" : "daily",
-    priority: path === "" ? 1 : 0.7,
+    changeFrequency: path === "" ? "hourly" : INSTITUTIONAL.has(path) ? "monthly" : "daily",
+    priority: path === "" ? 1 : INSTITUTIONAL.has(path) ? 0.4 : 0.7,
   }));
 
   if (!supabaseUrl || !supabaseKey) return staticUrls;

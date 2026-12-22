@@ -13,6 +13,12 @@ export function proxy(request: NextRequest) {
     }
   }
 
+  // "/editorial" sozinho é o link público da política editorial
+  // (a área interna da revista continua em /editorial/revista, com senha)
+  if (pathname === "/editorial" || pathname === "/editorial/") {
+    return NextResponse.redirect(new URL("/editorial-policy", request.url), 308);
+  }
+
   // Formulário do cliente fica público
   if (pathname.startsWith("/editorial/revista/formulario")) {
     return NextResponse.next();

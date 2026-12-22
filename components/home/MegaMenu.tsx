@@ -1,5 +1,7 @@
 "use client";
 
+import { SOCIAL_LINKS } from "@/lib/social";
+
 import Link from "next/link";
 import { X } from "lucide-react";
 import { EDITORIAS, INSIDE, LISTAS } from "./constants";
@@ -91,8 +93,16 @@ export function MegaMenu({ searchQuery, onSearchChange, onSearch, onClose, onOpe
             <div>
               <h4 className="text-[11px] font-bold uppercase tracking-widest text-zinc-400 mb-4">Redes Sociais</h4>
               <div className="flex flex-wrap gap-4">
-                {["Instagram", "X", "YouTube", "LinkedIn", "Facebook"].map((rede) => (
-                  <button key={rede} className="text-[13px] font-medium text-zinc-300 hover:text-white transition">{rede}</button>
+                {SOCIAL_LINKS.filter((r) => r.url).map((r) => (
+                  <a
+                    key={r.key}
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[13px] font-medium text-zinc-300 hover:text-white transition"
+                  >
+                    {r.label}
+                  </a>
                 ))}
               </div>
             </div>
