@@ -16,6 +16,7 @@ import {
   BookOpen,
   Megaphone,
   GraduationCap,
+  ListChecks,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { isAdminUser } from "@/lib/admin";
@@ -23,6 +24,7 @@ import { isAdminUser } from "@/lib/admin";
 const NAV = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Aprovação", href: "/admin/aprovacao", icon: ClipboardCheck },
+  { label: "Auditoria", href: "/admin/auditoria", icon: ListChecks },
   { label: "Verificações", href: "/admin/verificacoes", icon: BadgeCheck },
   { label: "Denúncias", href: "/admin/denuncias", icon: Flag },
   { label: "Artigos", href: "/admin/articles", icon: FileText },
