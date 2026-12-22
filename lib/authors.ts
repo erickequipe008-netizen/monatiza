@@ -25,7 +25,15 @@ export const AUTHOR_BIOS: Record<string, string> = {
   "Beatriz Nogueira": "Formada em Jornalismo e Gestão Comercial pela PUC. Autora de dois livros.",
   "Lucas Mendes": "Formado em Jornalismo e Publicidade pela FMU.",
   "Luciana Paula":
-    "Luciana Paula Simões Evangelista é comunicadora, apresentadora, escritora e empreendedora em Piracicaba (SP) e região, com 32 anos de carreira. Bacharel em Comunicação Social, com habilitação em Jornalismo e registro DRT, e formada em Tecnologia em Teologia, começou no rádio aos 17 anos e recebeu homenagens nacionais pela trajetória.",
+    "Luciana Paula Simões Evangelista é comunicadora, apresentadora, escritora e empreendedora em Piracicaba (SP) e região, com 32 anos de carreira. Apresenta o programa Acontece, na Rádio Educadora FM 88,1. Bacharel em Comunicação Social, com habilitação em Jornalismo e registro DRT, e formada em Tecnologia em Teologia, começou no rádio aos 17 anos e recebeu homenagens nacionais pela trajetória.",
+};
+
+/** Redes oficiais informadas pela Redação (completam o perfil do painel). */
+export const AUTHOR_LINKS: Record<string, { instagram?: string; linkedin?: string; website?: string }> = {
+  "Luciana Paula": {
+    instagram: "https://www.instagram.com/lucianapaulaapresentadora/",
+    linkedin: "https://br.linkedin.com/in/luciana-paula-sim%C3%B5es-evangelista-350883101",
+  },
 };
 
 export const NEWSROOM = "Redação Monatiza";

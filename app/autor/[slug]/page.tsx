@@ -6,7 +6,7 @@ import { Globe, Mail } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 import { SITE_URL, SITE_NAME, SITE_LOGO, plainText } from "@/lib/seo";
-import { AUTHOR_BIOS, NEWSROOM, authorFromSlug, slugify } from "@/lib/authors";
+import { AUTHOR_BIOS, AUTHOR_LINKS, NEWSROOM, authorFromSlug, slugify } from "@/lib/authors";
 import { BRAND_ICONS } from "@/components/icons/brandIcons";
 import { SUPPORT_EMAIL } from "@/lib/support";
 
@@ -36,19 +36,23 @@ type Card = {
 async function getProfile(name: string): Promise<Profile | null> {
   if (name === NEWSROOM) return null;
   const fallbackBio = AUTHOR_BIOS[name] ?? null;
+  const fixed = AUTHOR_LINKS[name] ?? {};
   const { data } = await supabaseAdmin.from("journalists").select("*").limit(500);
   const row = (data || []).find((j: Record<string, unknown>) =>
     [j.display_name, j.name].some((v) => typeof v === "string" && slugify(v.replace(/^\s*por\s+/i, "")) === slugify(name))
   ) as Record<string, string | null> | undefined;
-  if (!row) return fallbackBio ? { photo: null, bio: fallbackBio, coverage: null, instagram: null, linkedin: null, website: null } : null;
+  if (!row)
+    return fallbackBio || fixed.instagram || fixed.linkedin
+      ? { photo: null, bio: fallbackBio, coverage: null, instagram: fixed.instagram ?? null, linkedin: fixed.linkedin ?? null, website: fixed.website ?? null }
+      : null;
   return {
     photo: row.avatar_url || row.avatar || null,
     // bio definida pela Redação tem prioridade; sem ela, vale a do painel (ex.: Erick Boniz)
     bio: fallbackBio || row.bio?.trim() || null,
     coverage: row.coverage || null,
-    instagram: row.instagram || null,
-    linkedin: row.linkedin || null,
-    website: row.website || null,
+    instagram: fixed.instagram || row.instagram || null,
+    linkedin: fixed.linkedin || row.linkedin || null,
+    website: fixed.website || row.website || null,
   };
 }
 
