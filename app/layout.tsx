@@ -71,6 +71,19 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
+        {/* Tag do Google (Google Tag Manager — contêiner GTM-N89HJJTW). Uma só por página. */}
+        <Script id="google-tag-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
+        <Script
+          id="google-tag"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-N89HJJTW"
+          strategy="afterInteractive"
+        />
         <link
           rel="preconnect"
           href="https://cmfuphjxdhqslhvlvesu.supabase.co"
