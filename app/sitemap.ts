@@ -18,6 +18,8 @@ const STATIC_PATHS = [
   "/startups",
   "/carreira",
   "/saude",
+  "/agro",
+  "/mundo",
   "/revista",
   "/colunistas",
   // institucionais (transparência: quem somos, política editorial, contato e legais)

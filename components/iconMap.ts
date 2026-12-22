@@ -16,6 +16,8 @@ import {
   PenLine,
   Newspaper,
   Users,
+  Sprout,
+  Globe,
   type LucideIcon,
 } from "lucide-react";
 
@@ -34,6 +36,8 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   Crown,
   PenLine,
   Users,
+  Sprout,
+  Globe,
 };
 
 export function iconFor(name: string): LucideIcon {

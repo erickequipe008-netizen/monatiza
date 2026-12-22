@@ -19,6 +19,8 @@ export const EDITORIAL_FILTERS: Record<string, string> = {
   "/startups": "%Startups%",
   "/carreira": "%Carreira%",
   "/saude": "%Saúde%",
+  "/agro": "%Agro%",
+  "/mundo": "%Mundo%",
 };
 
 /** Rotas de editoria a esconder (menos matérias publicadas que o limite). Em caso de erro, não esconde nada. */

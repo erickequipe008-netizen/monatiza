@@ -10,7 +10,7 @@ import YouTubeField, { CreditField } from "@/components/editor/YouTubeField";
 import SourcesField, { cleanSources, confirmMissing, isMissingColumn, type Source } from "@/components/editor/SourcesField";
 import { parseYouTubeId, withMeta, type VideoPos } from "@/lib/youtube";
 
-const CATEGORIES = ["Negócios","Tecnologia","IA","Brasil","Política","Mercado","Saúde","Empreende","Startups","Carreira","Revista"];
+const CATEGORIES = ["Negócios","Tecnologia","IA","Brasil","Política","Mercado","Saúde","Empreende","Startups","Carreira","Agro","Mundo","Revista"];
 
 function generateSlug(text: string): string {
   return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll(" ","-").replace(/[^\w-]+/g,"");

@@ -22,6 +22,8 @@ const CATEGORIES = [
   "Empreende",
   "Startups",
   "Carreira",
+  "Agro",
+  "Mundo",
   "Revista",
 ];
 

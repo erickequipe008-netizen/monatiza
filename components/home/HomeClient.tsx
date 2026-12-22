@@ -39,6 +39,8 @@ export default function HomeClient({
   initialStartupsArticles = [],
   initialCarreiraArticles = [],
   initialSaudeArticles = [],
+  initialAgroArticles = [],
+  initialMundoArticles = [],
 }: {
   initialArticles?: Article[];
   initialMagazines?: MagazinePublic[];
@@ -56,6 +58,8 @@ export default function HomeClient({
   initialStartupsArticles?: Article[];
   initialCarreiraArticles?: Article[];
   initialSaudeArticles?: Article[];
+  initialAgroArticles?: Article[];
+  initialMundoArticles?: Article[];
 }) {
   const [darkMode] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -386,6 +390,8 @@ export default function HomeClient({
                 <CategorySection compact title="Startups" href="/startups" dark={dark} articles={initialStartupsArticles} />
                 <CategorySection compact title="Carreira" href="/carreira" dark={dark} articles={initialCarreiraArticles} />
                 <CategorySection compact title="Saúde" href="/saude" dark={dark} articles={initialSaudeArticles} />
+                <CategorySection compact title="Agro" href="/agro" dark={dark} articles={initialAgroArticles} />
+                <CategorySection compact title="Mundo" href="/mundo" dark={dark} articles={initialMundoArticles} />
               </div>
 
               <CommunityPromo className="mt-14" />

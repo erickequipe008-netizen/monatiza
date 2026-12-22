@@ -24,6 +24,8 @@ export const NEWS_CATEGORY_SLUGS = [
   "empreende",
   "startups",
   "carreira",
+  "agro",
+  "mundo",
 ];
 
 export function isAdFreePath(pathname: string | null | undefined): boolean {

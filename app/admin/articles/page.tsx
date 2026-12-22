@@ -10,7 +10,7 @@ import PageHeader   from "@/components/layout/PageHeader";
 import { supabase } from "@/lib/supabase/client";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 
-const CATEGORIES = ["Todos", "Negócios", "Tecnologia", "IA", "Mercado", "Brasil", "Política", "Saúde", "Empreende", "Startups", "Carreira", "Revista"];
+const CATEGORIES = ["Todos", "Negócios", "Tecnologia", "IA", "Mercado", "Brasil", "Política", "Saúde", "Empreende", "Startups", "Carreira", "Agro", "Mundo", "Revista"];
 
 export default function ArticlesPage() {
   const [articles,  setArticles]  = useState<any[]>([]);

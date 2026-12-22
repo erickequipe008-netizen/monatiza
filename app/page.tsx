@@ -111,6 +111,8 @@ export default async function Home() {
     startupsArticles,
     carreiraArticles,
     saudeArticles,
+    agroArticles,
+    mundoArticles,
     hidden,
   ] = await Promise.all([
     getArticles(),
@@ -126,6 +128,8 @@ export default async function Home() {
     getCategoryArticles("Startups"),
     getCategoryArticles("Carreira"),
     getCategoryArticles("Saúde"),
+    getCategoryArticles("Agro"),
+    getCategoryArticles("Mundo"),
     hiddenEditorias(),
   ]);
 
@@ -208,6 +212,8 @@ export default async function Home() {
         initialStartupsArticles={show("/startups", startupsArticles)}
         initialCarreiraArticles={show("/carreira", carreiraArticles)}
         initialSaudeArticles={show("/saude", saudeArticles)}
+        initialAgroArticles={show("/agro", agroArticles)}
+        initialMundoArticles={show("/mundo", mundoArticles)}
       />
     </>
   );
