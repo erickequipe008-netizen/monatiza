@@ -7,6 +7,7 @@ import { Loader2, ArrowLeft, Check } from "lucide-react";
 import { RichEditor, ImageDropZone } from "@/components/editor/ArticleEditor";
 import { sanitizeArticleHtml } from "@/lib/sanitizeHtml";
 import YouTubeField, { CreditField } from "@/components/editor/YouTubeField";
+import SourcesField, { cleanSources, confirmMissing, isMissingColumn, type Source } from "@/components/editor/SourcesField";
 import { extractMeta, parseYouTubeId, withMeta, type VideoPos } from "@/lib/youtube";
 
 const CATEGORIES = [
@@ -46,6 +47,8 @@ export default function EditArticlePage() {
   const [video, setVideo] = useState("");
   const [videoPos, setVideoPos] = useState<VideoPos>("meio");
   const [credit, setCredit] = useState("");
+  const [sources, setSources] = useState<Source[]>([]);
+  const [reviewer, setReviewer] = useState("");
   const [ready, setReady] = useState(false);
 
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -81,6 +84,18 @@ export default function EditArticlePage() {
       setVideo(meta.videoId ? `https://www.youtube.com/watch?v=${meta.videoId}` : "");
       setVideoPos(meta.videoPos);
       setCredit(meta.credit);
+      // fontes, crédito e revisor (colunas próprias; se não existirem ainda, ignora)
+      const { data: ex } = await supabase
+        .from("articles")
+        .select("sources, photo_credit, reviewer")
+        .eq("id", id)
+        .maybeSingle();
+      if (ex) {
+        const list = Array.isArray(ex.sources) ? (ex.sources as { name?: string; url?: string }[]) : [];
+        setSources(list.filter((x) => x?.name).map((x) => ({ name: x.name || "", url: x.url || "" })));
+        if (ex.photo_credit) setCredit(ex.photo_credit as string);
+        setReviewer((ex.reviewer as string) || "");
+      }
       setContent(sanitizeArticleHtml(html));
       setReady(true);
       setLoading(false);
@@ -122,6 +137,8 @@ export default function EditArticlePage() {
       setError("O vídeo do YouTube não foi reconhecido. Confira o link ou remova.");
       return;
     }
+    const fontes = cleanSources(sources);
+    if ((publish || status === "publicado") && !confirmMissing(fontes, credit, !!(imageFile || imagePreview))) return;
     setSaving(true);
 
     let imageUrl: string | null;
@@ -146,7 +163,15 @@ export default function EditArticlePage() {
     };
     if (publish) patch.status = "publicado";
 
-    const { error: upErr } = await supabase.from("articles").update(patch).eq("id", id);
+    // transparência: fontes, crédito, revisor e data de atualização (matéria já no ar)
+    const extra: Record<string, unknown> = {
+      sources: fontes,
+      photo_credit: credit.trim() || null,
+      reviewer: reviewer.trim() || null,
+      ...(status === "publicado" ? { updated_at: new Date().toISOString() } : {}),
+    };
+    let { error: upErr } = await supabase.from("articles").update({ ...patch, ...extra }).eq("id", id);
+    if (upErr && isMissingColumn(upErr.message)) ({ error: upErr } = await supabase.from("articles").update(patch).eq("id", id));
     setSaving(false);
     if (upErr) {
       setError(upErr.message);
@@ -268,6 +293,21 @@ export default function EditArticlePage() {
                 </span>
               </span>
             </label>
+          </div>
+
+          {/* Fontes e revisão */}
+          <div className={cardCls}>
+            <div className={headCls}>
+              <span className={cardLabelCls}>Fontes</span>
+              <span className="text-[11px] text-zinc-400">Aparecem no fim da matéria</span>
+            </div>
+            <div className="space-y-4 p-5">
+              <SourcesField value={sources} onChange={setSources} />
+              <div>
+                <label className={labelCls} htmlFor="revisor">Revisor (opcional)</label>
+                <input id="revisor" value={reviewer} onChange={(e) => setReviewer(e.target.value)} placeholder="Nome de quem revisou" className={inputCls} />
+              </div>
+            </div>
           </div>
 
           {/* Vídeo do YouTube */}

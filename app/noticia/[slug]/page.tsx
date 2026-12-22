@@ -31,6 +31,35 @@ async function getArticle(slug: string) {
 // Corpo da matéria com paywall aplicado no servidor.
 // Anônimo: recebe o corpo das matérias grátis; nas premium recebe null
 // (→ a página mostra a prévia + paywall). Assinante/staff destravam.
+export type ArticleExtras = {
+  sources: { name: string; url?: string }[];
+  photo_credit: string | null;
+  updated_at: string | null;
+  reviewer: string | null;
+};
+
+// Campos de transparência (fontes, crédito, atualização, revisor). Consulta
+// separada: se as colunas ainda não existirem no banco, a matéria abre igual.
+async function getExtras(slug: string): Promise<ArticleExtras> {
+  const empty: ArticleExtras = { sources: [], photo_credit: null, updated_at: null, reviewer: null };
+  const { data, error } = await getSupabase()
+    .from("articles")
+    .select("sources, photo_credit, updated_at, reviewer")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error || !data) return empty;
+  const src = Array.isArray(data.sources) ? data.sources : [];
+  return {
+    sources: src
+      .filter((x: unknown): x is { name: string; url?: string } => !!x && typeof (x as { name?: unknown }).name === "string")
+      .map((x: { name: string; url?: string }) => ({ name: x.name.trim(), url: (x.url || "").trim() || undefined }))
+      .filter((x: { name: string }) => x.name),
+    photo_credit: (data.photo_credit as string | null) || null,
+    updated_at: (data.updated_at as string | null) || null,
+    reviewer: (data.reviewer as string | null) || null,
+  };
+}
+
 async function getArticleBody(slug: string): Promise<string | null> {
   const supabase = getSupabase();
   const { data } = await supabase.rpc("get_article_body", { p_slug: slug });
@@ -133,9 +162,10 @@ export default async function Page({
 
   if (!article) notFound();
 
-  const [related, body] = await Promise.all([
+  const [related, body, extras] = await Promise.all([
     getRelated(article.category, slug),
     getArticleBody(slug),
+    getExtras(slug),
   ]);
 
   const moreToRead = await getMoreToRead(slug, related.map((r) => r.slug));
@@ -146,7 +176,7 @@ export default async function Page({
 
   // Para o Google: matéria premium é marcada como conteúdo de assinante.
   const jsonLd = {
-    ...newsArticleJsonLd(article),
+    ...newsArticleJsonLd({ ...article, updated_at: extras.updated_at }),
     ...(article.is_premium
       ? {
           isAccessibleForFree: false,
@@ -169,7 +199,7 @@ export default async function Page({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleBreadcrumbJsonLd(article)) }}
       />
-      <ArticleClient article={article} related={related} moreToRead={moreToRead} body={body} locked={locked} preview={preview} />
+      <ArticleClient article={article} related={related} moreToRead={moreToRead} body={body} locked={locked} preview={preview} extras={extras} />
     </>
   );
 }

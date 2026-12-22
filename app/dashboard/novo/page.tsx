@@ -8,6 +8,7 @@ import { Loader2, Lock } from "lucide-react";
 import { RichEditor, ImageDropZone } from "@/components/editor/ArticleEditor";
 import { sanitizeArticleHtml } from "@/lib/sanitizeHtml";
 import { CreditField } from "@/components/editor/YouTubeField";
+import SourcesField, { cleanSources, confirmMissing, type Source } from "@/components/editor/SourcesField";
 import { withMeta } from "@/lib/youtube";
 
 const CATEGORIES = [
@@ -43,6 +44,7 @@ export default function NovaPublicacao() {
   const [isPremium, setIsPremium] = useState(false);
   const [content, setContent] = useState("");
   const [credit, setCredit] = useState("");
+  const [sources, setSources] = useState<Source[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -104,6 +106,8 @@ export default function NovaPublicacao() {
       setError("Preencha ao menos o título e o conteúdo.");
       return;
     }
+    const fontes = cleanSources(sources);
+    if (!confirmMissing(fontes, credit, !!imageFile)) return;
     setSending(true);
     const {
       data: { session },
@@ -124,6 +128,8 @@ export default function NovaPublicacao() {
         title,
         description,
         content: withMeta(sanitizeArticleHtml(content), { credit }),
+        sources: fontes,
+        photo_credit: credit.trim() || null,
         category,
         image_url: imageUrl ?? "",
         is_premium: isPremium,
@@ -257,6 +263,17 @@ export default function NovaPublicacao() {
               </span>
             </span>
           </label>
+        </div>
+
+        {/* Fontes */}
+        <div className={cardCls}>
+          <div className={headCls}>
+            <span className={cardLabelCls}>Fontes</span>
+            <span className="text-[11px] text-zinc-400">De onde vêm os dados e declarações</span>
+          </div>
+          <div className="p-5">
+            <SourcesField value={sources} onChange={setSources} />
+          </div>
         </div>
 
         {/* Conteúdo */}

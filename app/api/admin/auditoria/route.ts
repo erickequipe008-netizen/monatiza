@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { bylineName } from "@/lib/authors";
 import { requireAdmin, isSetupMissing } from "@/lib/adminServer";
 import {
   plainBody,
@@ -31,6 +32,8 @@ type Row = {
   created_at: string;
   status: string;
   content: string | null;
+  sources?: unknown;
+  photo_credit?: string | null;
 };
 
 // Tabela da auditoria: todas as matérias com contagem de palavras e alertas.
@@ -41,7 +44,7 @@ export async function GET(req: Request) {
   for (let from = 0; from < 10000; from += 500) {
     const { data, error } = await supabaseAdmin
       .from("articles")
-      .select("id, slug, title, category, journalist_name, author, created_at, status, content")
+      .select("*") // inclui fontes/crédito quando as colunas existirem
       .order("created_at", { ascending: false })
       .range(from, from + 499);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -58,7 +61,7 @@ export async function GET(req: Request) {
     const words = wordCount(text);
     const residue = aiResidue(html);
     const count = titleCountMismatch(r.title, html);
-    const source = hasSource(html);
+    const source = (Array.isArray(r.sources) && r.sources.length > 0) || hasSource(html);
     const alerts: AuditAlert[] = [];
     const details: string[] = [];
     if (words < SHORT_WORDS) alerts.push("curto");
@@ -71,18 +74,18 @@ export async function GET(req: Request) {
       alerts.push("numero_titulo");
       details.push(`Título promete ${count.promised}, texto tem ${count.found}`);
     }
-    const byline = r.journalist_name || r.author || "";
+    const byline = bylineName(r.journalist_name, r.author);
     return {
       id: String(r.id),
       slug: r.slug,
       title: r.title,
       category: r.category || "—",
-      author: byline && !byline.includes("@") ? byline : "Redação Monatiza",
+      author: byline,
       created_at: r.created_at,
       pub_status: r.status,
       words,
       has_source: source,
-      has_credit: hasPhotoCredit(html),
+      has_credit: !!r.photo_credit || hasPhotoCredit(html),
       alerts,
       details,
       similar_to: [] as { id: string; title: string; score: number }[],

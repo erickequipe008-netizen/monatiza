@@ -9,6 +9,8 @@ import { BRAND_ICONS } from "@/components/icons/brandIcons";
 import { freshTime } from "@/lib/timeAgo";
 import { extractMeta, youtubeEmbedUrl } from "@/lib/youtube";
 import { toISO } from "@/lib/seo";
+import { authorHref, bylineName } from "@/lib/authors";
+import type { ArticleExtras } from "./page";
 import Paywall from "@/components/premium/Paywall";
 import SubscribeCTA from "@/components/premium/SubscribeCTA";
 import ContinueReading from "@/components/premium/ContinueReading";
@@ -167,6 +169,7 @@ export default function ArticleClient({
   body: initialBody = null,
   locked: initialLocked = false,
   preview = null,
+  extras = { sources: [], photo_credit: null, updated_at: null, reviewer: null },
 }: {
   article: Article;
   related: Article[];
@@ -174,6 +177,7 @@ export default function ArticleClient({
   body?: string | null;
   locked?: boolean;
   preview?: string | null;
+  extras?: ArticleExtras;
 }) {
   const { isSubscriber } = useSubscriber();
   const [body, setBody] = useState<string | null>(initialBody);
@@ -222,9 +226,15 @@ export default function ArticleClient({
     .filter(Boolean);
 
   // assinatura: prefere o nome de jornalismo; ignora e-mails (matérias antigas)
-  const rawAuthor = article.journalist_name || article.author || "";
-  const authorName =
-    rawAuthor && !String(rawAuthor).includes("@") ? rawAuthor : "Redação Monatiza";
+  // assinatura: e-mails e variações de "Redação" viram "Redação Monatiza"
+  const authorName = bylineName(article.journalist_name, article.author);
+  const authorLink = authorHref(authorName);
+  // atualização: só mostra se foi editada depois de publicada (mais de 10 min)
+  const updated =
+    extras.updated_at && new Date(toISO(extras.updated_at)).getTime() - new Date(toISO(article.created_at)).getTime() > 10 * 60 * 1000
+      ? publishedAt(extras.updated_at)
+      : "";
+  const photoCredit = extras.photo_credit || credit || article.image_caption || "";
 
   const shareUrl = `https://www.monatiza.com/noticia/${article.slug}`;
 
@@ -299,12 +309,24 @@ export default function ArticleClient({
 
           {/* Autor + data */}
           <div className="mb-4">
-            <p className="text-[14px] font-medium leading-tight text-[#dc2626] md:text-[15px]">{authorName}</p>
-            {published && (
-              <time dateTime={toISO(article.created_at)} className="mt-1 block text-[12.5px] text-zinc-500 md:text-[13px]">
-                {published}
-              </time>
-            )}
+            <p className="text-[14px] font-medium leading-tight text-[#dc2626] md:text-[15px]">
+              {authorLink ? (
+                <Link href={authorLink} className="hover:underline underline-offset-2" rel="author">
+                  {authorName}
+                </Link>
+              ) : (
+                authorName
+              )}
+            </p>
+            <p className="mt-1 text-[12.5px] text-zinc-500 md:text-[13px]">
+              {published && <time dateTime={toISO(article.created_at)}>{published}</time>}
+              {updated && (
+                <>
+                  {" · "}atualizado em <time dateTime={toISO(extras.updated_at!)}>{updated}</time>
+                </>
+              )}
+            </p>
+            {extras.reviewer && <p className="mt-0.5 text-[12.5px] text-zinc-500">Revisão: {extras.reviewer}</p>}
           </div>
 
           {/* Compartilhar */}
@@ -333,10 +355,10 @@ export default function ArticleClient({
             <figure className="mb-7 md:mb-8">
               <div className="w-full overflow-hidden rounded-lg bg-zinc-100 md:rounded-xl" style={{ aspectRatio: "16/9" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={article.image_url} alt={credit || article.title} className="h-full w-full object-cover" />
+                <img src={article.image_url} alt={photoCredit || article.title} className="h-full w-full object-cover" />
               </div>
-              {(credit || article.image_caption) && (
-                <figcaption className="mt-2 text-[12px] leading-snug text-zinc-500 md:text-[12.5px]">{credit || article.image_caption}</figcaption>
+              {photoCredit && (
+                <figcaption className="mt-2 text-[12px] leading-snug text-zinc-500 md:text-[12.5px]">{photoCredit}</figcaption>
               )}
             </figure>
           )}
@@ -386,6 +408,29 @@ export default function ArticleClient({
                   </Fragment>
                 ))}
               </div>
+
+              {/* ── FONTES ── */}
+              {extras.sources.length > 0 && (
+                <section className="mt-10 rounded-xl border border-zinc-200 px-5 py-4 font-sans" aria-labelledby="fontes">
+                  <h2 id="fontes" className="text-[13px] font-bold uppercase tracking-[0.12em] text-zinc-500">
+                    Fontes
+                  </h2>
+                  <ul className="mt-2 space-y-1.5 text-[14px] leading-snug">
+                    {extras.sources.map((f, i) => (
+                      <li key={i} className="flex gap-2">
+                        <span className="text-zinc-300">•</span>
+                        {f.url ? (
+                          <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-zinc-800 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-800">
+                            {f.name}
+                          </a>
+                        ) : (
+                          <span className="text-zinc-800">{f.name}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
               {/* ── CTA Google Reader Revenue Manager ── */}
               <div rrm-inline-cta="0942f4c4-86d9-468a-ab2f-d255a1b4cd69" className="my-8" />

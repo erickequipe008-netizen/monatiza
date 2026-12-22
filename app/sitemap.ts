@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { SITE_URL, toISO } from "@/lib/seo";
+import { ALL_AUTHOR_SLUGS } from "@/lib/authors";
 
 export const revalidate = 3600;
 
@@ -43,6 +44,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: path === "" ? "hourly" : INSTITUTIONAL.has(path) ? "monthly" : "daily",
     priority: path === "" ? 1 : INSTITUTIONAL.has(path) ? 0.4 : 0.7,
   }));
+
+  // páginas de autor (equipe confirmada + Redação Monatiza)
+  staticUrls.push(
+    ...ALL_AUTHOR_SLUGS.map((slug) => ({
+      url: `${SITE_URL}/autor/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    }))
+  );
 
   if (!supabaseUrl || !supabaseKey) return staticUrls;
 

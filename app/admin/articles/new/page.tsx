@@ -6,6 +6,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import YouTubeField, { CreditField } from "@/components/editor/YouTubeField";
+import SourcesField, { cleanSources, confirmMissing, isMissingColumn, type Source } from "@/components/editor/SourcesField";
 import { parseYouTubeId, withMeta, type VideoPos } from "@/lib/youtube";
 
 const CATEGORIES = ["Negócios","Tecnologia","IA","Brasil","Política","Mercado","Saúde","Empreende","Startups","Carreira","Revista"];
@@ -345,6 +346,8 @@ export default function NewArticlePage() {
   const [video, setVideo] = useState("");
   const [videoPos, setVideoPos] = useState<VideoPos>("meio");
   const [credit, setCredit] = useState("");
+  const [sources, setSources] = useState<Source[]>([]);
+  const [reviewer, setReviewer] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -401,6 +404,8 @@ export default function NewArticlePage() {
   async function handlePublish(e: React.FormEvent) {
     e.preventDefault();
     if (!validate()) return;
+    const fontes = cleanSources(sources);
+    if (!confirmMissing(fontes, credit, !!imageFile)) return;
     setLoading(true);
     const uploadedImage = await uploadCover();
     const slug = generateSlug(title);
@@ -408,14 +413,20 @@ export default function NewArticlePage() {
     if (!user) { alert("Usuário não autenticado"); setLoading(false); return; }
     // autor escolhido no seletor — o byline aparece como "Por <nome>"
     const journalistName = (authorName || "Redação Monatiza").replace(/^\s*por\s+/i, "").trim() || "Redação Monatiza";
-    const { error } = await supabase.from("articles").insert([{
+    const base = {
       title, description, content: withMeta(content, { videoId: parseYouTubeId(video), videoPos, credit }), category,
       image_url: uploadedImage, slug,
       author: journalistName,
       journalist_name: journalistName,
       author_id: user.id,
       is_premium: isPremium,
-    }]);
+    };
+    // fontes, crédito e revisor em colunas próprias (se o script 0036 ainda não
+    // rodou, grava sem elas — o crédito continua salvo junto ao texto)
+    let { error } = await supabase.from("articles").insert([
+      { ...base, sources: fontes, photo_credit: credit.trim() || null, reviewer: reviewer.trim() || null },
+    ]);
+    if (error && isMissingColumn(error.message)) ({ error } = await supabase.from("articles").insert([base]));
     if (error) { alert(error.message); setLoading(false); return; }
     alert("Matéria publicada com sucesso!");
     router.push("/admin/dashboard");
@@ -503,6 +514,21 @@ export default function NewArticlePage() {
                 <span style={{ fontSize:12, color:"#888" }}>Visitantes veem só a prévia + convite para assinar. Assinantes leem completa e sem anúncios.</span>
               </span>
             </label>
+          </div>
+
+          {/* ── Card: Fontes e revisão ── */}
+          <div style={cardStyle}>
+            <div style={cardHeader}>
+              <span style={cardLabel}>Fontes</span>
+              <span style={{ fontSize:11, color:"#bbb" }}>Aparecem no fim da matéria</span>
+            </div>
+            <div style={{ padding:20, display:"flex", flexDirection:"column", gap:16 }}>
+              <SourcesField value={sources} onChange={setSources} />
+              <div>
+                <label style={labelStyle} htmlFor="revisor">Revisor (opcional)</label>
+                <input id="revisor" value={reviewer} onChange={e => setReviewer(e.target.value)} placeholder="Nome de quem revisou" style={inputStyle} />
+              </div>
+            </div>
           </div>
 
           {/* ── Card: Vídeo do YouTube ── */}

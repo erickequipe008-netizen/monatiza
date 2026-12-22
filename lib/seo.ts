@@ -1,3 +1,4 @@
+import { NEWSROOM, NEWSROOM_SLUG, authorHref, bylineName } from "@/lib/authors";
 // ─────────────────────────────────────────────────────────────
 // Helpers de SEO / Google News
 // ─────────────────────────────────────────────────────────────
@@ -45,6 +46,7 @@ type ArticleLike = {
   image?: string | null;
   category?: string | null;
   created_at?: string | null;
+  updated_at?: string | null;
   journalist_name?: string | null;
   author?: string | null;
 };
@@ -63,12 +65,9 @@ export function newsArticleJsonLd(a: ArticleLike) {
   const url = `${SITE_URL}/noticia/${a.slug}`;
   const image = a.image_url || a.image || SITE_LOGO;
   const published = toISO(a.created_at);
-  const authorName =
-    a.journalist_name && !String(a.journalist_name).includes("@")
-      ? a.journalist_name
-      : a.author && !String(a.author).includes("@")
-        ? a.author
-        : "Redação Monatiza";
+  const authorName = bylineName(a.journalist_name, a.author);
+  const authorPage = authorHref(authorName);
+  const modified = a.updated_at && toISO(a.updated_at) > published ? toISO(a.updated_at) : published;
   const description =
     plainText(a.description) ||
     plainText(a.excerpt) ||
@@ -82,13 +81,14 @@ export function newsArticleJsonLd(a: ArticleLike) {
     description,
     image: [image],
     datePublished: published,
-    dateModified: published,
+    dateModified: modified,
     articleSection: a.category || undefined,
     url,
     // "Redação" é a própria publicação; nomes de jornalistas são pessoas.
-    author: /^reda[cç][aã]o/i.test(authorName)
-      ? { "@type": "Organization", name: authorName, url: SITE_URL }
-      : { "@type": "Person", name: authorName },
+    author:
+      authorName === NEWSROOM
+        ? { "@type": "Organization", name: authorName, url: `${SITE_URL}/autor/${NEWSROOM_SLUG}` }
+        : { "@type": "Person", name: authorName, ...(authorPage ? { url: `${SITE_URL}${authorPage}` } : {}) },
     publisher: {
       "@type": "NewsMediaOrganization",
       "@id": `${SITE_URL}/#organization`,

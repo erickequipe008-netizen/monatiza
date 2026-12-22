@@ -21,7 +21,9 @@ function slugify(t: string) {
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as Record<string, string | boolean | undefined>;
-    const { title, description, content, category, image_url, is_premium } = body as {
+    const { title, description, content, category, image_url, is_premium, sources, photo_credit } = body as {
+      sources?: { name?: string; url?: string }[];
+      photo_credit?: string | null;
       title?: string;
       description?: string;
       content?: string;
@@ -71,7 +73,7 @@ export async function POST(req: Request) {
     const { credit } = extractMeta(content);
     const safeContent = withMeta(content, { credit });
 
-    const { error: insErr } = await supabaseAdmin.from("articles").insert({
+    const base = {
       title,
       description: description ?? null,
       content: safeContent,
@@ -84,7 +86,16 @@ export async function POST(req: Request) {
       status: "em_analise",
       credit_used: true,
       is_premium: is_premium === true,
-    });
+    };
+    const fontes = (Array.isArray(sources) ? sources : [])
+      .filter((f) => typeof f?.name === "string" && f.name.trim())
+      .slice(0, 30)
+      .map((f) => ({ name: f.name!.trim().slice(0, 160), ...(/^https?:\/\//i.test(f.url || "") ? { url: f.url!.slice(0, 500) } : {}) }));
+    let { error: insErr } = await supabaseAdmin
+      .from("articles")
+      .insert({ ...base, sources: fontes, photo_credit: (photo_credit || "").toString().trim().slice(0, 200) || null });
+    // colunas novas ainda não criadas no banco (script 0036): grava sem elas
+    if (insErr && /(sources|photo_credit)/.test(insErr.message)) ({ error: insErr } = await supabaseAdmin.from("articles").insert(base));
 
     if (insErr) {
       // estorna o crédito se o artigo não foi salvo
