@@ -65,7 +65,7 @@ export async function POST(req: Request) {
             recurring: { interval: "month" },
             product_data: {
               name: `Colunista Monatiza — ${planCfg.name}`,
-              description: `${articlesLabel(planCfg.credits)} por mês no site + cursos da Redação`,
+              description: `${articlesLabel(planCfg.credits)} por mês no site + Bônus - Cursos para Redatores`,
             },
           },
         },

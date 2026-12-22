@@ -29,7 +29,7 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     perks: [
       { text: "Até 4 artigos por mês no site (1 por semana)", included: true },
       { text: "Publicação no Instagram da Monatiza", included: true },
-      { text: "Adicional: acesso aos cursos da Redação Monatiza", included: true },
+      { text: "Bônus - Cursos para Redatores", included: true },
     ],
   },
   2: {
@@ -40,7 +40,7 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     credits: 2,
     perks: [
       { text: "Até 2 artigos por mês no site", included: true },
-      { text: "Adicional: acesso aos cursos da Redação Monatiza", included: true },
+      { text: "Bônus - Cursos para Redatores", included: true },
       { text: "Publicação no Instagram", included: false },
     ],
   },
@@ -53,7 +53,7 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     perks: [
       { text: "1 artigo por mês no site", included: true },
       { text: "Se já tem site ou portal, sua logo e link entram junto ao texto", included: true },
-      { text: "Adicional: acesso aos cursos da Redação Monatiza", included: true },
+      { text: "Bônus - Cursos para Redatores", included: true },
       { text: "Publicação no Instagram", included: false },
     ],
   },
