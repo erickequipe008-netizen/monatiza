@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { COLUMNIST_PLANS } from "@/lib/columnist";
+import { COLUMNIST_PLANS, articlesLabel } from "@/lib/columnist";
 
 export const runtime = "nodejs";
 
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
             recurring: { interval: "month" },
             product_data: {
               name: `Colunista Monatiza — ${planCfg.name}`,
-              description: `${planCfg.credits} artigos por mês no site`,
+              description: `${articlesLabel(planCfg.credits)} por mês no site + cursos da Redação`,
             },
           },
         },

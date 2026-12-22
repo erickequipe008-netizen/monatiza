@@ -509,7 +509,7 @@ export default function ColunistasClient() {
               <span className="ps-label">Plano selecionado</span>
               <b>
                 {selected
-                  ? `${COLUMNIST_PLANS[selected].name} — ${formatBRL(COLUMNIST_PLANS[selected].amount)}/mês (até ${COLUMNIST_PLANS[selected].credits} artigos por mês)`
+                  ? `${COLUMNIST_PLANS[selected].name} — ${formatBRL(COLUMNIST_PLANS[selected].amount)}/mês (${COLUMNIST_PLANS[selected].credits === 1 ? "1 artigo" : `até ${COLUMNIST_PLANS[selected].credits} artigos`} por mês)`
                   : "nenhum — escolha um plano acima"}
               </b>
               <a href="#planos">{selected ? "Trocar" : "Ver planos"}</a>

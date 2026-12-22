@@ -29,6 +29,7 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     perks: [
       { text: "Até 4 artigos por mês no site (1 por semana)", included: true },
       { text: "Publicação no Instagram da Monatiza", included: true },
+      { text: "Adicional: acesso aos cursos da Redação Monatiza", included: true },
     ],
   },
   2: {
@@ -36,9 +37,10 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     name: "Plano 2 — Intermediário",
     badge: "Plano 2 · Intermediário",
     amount: 14000,
-    credits: 4,
+    credits: 2,
     perks: [
-      { text: "Até 4 artigos por mês no site (1 por semana)", included: true },
+      { text: "Até 2 artigos por mês no site", included: true },
+      { text: "Adicional: acesso aos cursos da Redação Monatiza", included: true },
       { text: "Publicação no Instagram", included: false },
     ],
   },
@@ -47,10 +49,11 @@ export const COLUMNIST_PLANS: Record<number, ColumnistPlan> = {
     name: "Plano 3 — Essencial",
     badge: "Plano 3 · Essencial",
     amount: 9500,
-    credits: 3,
+    credits: 1,
     perks: [
-      { text: "Até 3 artigos por mês no site (1 por semana)", included: true },
+      { text: "1 artigo por mês no site", included: true },
       { text: "Se já tem site ou portal, sua logo e link entram junto ao texto", included: true },
+      { text: "Adicional: acesso aos cursos da Redação Monatiza", included: true },
       { text: "Publicação no Instagram", included: false },
     ],
   },
@@ -64,6 +67,9 @@ export const CREDIT_PACKAGES: { credits: number; amount: number }[] = [
   { credits: 5, amount: 82000 }, // R$ 820,00
   { credits: 10, amount: 120000 }, // R$ 1.200,00
 ];
+
+/** "1 artigo" / "2 artigos" */
+export const articlesLabel = (n: number) => `${n} ${n === 1 ? "artigo" : "artigos"}`;
 
 export function formatBRL(cents: number) {
   return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
