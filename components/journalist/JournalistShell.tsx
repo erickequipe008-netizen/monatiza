@@ -166,7 +166,7 @@ export default function JournalistShell({ children }: { children: React.ReactNod
         {children}
 
         {/* Suporte ao colunista (a tela inicial já traz o cartão de suporte ao lado) */}
-        <footer className={`mt-6 ${pathname === "/dashboard" ? "hidden" : ""}`}>
+        <footer className={`mt-6 ${pathname === "/dashboard" || pathname === "/dashboard/cursos" ? "hidden" : ""}`}>
           <div className="max-w-6xl mx-auto px-4 md:px-6 py-8 flex flex-col sm:flex-row items-center sm:justify-between gap-3 text-center sm:text-left border-t border-black/[0.06]">
             <p className="text-[13px] text-[#8a8b91]">Suporte ao colunista · Redação Monatiza</p>
             <div className="flex flex-wrap items-center justify-center gap-2">
