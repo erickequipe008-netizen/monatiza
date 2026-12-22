@@ -15,6 +15,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     .maybeSingle();
   if (!c?.file_path) return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
 
+  // conteúdo hospedado fora (link de PDF ou vídeo): devolve o próprio link
+  if (/^https?:\/\//i.test(c.file_path)) return NextResponse.json({ url: c.file_path, external: true });
+
   const isPdf = c.kind === "pdf";
   const ext = c.file_path.split(".").pop() || (isPdf ? "pdf" : "mp4");
   // nome do arquivo baixado sem acentos/símbolos (evita nome quebrado em alguns celulares)

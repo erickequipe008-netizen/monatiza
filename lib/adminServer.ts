@@ -21,7 +21,7 @@ export async function requireUser(req: Request) {
 }
 
 export const SETUP_HINT =
-  "Falta rodar o script supabase/migrations/0032_colunistas_avisos_cursos.sql no SQL Editor do Supabase.";
+  "Falta rodar no SQL Editor do Supabase os scripts supabase/migrations/0032_colunistas_avisos_cursos.sql e 0033_cursos_capas.sql.";
 
 /** Erro de tabela/bucket ainda não criados no banco. */
 export const isSetupMissing = (msg?: string) =>

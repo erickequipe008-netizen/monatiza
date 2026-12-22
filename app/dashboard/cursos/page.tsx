@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, FileText, Play, PlayCircle, Loader2, X, Info, Check, GraduationCap } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { youtubeEmbedUrl, youtubeThumb } from "@/lib/youtube";
-import { formatSize, type CourseRow } from "@/lib/coursesClient";
+import { formatSize, isDirectVideo, type CourseRow } from "@/lib/coursesClient";
 
 /* Capas geradas (sem precisar enviar imagem): degradê + título */
 const PALETTES = [
@@ -27,12 +27,13 @@ const seenKey = "mz_cursos_abertos";
 function Poster({ c, big = false }: { c: CourseRow; big?: boolean }) {
   const [a, b] = palette(c.id);
   const [thumbFailed, setThumbFailed] = useState(false);
-  if (c.kind === "youtube" && c.youtube_id && !thumbFailed) {
+  const art = c.cover_url || (c.kind === "youtube" && c.youtube_id ? youtubeThumb(c.youtube_id) : null);
+  if (art && !thumbFailed) {
     return (
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={youtubeThumb(c.youtube_id)}
+          src={art}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
           loading="lazy"
@@ -73,7 +74,7 @@ export default function CursosPage() {
       }
       const { data } = await supabase
         .from("courses")
-        .select("id, title, description, kind, file_path, file_size, youtube_id, created_at")
+        .select("*")
         .order("created_at", { ascending: false });
       setCourses((data as CourseRow[]) || []);
       setLoading(false);
@@ -113,8 +114,10 @@ export default function CursosPage() {
       const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !j.url) return setError(j.error || "Não foi possível abrir agora.");
       setDetail(null);
-      if (c.kind === "video") setPlayer({ title: c.title, src: j.url, youtube: false });
-      else window.location.assign(j.url); // PDF: o link já baixa
+      const external = /^https?:\/\//i.test(c.file_path || "");
+      if (c.kind === "video" && (!external || isDirectVideo(j.url))) setPlayer({ title: c.title, src: j.url, youtube: false });
+      else if (external) window.open(j.url, "_blank", "noopener"); // link de fora (PDF, Vimeo, Drive…)
+      else window.location.assign(j.url); // PDF enviado: o link já baixa
     } catch {
       setError("Não foi possível abrir agora. Verifique a internet.");
     } finally {

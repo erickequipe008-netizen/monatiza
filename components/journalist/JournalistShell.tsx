@@ -24,7 +24,7 @@ const MOBILE_TABS: { label: string; href: string; icon: typeof Home; center?: bo
   { label: "Início", href: "/dashboard", icon: Home },
   { label: "Matérias", href: "/dashboard/publicacoes", icon: FileText },
   { label: "Publicar", href: "/dashboard/novo", icon: Plus, center: true },
-  { label: "Créditos", href: "/dashboard/creditos", icon: CreditCard },
+  { label: "Cursos", href: "/dashboard/cursos", icon: GraduationCap },
   { label: "Perfil", href: "/dashboard/perfil", icon: UserRound },
 ];
 
@@ -113,14 +113,7 @@ export default function JournalistShell({ children }: { children: React.ReactNod
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Cursos e Avisos — no celular ficam como ícones no topo */}
-            <Link
-              href="/dashboard/cursos"
-              aria-label="Cursos"
-              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/[0.08]"
-            >
-              <GraduationCap size={18} />
-            </Link>
+            {/* Avisos — no celular fica como sino no topo (créditos também ficam aqui) */}
             <Link
               href="/dashboard/avisos"
               aria-label={unread > 0 ? `Avisos (${unread} novos)` : "Avisos"}
