@@ -65,7 +65,7 @@ export default function Footer() {
 
         <div className="mt-12 border-t border-white/10 pt-6">
           <p className="text-[13px] text-zinc-500">
-            © {new Date().getFullYear()} Monatiza Media. Todos os direitos reservados.
+            © {new Date().getFullYear()} Grupo Monatiza. Todos os direitos reservados.
           </p>
         </div>
       </div>

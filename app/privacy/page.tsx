@@ -12,12 +12,12 @@ export default function PrivacidadePage() {
         Política de Privacidade
       </h1>
       <p className="text-sm text-neutral-500 mb-8">
-        Última atualização: 22 de junho de 2026
+        Última atualização: 22 de dezembro de 2026
       </p>
 
       <div className="space-y-8 text-[1.05rem] leading-relaxed text-neutral-800">
         <p>
-          A Monatiza, projeto editorial da MMmidia (CNPJ
+          A Monatiza, projeto editorial do Grupo Monatiza (CNPJ
           49.908.875/0001-85), com sede na Av. Paulista, 508, São Paulo,
           SP, respeita a privacidade dos visitantes e leitores de
           www.monatiza.com. Esta Política de Privacidade explica como
@@ -79,9 +79,41 @@ export default function PrivacidadePage() {
           </p>
         </section>
 
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-neutral-900 mb-3">
+            5. Publicidade e cookies do Google
+          </h2>
+          <p>
+            Este site pode exibir anúncios do Google AdSense. Fornecedores
+            terceiros, incluindo o Google, usam cookies para veicular anúncios
+            com base em visitas anteriores do usuário a este e a outros sites.
+          </p>
+          <p>
+            O uso de cookies de publicidade permite que o Google e seus
+            parceiros exibam anúncios com base nas visitas dos usuários a
+            este site e/ou a outros sites na internet.
+          </p>
+          <p>
+            Você pode desativar a publicidade personalizada nas{" "}
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-neutral-600">
+              Configurações de anúncios do Google
+            </a>
+            {" "}ou, para fornecedores terceiros, em{" "}
+            <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-neutral-600">
+              www.aboutads.info
+            </a>
+            . Saiba{" "}
+            <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-neutral-600">
+              como o Google usa as informações de sites que usam seus serviços
+            </a>
+            . Suas preferências de cookies também podem ser ajustadas a
+            qualquer momento no aviso de cookies exibido no site.
+          </p>
+        </section>
+
         <section>
           <h2 className="text-xl font-bold text-neutral-900 mb-3">
-            5. Seus direitos
+            6. Seus direitos
           </h2>
           <p>
             Você pode solicitar, a qualquer momento, acesso, correção,
@@ -100,7 +132,7 @@ export default function PrivacidadePage() {
 
         <section>
           <h2 className="text-xl font-bold text-neutral-900 mb-3">
-            6. Segurança
+            7. Segurança
           </h2>
           <p>
             Adotamos medidas técnicas e organizacionais razoáveis para

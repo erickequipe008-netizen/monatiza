@@ -1,9 +1,11 @@
+import Link from "next/link";
+import { NEWSROOM, NEWSROOM_SLUG, TEAM_AUTHORS, slugify } from "@/lib/authors";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Sobre a Monatiza",
   description:
-    "A Monatiza é um projeto editorial da MMidia, com atualização permanente, que disponibiliza notícias e outras informações em português.",
+    "A Monatiza é um projeto editorial do Grupo Monatiza, com atualização permanente, que disponibiliza notícias e outras informações em português.",
 };
 
 export default function SobrePage() {
@@ -15,7 +17,7 @@ export default function SobrePage() {
 
       <div className="space-y-5 text-[1.05rem] leading-relaxed text-neutral-800">
         <p>
-          A Monatiza é um projeto editorial da MMidia, acessível através do
+          A Monatiza é um projeto editorial do Grupo Monatiza, acessível através do
           endereço{" "}
           <a
             href="https://www.monatiza.com"
@@ -34,7 +36,7 @@ export default function SobrePage() {
 
         <p>
           A Monatiza compromete-se a respeitar a privacidade dos cidadãos,
-          recusando a devassa de factos da vida pessoal e familiar, bem como
+          recusando a devassa de fatos da vida pessoal e familiar, bem como
           a respeitar a legislação aplicável em vigor.
         </p>
 
@@ -51,6 +53,48 @@ export default function SobrePage() {
           liberdade de expressão e ao direito de informar. A Monatiza
           reserva-se o direito de filtrar essa participação, sempre que tal
           seja considerado necessário.
+        </p>
+
+        <h2 className="pt-4 text-xl font-bold text-neutral-900">Equipe</h2>
+        <p>
+          As matérias são assinadas pela{" "}
+          <Link href={`/autor/${NEWSROOM_SLUG}`} className="text-neutral-900 underline underline-offset-2 hover:text-neutral-600">
+            {NEWSROOM}
+          </Link>{" "}
+          e por jornalistas da equipe:
+        </p>
+        <ul className="flex flex-wrap gap-2">
+          {TEAM_AUTHORS.map((n) => (
+            <li key={n}>
+              <Link
+                href={`/autor/${slugify(n)}`}
+                className="inline-flex rounded-full border border-neutral-200 px-3.5 py-1.5 text-[0.95rem] text-neutral-800 hover:border-neutral-900"
+              >
+                {n}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Conheça também nossa{" "}
+          <Link href="/editorial-policy" className="text-neutral-900 underline underline-offset-2 hover:text-neutral-600">
+            Política Editorial
+          </Link>
+          .
+        </p>
+
+        <h2 className="pt-4 text-xl font-bold text-neutral-900">Empresa e contato</h2>
+        <p>
+          Grupo Monatiza — CNPJ 49.908.875/0001-85
+          <br />
+          E-mail:{" "}
+          <a href="mailto:contato@monatiza.com" className="text-neutral-900 underline underline-offset-2 hover:text-neutral-600">
+            contato@monatiza.com
+          </a>
+          {" · "}
+          <Link href="/contact" className="text-neutral-900 underline underline-offset-2 hover:text-neutral-600">
+            Fale conosco
+          </Link>
         </p>
       </div>
     </main>

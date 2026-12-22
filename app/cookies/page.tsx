@@ -12,12 +12,12 @@ export default function CookiesPage() {
         Política de Cookies
       </h1>
       <p className="text-sm text-neutral-500 mb-8">
-        Última atualização: 22 de junho de 2026
+        Última atualização: 22 de dezembro de 2026
       </p>
 
       <div className="space-y-8 text-[1.05rem] leading-relaxed text-neutral-800">
         <p>
-          Este site, www.monatiza.com, projeto editorial da MMmidia, utiliza
+          Este site, www.monatiza.com, projeto editorial do Grupo Monatiza, utiliza
           cookies para melhorar a experiência de navegação, entender como o
           conteúdo é consumido e personalizar a exibição de informações.
         </p>
@@ -75,9 +75,41 @@ export default function CookiesPage() {
           </p>
         </section>
 
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-neutral-900 mb-3">
+            5. Publicidade e cookies do Google
+          </h2>
+          <p>
+            Este site pode exibir anúncios do Google AdSense. Fornecedores
+            terceiros, incluindo o Google, usam cookies para veicular anúncios
+            com base em visitas anteriores do usuário a este e a outros sites.
+          </p>
+          <p>
+            O uso de cookies de publicidade permite que o Google e seus
+            parceiros exibam anúncios com base nas visitas dos usuários a
+            este site e/ou a outros sites na internet.
+          </p>
+          <p>
+            Você pode desativar a publicidade personalizada nas{" "}
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-neutral-600">
+              Configurações de anúncios do Google
+            </a>
+            {" "}ou, para fornecedores terceiros, em{" "}
+            <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-neutral-600">
+              www.aboutads.info
+            </a>
+            . Saiba{" "}
+            <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-neutral-600">
+              como o Google usa as informações de sites que usam seus serviços
+            </a>
+            . Suas preferências de cookies também podem ser ajustadas a
+            qualquer momento no aviso de cookies exibido no site.
+          </p>
+        </section>
+
         <section>
           <h2 className="text-xl font-bold text-neutral-900 mb-3">
-            5. Mais informações
+            6. Mais informações
           </h2>
           <p>
             Para dúvidas sobre esta Política de Cookies, entre em contato

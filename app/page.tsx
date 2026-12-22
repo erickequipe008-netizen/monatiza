@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import HomeClient from "@/components/home/HomeClient";
 import { SITE_URL, SITE_NAME, SITE_LOGO } from "@/lib/seo";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
+import { hiddenEditorias } from "@/lib/editorias";
 import type { MagazinePublic } from "@/types/magazine";
 import type { CommercialAdData } from "@/components/home/CommercialAd";
 
@@ -110,6 +111,7 @@ export default async function Home() {
     startupsArticles,
     carreiraArticles,
     saudeArticles,
+    hidden,
   ] = await Promise.all([
     getArticles(),
     getMagazines(),
@@ -124,7 +126,11 @@ export default async function Home() {
     getCategoryArticles("Startups"),
     getCategoryArticles("Carreira"),
     getCategoryArticles("Saúde"),
+    hiddenEditorias(),
   ]);
+
+  // editorias com poucas matérias publicadas não aparecem na capa
+  const show = <T,>(href: string, list: T[]) => (hidden.includes(href) ? [] : list);
 
   const commercialAd1 =
     commercialAds.find((ad) => ad.position === 1) || null;
@@ -192,16 +198,16 @@ export default async function Home() {
         initialMagazines={magazines}
         initialCommercialAd1={commercialAd1}
         initialCommercialAd2={commercialAd2}
-        initialNegociosArticles={negociosArticles}
-        initialIaArticles={iaArticles}
-        initialMercadoArticles={mercadoArticles}
-        initialBrasilArticles={brasilArticles}
-        initialPoliticaArticles={politicaArticles}
-        initialTecnologiaArticles={tecnologiaArticles}
-        initialEmpreendeArticles={empreendeArticles}
-        initialStartupsArticles={startupsArticles}
-        initialCarreiraArticles={carreiraArticles}
-        initialSaudeArticles={saudeArticles}
+        initialNegociosArticles={show("/negocios", negociosArticles)}
+        initialIaArticles={show("/ia", iaArticles)}
+        initialMercadoArticles={show("/mercado", mercadoArticles)}
+        initialBrasilArticles={show("/brasil", brasilArticles)}
+        initialPoliticaArticles={show("/politica", politicaArticles)}
+        initialTecnologiaArticles={show("/tech", tecnologiaArticles)}
+        initialEmpreendeArticles={show("/empreende", empreendeArticles)}
+        initialStartupsArticles={show("/startups", startupsArticles)}
+        initialCarreiraArticles={show("/carreira", carreiraArticles)}
+        initialSaudeArticles={show("/saude", saudeArticles)}
       />
     </>
   );

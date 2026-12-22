@@ -12,7 +12,7 @@ export default function ContatoPage() {
 
       <div className="space-y-5 text-[1.05rem] leading-relaxed text-neutral-800">
         <p>
-          A Monatiza é um projeto editorial da MMmidia. Para dúvidas,
+          A Monatiza é um projeto editorial do Grupo Monatiza. Para dúvidas,
           sugestões, parcerias, envio de releases ou questões relacionadas a
           privacidade, utilize o canal abaixo.
         </p>
@@ -37,7 +37,7 @@ export default function ContatoPage() {
 
           <div>
             <p className="font-bold text-neutral-900">Razão social</p>
-            <p>MMmidia — CNPJ 49.908.875/0001-85</p>
+            <p>Grupo Monatiza — CNPJ 49.908.875/0001-85</p>
           </div>
         </div>
       </div>

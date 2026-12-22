@@ -14,8 +14,8 @@ export default function DisclaimerPage() {
 
       <div className="space-y-5 text-[1.05rem] leading-relaxed text-neutral-800">
         <p>
-          As informações publicadas pela Monatiza, projeto editorial da
-          MMmidia, têm caráter exclusivamente informativo e não devem ser
+          As informações publicadas pela Monatiza, projeto editorial do
+          Grupo Monatiza, têm caráter exclusivamente informativo e não devem ser
           interpretadas como aconselhamento financeiro, jurídico, médico ou
           de qualquer outra natureza profissional.
         </p>

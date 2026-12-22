@@ -14,7 +14,7 @@ export default function PoliticaEditorialPage() {
 
       <div className="space-y-5 text-[1.05rem] leading-relaxed text-neutral-800">
         <p>
-          A Monatiza, projeto editorial da MMmidia, pauta-se por princípios
+          A Monatiza, projeto editorial do Grupo Monatiza, pauta-se por princípios
           de pluralismo, independência, isenção, rigor e objetividade na
           produção e publicação de conteúdo.
         </p>

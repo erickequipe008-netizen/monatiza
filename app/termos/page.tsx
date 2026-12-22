@@ -12,13 +12,13 @@ export default function TermosPage() {
         Termos de Uso
       </h1>
       <p className="text-sm text-neutral-500 mb-8">
-        Última atualização: 22 de junho de 2026
+        Última atualização: 22 de dezembro de 2026
       </p>
 
       <div className="space-y-8 text-[1.05rem] leading-relaxed text-neutral-800">
         <p>
           Estes Termos de Uso regulam o acesso e a utilização do site
-          www.monatiza.com, projeto editorial da MMmidia (CNPJ
+          www.monatiza.com, projeto editorial do Grupo Monatiza (CNPJ
           49.908.875/0001-85), com sede na Av. Paulista, 508, São Paulo,
           SP. Ao acessar o site, o usuário concorda com os termos descritos
           a seguir.

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ColumnistEnterButton from "@/components/colunistas/ColumnistEnterButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Menu, Search, X, ChevronRight, UserRound } from "lucide-react";
 
@@ -18,6 +18,31 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // editorias com poucas matérias ficam fora do menu (a página continua no ar)
+  const [hiddenNav, setHiddenNav] = useState<string[]>([]);
+  useEffect(() => {
+    const KEY = "mz_editorias_ocultas";
+    const cached = sessionStorage.getItem(KEY);
+    if (cached) {
+      try {
+        const list = JSON.parse(cached) as string[];
+        queueMicrotask(() => setHiddenNav(list));
+        return;
+      } catch {
+        /* refaz a consulta */
+      }
+    }
+    fetch("/api/editorias")
+      .then((r) => r.json())
+      .then((j: { hidden?: string[] }) => {
+        const list = Array.isArray(j.hidden) ? j.hidden : [];
+        sessionStorage.setItem(KEY, JSON.stringify(list));
+        setHiddenNav(list);
+      })
+      .catch(() => {});
+  }, []);
+  const navItems = NAV_ITEMS.filter((i) => !hiddenNav.includes(i.href));
 
   const accountHref = isSubscriber ? "/app" : "/assinantes";
   const accountLabel = isSubscriber ? "Minha conta" : "Assinar";
@@ -92,7 +117,7 @@ export default function Header() {
 
         {/* CATEGORIAS */}
         <nav className="max-w-[1600px] mx-auto h-[44px] md:h-[50px] px-4 md:px-[38px] flex items-center gap-6 md:gap-7 overflow-x-auto whitespace-nowrap text-[13px] md:text-[14px] font-normal [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
@@ -156,7 +181,7 @@ export default function Header() {
               <p className="px-3 text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-2">
                 Categorias
               </p>
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const Icon = iconFor(item.icon);
                 const active = pathname === item.href;
                 return (

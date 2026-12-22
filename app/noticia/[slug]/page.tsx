@@ -113,10 +113,15 @@ export async function generateMetadata({
     return { title: "Matéria não encontrada | Monatiza" };
   }
 
-  const desc =
-    plainText(article.description) ||
-    plainText(article.excerpt) ||
-    "";
+  // description própria: não pode repetir o título (cai para o resumo e,
+  // se precisar, para o início do texto da matéria)
+  const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const differs = (t: string) => !!t && norm(t) !== norm(article.title || "");
+  let desc = [plainText(article.description, 160), plainText(article.excerpt, 160)].find(differs) || "";
+  if (!desc) {
+    const start = plainText(await getArticlePreview(slug), 160);
+    desc = differs(start) ? start : "";
+  }
   const image = article.image_url || article.image || `${SITE_URL}/opengraph-image`;
   const url = `${SITE_URL}/noticia/${article.slug}`;
 
