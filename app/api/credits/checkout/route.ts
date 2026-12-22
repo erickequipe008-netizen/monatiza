@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { CREDIT_PACKAGES } from "@/lib/columnist";
+import { columnistPlanStatus } from "@/lib/columnistAccess";
 
 export const runtime = "nodejs";
 
@@ -20,6 +21,14 @@ export async function POST(req: Request) {
     const { data: userData, error } = await supabaseAdmin.auth.getUser(token);
     if (error || !userData.user) return NextResponse.json({ error: "Sessão inválida" }, { status: 401 });
     const user = userData.user;
+
+    // assinatura em atraso ou cancelada: não vende créditos avulsos (painel travado)
+    const plan = await columnistPlanStatus(user.id);
+    if (plan === "past_due" || plan === "canceled")
+      return NextResponse.json(
+        { error: "Sua assinatura de colunista está suspensa. Regularize ou assine um plano para comprar créditos." },
+        { status: 402 }
+      );
 
     const productName = `${qty} crédito${qty > 1 ? "s" : ""} de publicação`;
     const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "https://www.monatiza.com";

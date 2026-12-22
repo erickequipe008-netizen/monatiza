@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Download, FileText, Play, PlayCircle, Loader2, X, Info, Check, GraduationCap } from "lucide-react";
+import { Download, FileText, Play, PlayCircle, Loader2, X, Info, Check, GraduationCap, Lock } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { youtubeEmbedUrl, youtubeThumb } from "@/lib/youtube";
 import { formatSize, isDirectVideo, type CourseRow } from "@/lib/coursesClient";
@@ -64,6 +64,8 @@ export default function CursosPage() {
   const [detail, setDetail] = useState<CourseRow | null>(null);
   const [player, setPlayer] = useState<{ title: string; src: string; youtube: boolean } | null>(null);
   const [opened, setOpened] = useState<number[]>([]);
+  // cursos liberados só com plano de colunista ativo (o servidor decide)
+  const [unlocked, setUnlocked] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -72,11 +74,13 @@ export default function CursosPage() {
       } catch {
         /* ignora */
       }
-      const { data } = await supabase
-        .from("courses")
-        .select("*")
-        .order("created_at", { ascending: false });
-      setCourses((data as CourseRow[]) || []);
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const res = await fetch("/api/cursos", { headers: { Authorization: `Bearer ${session?.access_token ?? ""}` } });
+      const j = (await res.json().catch(() => ({}))) as { courses?: CourseRow[]; unlocked?: boolean };
+      setCourses(j.courses || []);
+      setUnlocked(!!j.unlocked);
       setLoading(false);
     })();
   }, []);
@@ -99,6 +103,10 @@ export default function CursosPage() {
 
   async function open(c: CourseRow) {
     setError("");
+    if (!unlocked) {
+      window.location.assign("/colunistas#planos");
+      return;
+    }
     markOpened(c.id);
     if (c.kind === "youtube" && c.youtube_id) {
       setDetail(null);
@@ -127,7 +135,17 @@ export default function CursosPage() {
 
   const hero = courses[0];
 
-  const actionButton = (c: CourseRow, wide = false) => (
+  const actionButton = (c: CourseRow, wide = false) =>
+    !unlocked ? (
+      <button
+        onClick={() => open(c)}
+        className={`inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#E0263B] px-6 text-[15px] font-semibold text-white transition hover:bg-[#c81f33] ${
+          wide ? "w-full sm:w-auto" : ""
+        }`}
+      >
+        <Lock size={17} /> Assine um plano para liberar
+      </button>
+    ) : (
     <button
       onClick={() => open(c)}
       disabled={busy === c.id}
@@ -193,6 +211,20 @@ export default function CursosPage() {
             </section>
           )}
 
+          {!unlocked && (
+            <div className="mx-auto mb-2 max-w-6xl px-4 md:px-6">
+              <a
+                href="/colunistas#planos"
+                className="flex items-center gap-3 rounded-md bg-white/[0.08] px-4 py-3 text-[14px] text-white/85 transition hover:bg-white/[0.12]"
+              >
+                <Lock size={17} className="shrink-0 text-[#E0263B]" />
+                <span>
+                  Os cursos são liberados para colunistas com plano ativo. <b className="text-white">Escolher um plano →</b>
+                </span>
+              </a>
+            </div>
+          )}
+
           {error && (
             <p className="mx-auto mb-4 max-w-6xl px-4 md:px-6">
               <span className="block rounded-md bg-red-500/15 px-4 py-3 text-[14px] text-red-200">{error}</span>
@@ -229,9 +261,15 @@ export default function CursosPage() {
                           <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/65">{typeLabel(c)}</span>
                           <span className="mt-0.5 line-clamp-3 block text-[14px] font-bold leading-tight md:text-[15px]">{c.title}</span>
                         </span>
-                        <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-black opacity-0 transition group-hover:opacity-100">
-                          {c.kind === "pdf" ? <Download size={15} /> : <Play size={15} fill="currentColor" />}
-                        </span>
+                        {unlocked ? (
+                          <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-black opacity-0 transition group-hover:opacity-100">
+                            {c.kind === "pdf" ? <Download size={15} /> : <Play size={15} fill="currentColor" />}
+                          </span>
+                        ) : (
+                          <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white">
+                            <Lock size={14} />
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -275,7 +313,11 @@ export default function CursosPage() {
                     : "Aula em vídeo da Redação Monatiza. Assista quando quiser, quantas vezes precisar.")}
               </p>
               <p className="mt-3 text-[13px] text-white/45">
-                {detail.kind === "pdf" ? "O arquivo é baixado no seu aparelho." : "O vídeo abre aqui mesmo, em tela cheia se preferir."}
+                {!unlocked
+                  ? "Disponível para colunistas com plano ativo."
+                  : detail.kind === "pdf"
+                    ? "O arquivo é baixado no seu aparelho."
+                    : "O vídeo abre aqui mesmo, em tela cheia se preferir."}
               </p>
               <div className="mt-6">
                 {actionButton(detail, true)}

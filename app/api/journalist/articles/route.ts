@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { extractMeta, withMeta } from "@/lib/youtube";
+import { columnistPlanStatus } from "@/lib/columnistAccess";
 
 export const runtime = "nodejs";
 
@@ -38,6 +39,18 @@ export async function POST(req: Request) {
     const { data: userData, error: userErr } = await supabaseAdmin.auth.getUser(token);
     if (userErr || !userData.user) return NextResponse.json({ error: "Sessão inválida" }, { status: 401 });
     const user = userData.user;
+
+    // Plano de colunista precisa estar ativo (sem plano iniciado vale só a regra dos créditos)
+    const plan = await columnistPlanStatus(user.id);
+    if (plan === "pending" || plan === "past_due" || plan === "canceled") {
+      const msg =
+        plan === "pending"
+          ? "Conclua o pagamento do seu plano de colunista para publicar."
+          : plan === "past_due"
+            ? "Sua assinatura está com pagamento pendente. Regularize para voltar a publicar."
+            : "Sua assinatura foi cancelada. Assine um plano para voltar a publicar.";
+      return NextResponse.json({ error: msg }, { status: 402 });
+    }
 
     // consome 1 crédito de forma atômica
     const { data: ok, error: rpcErr } = await supabaseAdmin.rpc("use_journalist_credit", {

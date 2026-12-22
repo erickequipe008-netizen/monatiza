@@ -193,14 +193,17 @@ export async function POST(req: Request) {
 
       // Plano de colunista: acompanha o status da assinatura (cancelou → perde a recarga mensal).
       if (sub.metadata?.type === "columnist") {
+        // incomplete = 1º pagamento ainda em processamento (ex.: Pix) → continua "pendente"
         const status =
           event.type === "customer.subscription.deleted"
             ? "canceled"
             : sub.status === "active" || sub.status === "trialing"
               ? "active"
-              : sub.status === "past_due" || sub.status === "unpaid"
+              : sub.status === "past_due" || sub.status === "unpaid" || sub.status === "paused"
                 ? "past_due"
-                : "canceled";
+                : sub.status === "incomplete"
+                  ? "pending"
+                  : "canceled";
         await supabaseAdmin
           .from("columnist_plans")
           .update({ status, updated_at: new Date().toISOString() })

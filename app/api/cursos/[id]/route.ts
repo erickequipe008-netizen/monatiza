@@ -1,19 +1,26 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/adminServer";
+import { columnistPlanStatus } from "@/lib/columnistAccess";
 
 export const runtime = "nodejs";
 
 // Link temporário para baixar (PDF) ou assistir (vídeo) — só para quem está logado.
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  if (!(await requireUser(req))) return NextResponse.json({ error: "Entre na sua conta para acessar." }, { status: 401 });
+  const user = await requireUser(req);
+  if (!user) return NextResponse.json({ error: "Entre na sua conta para acessar." }, { status: 401 });
+  // cursos só com plano de colunista ativo
+  if ((await columnistPlanStatus(user.id)) !== "active")
+    return NextResponse.json({ error: "Assine um plano de colunista para liberar os cursos." }, { status: 403 });
   const { id } = await ctx.params;
   const { data: c } = await supabaseAdmin
     .from("courses")
-    .select("title, kind, file_path")
+    .select("title, kind, file_path, youtube_id")
     .eq("id", Number(id))
     .maybeSingle();
-  if (!c?.file_path) return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
+  if (!c) return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
+  if (c.kind === "youtube" && c.youtube_id) return NextResponse.json({ youtube_id: c.youtube_id });
+  if (!c.file_path) return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
 
   // conteúdo hospedado fora (link de PDF ou vídeo): devolve o próprio link
   if (/^https?:\/\//i.test(c.file_path)) return NextResponse.json({ url: c.file_path, external: true });

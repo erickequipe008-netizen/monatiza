@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Home, FileText, CreditCard, Plus, LogOut, UserRound, Mail, Phone, Bell, GraduationCap } from "lucide-react";
 import { useColumnistMessages } from "@/lib/columnistMessages";
+import PlanLockScreen from "@/components/journalist/PlanLockScreen";
 import { supabase } from "@/lib/supabase/client";
 import { isAdminUser, ADMIN_HOME, rememberAdminAccess } from "@/lib/admin";
 import TutorialModal from "@/components/journalist/TutorialModal";
@@ -34,6 +35,8 @@ export default function JournalistShell({ children }: { children: React.ReactNod
   const router = useRouter();
   const [credits, setCredits] = useState(0);
   const [checking, setChecking] = useState(true);
+  // assinatura em atraso ou cancelada → painel travado
+  const [locked, setLocked] = useState<"past_due" | "canceled" | null>(null);
   const { unread } = useColumnistMessages();
 
   useEffect(() => {
@@ -58,6 +61,8 @@ export default function JournalistShell({ children }: { children: React.ReactNod
         .eq("journalist_id", user.id)
         .maybeSingle();
       setCredits(c?.balance ?? 0);
+      const { data: plan } = await supabase.from("columnist_plans").select("status").eq("user_id", user.id).maybeSingle();
+      if (plan?.status === "past_due" || plan?.status === "canceled") setLocked(plan.status);
       setChecking(false);
     })();
   }, [router]);
@@ -87,7 +92,7 @@ export default function JournalistShell({ children }: { children: React.ReactNod
               <span className="font-serif font-black text-[22px] tracking-tight leading-none">monatiza</span>
               <span className="hidden sm:inline text-[12px] font-medium text-white/50">Colunistas</span>
             </Link>
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className={`hidden items-center gap-1 ${locked ? "" : "md:flex"}`}>
               {NAV.map((item) => {
                 const active = pathname === item.href;
                 const Icon = item.icon;
@@ -113,6 +118,8 @@ export default function JournalistShell({ children }: { children: React.ReactNod
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {!locked && (
+            <>
             {/* Avisos — no celular fica como sino no topo (créditos também ficam aqui) */}
             <Link
               href="/dashboard/avisos"
@@ -140,6 +147,8 @@ export default function JournalistShell({ children }: { children: React.ReactNod
               <Plus size={15} />
               Nova publicação
             </Link>
+            </>
+            )}
             <button
               onClick={logout}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[14px] text-white/60 hover:text-white hover:bg-white/[0.06] transition"
@@ -155,8 +164,8 @@ export default function JournalistShell({ children }: { children: React.ReactNod
       <TutorialModal />
 
       {/* Conteúdo — padding extra embaixo no mobile para não ficar sob a barra de abas */}
-      <div className="pb-24 sm:pb-0">
-        {children}
+      <div className={locked ? "" : "pb-24 sm:pb-0"}>
+        {locked ? <PlanLockScreen status={locked} /> : children}
 
         {/* Suporte ao colunista (a tela inicial já traz o cartão de suporte ao lado) */}
         <footer className={`mt-6 ${pathname === "/dashboard" || pathname === "/dashboard/cursos" ? "hidden" : ""}`}>
@@ -183,7 +192,7 @@ export default function JournalistShell({ children }: { children: React.ReactNod
       </div>
 
       {/* Barra de abas fixa — apenas no mobile */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/[0.06] pb-[env(safe-area-inset-bottom)]">
+      <nav className={`${locked ? "hidden" : "sm:hidden"} fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/[0.06] pb-[env(safe-area-inset-bottom)]`}>
         <div className="grid grid-cols-5 items-end">
           {MOBILE_TABS.map((item) => {
             const Icon = item.icon;
