@@ -21,7 +21,6 @@ import {
   Bell,
   MoreHorizontal,
   PenSquare,
-  Plus,
   Sun,
   Moon,
   LogOut,
@@ -500,7 +499,7 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
         {/* ── CONTEÚDO ── */}
         <main key={pathname} className="wave-in min-w-0 flex-1 px-4 pt-6 pb-28 md:px-6 md:py-8">
           {children}
-          <AppFooter className="mt-8 border-t border-white/10 pt-4 lg:hidden" />
+          {pathname === "/app/conta" && <AppFooter className="mt-8 border-t border-white/10 pt-4 lg:hidden" />}
         </main>
       </div>
 
@@ -521,6 +520,12 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
                   href={item.href}
                   aria-label={label}
                   title={label}
+                  onClick={(e) => {
+                    if (active) {
+                      e.preventDefault();
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  }}
                   className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full transition active:scale-95 ${
                     active ? "bg-[#7fd8c4] text-[#0b0b0c]" : "text-zinc-400"
                   }`}

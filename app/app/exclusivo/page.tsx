@@ -21,7 +21,7 @@ export default function ExclusivoPage() {
     <div>
       <PageHeader
         eyebrow={<><Sparkles size={14} /> Conteúdo exclusivo</>}
-        title="Só para assinantes"
+        title="Exclusivo"
         subtitle="Análises, séries, entrevistas e reportagens especiais — com profundidade e sem anúncios."
       />
       {loading ? (

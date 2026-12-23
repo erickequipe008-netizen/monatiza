@@ -106,7 +106,7 @@ export default function ComunidadePage() {
     <div className="mx-auto max-w-[640px]">
       <PageHeader
         eyebrow={<><MessagesSquare size={14} /> Comunidade</>}
-        title="Opinião pública"
+        title="Comunidade"
       />
 
       {/* Para você | Seguindo */}

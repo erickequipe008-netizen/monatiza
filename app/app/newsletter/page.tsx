@@ -116,7 +116,7 @@ export default function NewsletterPage() {
     <div className="mx-auto max-w-[760px]">
       <PageHeader
         eyebrow={<><Mail size={14} /> Newsletter premium</>}
-        title="Sua central de novidades"
+        title="Newsletter"
         subtitle="Escolha os temas, a frequência e receba um aviso a cada novo artigo."
       />
 
@@ -227,7 +227,7 @@ export default function NewsletterPage() {
                     <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-zinc-500">
                       {a.category && <span className="pro-gradient-text">{a.category}</span>}
                       <span>· {timeAgo(a.created_at)}</span>
-                      {i === 0 && <span className="rounded-full bg-[#E0263B]/15 px-2 py-0.5 text-[10px] text-[#ff6b7d]">novo</span>}
+                      {i === 0 && <span className="rounded-full bg-[#1d9bf0]/15 px-2 py-0.5 text-[10px] text-[#1d9bf0]">novo</span>}
                     </div>
                     <p className="mt-1 line-clamp-2 text-[15px] font-bold leading-snug text-zinc-100 group-hover:text-white">{a.title}</p>
                     <p className="mt-1 line-clamp-2 text-[13px] text-zinc-400">{phrase(a)}</p>

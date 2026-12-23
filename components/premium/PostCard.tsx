@@ -29,7 +29,7 @@ export function Avatar({
   const ch = (name || "?").charAt(0).toUpperCase();
   return (
     <span
-      className="pro-gradient flex items-center justify-center rounded-full font-bold text-white"
+      className="pro-avatar flex shrink-0 items-center justify-center rounded-full font-bold"
       style={{ width: size, height: size, fontSize: size * 0.4 }}
     >
       {ch}

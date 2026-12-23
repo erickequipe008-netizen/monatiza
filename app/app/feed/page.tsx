@@ -78,7 +78,7 @@ export default function FeedPage() {
 
   return (
     <div>
-      <PageHeader eyebrow={<><Rss size={14} /> Feed em tempo real</>} title="Últimas notícias" />
+      <PageHeader eyebrow={<><Rss size={14} /> Feed em tempo real</>} title="Notícias" />
 
       {/* pílula de novas matérias */}
       {pending.length > 0 && (

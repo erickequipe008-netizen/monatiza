@@ -148,8 +148,9 @@ export default function ContaPage() {
 
   return (
     <div className="mx-auto max-w-[940px]">
-      <h1 className="text-[26px] font-extrabold tracking-tight">Central da conta</h1>
-      <p className="mb-6 text-[14px] text-zinc-500">Gerencie seu perfil, login, segurança e assinaturas.</p>
+      <h1 className="text-[22px] font-extrabold tracking-tight md:text-[26px]">Conta</h1>
+      <div className="mb-5" />
+      {/* Links legais e idioma ficam aqui no celular (como nas configurações do X) */}
 
       {msg && <p className="mb-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-[13px] text-zinc-200">{msg}</p>}
 
@@ -290,7 +291,7 @@ export default function ContaPage() {
               <div className="rounded-2xl border border-[#E0263B]/30 p-5 md:p-6">
                 <h2 className="mb-2 flex items-center gap-2 text-[16px] font-extrabold text-[#E0263B]"><Trash2 size={17} /> Excluir conta</h2>
                 <p className="mb-4 text-[13px] leading-relaxed text-zinc-400">Apaga permanentemente o seu perfil, publicações e dados. Esta ação não pode ser desfeita.</p>
-                <button onClick={deleteAccount} disabled={deleting} className="inline-flex items-center gap-2 rounded-full bg-[#E0263B] px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#c01f31] disabled:opacity-50">
+                <button onClick={deleteAccount} disabled={deleting} className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-red-700 disabled:opacity-50">
                   {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} {deleting ? "Excluindo…" : "Excluir minha conta"}
                 </button>
               </div>

@@ -197,7 +197,7 @@ export default function VideosPage() {
   return (
     <div>
       <div className="mb-3 flex items-end justify-between gap-4">
-        <PageHeader eyebrow={<><Video size={14} /> Vídeos</>} title="Reels" />
+        <PageHeader eyebrow={<><Video size={14} /> Vídeos</>} title="Vídeos" />
         <button
           onClick={() => setShowUpload(true)}
           className="mb-1 inline-flex items-center gap-2 rounded-full bg-[#E0263B] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#b91d2f]"

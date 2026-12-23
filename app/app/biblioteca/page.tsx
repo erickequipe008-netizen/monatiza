@@ -69,7 +69,7 @@ export default function BibliotecaPage() {
 
   return (
     <div>
-      <PageHeader eyebrow={<><Bookmark size={14} /> Biblioteca</>} title="Sua biblioteca" />
+      <PageHeader eyebrow={<><Bookmark size={14} /> Biblioteca</>} title="Biblioteca" />
 
       <div className="mb-6 flex flex-wrap gap-2">
         {TABS.map((t) => (

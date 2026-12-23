@@ -119,7 +119,7 @@ export default function PostComposer({
         <div className="mt-2 flex items-center justify-between gap-3">
           <button
             onClick={() => fileRef.current?.click()}
-            className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-[#E0263B] hover:bg-[#E0263B]/10"
+            className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-[#1d9bf0] hover:bg-[#1d9bf0]/10"
           >
             <ImagePlus size={18} /> Foto/Vídeo
           </button>

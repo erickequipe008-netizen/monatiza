@@ -63,7 +63,7 @@ export default function MensagensPage() {
     <div className="mx-auto max-w-[640px]">
       <PageHeader
         eyebrow={<><Mail size={14} /> Mensagens</>}
-        title="Conversas"
+        title="Mensagens"
         subtitle="Converse em privado com outros assinantes que você segue."
       />
 

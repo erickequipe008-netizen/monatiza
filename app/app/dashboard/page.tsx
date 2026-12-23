@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { LayoutDashboard, Clock, BookOpen, Bookmark, Heart, CalendarDays } from "lucide-react";
 import { getStats, type DashboardStats } from "@/lib/premium/library";
 import { Spinner, PageHeader } from "@/components/premium/States";
-import { useSubscriber } from "@/components/premium/SubscriberProvider";
 
 function fmtMinutes(min: number) {
   if (min >= 60) return `${Math.floor(min / 60)}h ${min % 60}min`;
@@ -12,7 +11,6 @@ function fmtMinutes(min: number) {
 }
 
 export default function DashboardPage() {
-  const { user } = useSubscriber();
   const [stats, setStats] = useState<DashboardStats | null>(null);
 
   useEffect(() => {
@@ -30,13 +28,12 @@ export default function DashboardPage() {
   ];
 
   const maxCat = Math.max(1, ...stats.topCategories.map((c) => c.count));
-  const firstName = (user?.name || user?.email || "").split(" ")[0];
 
   return (
     <div>
       <PageHeader
         eyebrow={<><LayoutDashboard size={14} /> Seu painel</>}
-        title={firstName ? `Olá, ${firstName}` : "Seu painel"}
+        title="Painel"
         subtitle="Acompanhe sua jornada de leitura na Monatiza."
       />
 
@@ -45,7 +42,7 @@ export default function DashboardPage() {
           const Icon = c.icon;
           return (
             <div key={c.label} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-              <Icon size={20} className="text-[#E0263B]" />
+              <Icon size={20} className="text-[#1d9bf0]" />
               <p className="mt-4 text-[26px] font-black leading-none tracking-tight">{c.value}</p>
               <p className="mt-1.5 text-[12px] font-semibold text-zinc-500">{c.label}</p>
             </div>

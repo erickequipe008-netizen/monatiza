@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Plus,
   Sparkles,
   ImageIcon,
-  PenSquare,
+  ArrowUp,
+  X,
+  Loader2,
   CalendarDays,
   BookOpen,
   Star,
@@ -19,11 +21,13 @@ import {
   getRecommendedProfiles,
   getTrendingHashtags,
   listPosts,
+  createPost,
   type CommunityProfile,
   type Post,
 } from "@/lib/premium/community";
 import { fetchLatest, type ArticleCard } from "@/lib/premium/articles";
 import { Avatar } from "@/components/premium/PostCard";
+import { uploadMedia } from "@/lib/premium/upload";
 import { timeAgo } from "@/components/premium/PremiumCards";
 
 /** Cores do novo visual do app (fundo preto, cartões grafite, destaque menta). */
@@ -57,6 +61,130 @@ function Faces({ people, size = 34 }: { people: CommunityProfile[]; size?: numbe
   );
 }
 
+const MAX = 500;
+
+/** Caixa de publicação do Início: escreve, anexa foto/vídeo e publica sem sair da tela. */
+function QuickComposer({
+  me,
+  trend,
+  inputRef,
+  onPosted,
+}: {
+  me: CommunityProfile | null;
+  trend: string | null;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
+  onPosted: (p: Post) => void;
+}) {
+  const [text, setText] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const can = (text.trim().length > 0 || !!file) && !busy && !!me;
+
+  function grow(el: HTMLTextAreaElement) {
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+  }
+
+  function pick(f: File | null) {
+    if (!f) return;
+    if (!f.type.startsWith("image/") && !f.type.startsWith("video/")) return;
+    if (f.size > 75 * 1024 * 1024) return;
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
+  }
+
+  function clearFile() {
+    setFile(null);
+    setPreview(null);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  async function submit() {
+    if (!can) return;
+    setBusy(true);
+    let imageUrl: string | null = null;
+    if (file) {
+      const { url, error } = await uploadMedia(file, "posts");
+      if (error || !url) {
+        setBusy(false);
+        return;
+      }
+      imageUrl = url;
+    }
+    const p = await createPost(text.trim(), null, imageUrl, null);
+    setBusy(false);
+    if (!p) return; // o texto fica na caixa para tentar de novo
+    setText("");
+    clearFile();
+    if (inputRef.current) inputRef.current.style.height = "auto";
+    onPosted(p);
+  }
+
+  return (
+    <div className={`mt-5 rounded-[22px] ${CARD} p-4`}>
+      <textarea
+        ref={inputRef}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value.slice(0, MAX));
+          grow(e.target);
+        }}
+        placeholder="Comece uma publicação…"
+        rows={2}
+        className="block w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-zinc-100 outline-none placeholder:text-zinc-400"
+      />
+
+      {preview && (
+        <div className="relative mt-2 w-fit">
+          {file?.type.startsWith("video/") ? (
+            <video src={preview} controls playsInline className="max-h-56 rounded-2xl" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="prévia" className="max-h-56 rounded-2xl" />
+          )}
+          <button type="button" onClick={clearFile} aria-label="Remover arquivo" className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 text-white">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        {text.length > 0 ? (
+          <span className={`text-[12px] ${text.length > MAX - 50 ? "text-[#E0263B]" : "text-zinc-500"}`}>{text.length}/{MAX}</span>
+        ) : (
+          <Link
+            href={trend ? `/app/busca?q=${encodeURIComponent(trend)}` : "/app/comunidade"}
+            className="inline-flex max-w-[60%] items-center gap-1.5 truncate rounded-full bg-white/[0.07] px-3 py-1.5 text-[12.5px] text-zinc-200"
+          >
+            <Sparkles size={13} style={{ color: MINT }} />
+            <span className="truncate">{trend ? `Em alta: ${trend}` : "Comunidade"}</span>
+          </Link>
+        )}
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => fileRef.current?.click()} aria-label="Adicionar foto ou vídeo" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-zinc-300">
+            <ImageIcon size={16} />
+          </button>
+          <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={(e) => pick(e.target.files?.[0] || null)} />
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!can}
+            aria-label="Publicar"
+            className="flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition disabled:bg-white/[0.07] disabled:text-zinc-500"
+            style={can ? { background: MINT, color: "#0b0b0c" } : undefined}
+          >
+            {busy ? <Loader2 size={15} className="animate-spin" /> : <ArrowUp size={16} />}
+            Publicar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const firstName = (p?: CommunityProfile | null) => (p?.display_name || p?.handle || "").split(" ")[0];
 
 /**
@@ -70,6 +198,13 @@ export default function MobileHome() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [trend, setTrend] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const focusComposer = () => {
+    const el = composerRef.current;
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     (async () => {
@@ -93,7 +228,10 @@ export default function MobileHome() {
   const active = useMemo(() => {
     const seen = new Set<string>();
     const out: CommunityProfile[] = [];
-    for (const p of posts) if (p.author && !seen.has(p.user_id)) (seen.add(p.user_id), out.push(p.author));
+    for (const p of posts) if (p.author && !seen.has(p.user_id)) {
+      seen.add(p.user_id);
+      out.push(p.author);
+    }
     return out;
   }, [posts]);
   const ranking = useMemo(() => rankAuthors(posts), [posts]);
@@ -126,29 +264,13 @@ export default function MobileHome() {
         ))}
       </div>
 
-      {/* ── Publicar ── */}
-      <div className={`mt-5 rounded-[22px] ${CARD} p-4`}>
-        <Link href="/app/comunidade#publicar" className="block text-[15px] text-zinc-400">
-          Comece uma publicação…
-        </Link>
-        <div className="mt-6 flex items-center justify-between">
-          <Link
-            href={trend ? `/app/busca?q=${encodeURIComponent(trend)}` : "/app/comunidade"}
-            className="inline-flex max-w-[60%] items-center gap-1.5 truncate rounded-full bg-white/[0.07] px-3 py-1.5 text-[12.5px] text-zinc-200"
-          >
-            <Sparkles size={13} style={{ color: MINT }} />
-            <span className="truncate">{trend ? `Em alta: ${trend}` : "Comunidade"}</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link href="/app/comunidade#publicar" aria-label="Publicar com foto ou vídeo" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-zinc-300">
-              <ImageIcon size={16} />
-            </Link>
-            <Link href="/app/comunidade#publicar" aria-label="Escrever publicação" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-zinc-300">
-              <PenSquare size={16} />
-            </Link>
-          </div>
-        </div>
-      </div>
+      {/* ── Publicar (direto daqui) ── */}
+      <QuickComposer
+        me={me}
+        trend={trend}
+        inputRef={composerRef}
+        onPosted={(p) => setPosts((prev) => [{ ...p, author: p.author ?? me ?? undefined }, ...prev])}
+      />
 
       {/* ── Grade: comunidade · destaque · atalhos ── */}
       <div className="mt-3 grid grid-cols-2 gap-3">
@@ -187,9 +309,9 @@ export default function MobileHome() {
               </Link>
             ))}
           </div>
-          <Link href="/app/comunidade#publicar" aria-label="Publicar" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black">
+          <button type="button" onClick={focusComposer} aria-label="Publicar" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black">
             <Plus size={20} />
-          </Link>
+          </button>
         </div>
       </div>
 

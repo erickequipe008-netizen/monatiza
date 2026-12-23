@@ -44,7 +44,7 @@ export default function NotificacoesPage() {
     <div className="mx-auto max-w-[640px]">
       <PageHeader
         eyebrow={<><Bell size={14} /> Notificações</>}
-        title="Atividade"
+        title="Notificações"
         subtitle="Curtidas, comentários e novos seguidores."
       />
 

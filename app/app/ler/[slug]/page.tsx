@@ -156,7 +156,7 @@ export default function Reader() {
     return (
       <div className="py-20 text-center">
         <h1 className="font-serif text-2xl font-black">Matéria não encontrada</h1>
-        <Link href="/app" className="mt-4 inline-block text-sm font-bold text-[#E0263B]">
+        <Link href="/app" className="mt-4 inline-block text-sm font-bold text-[#1d9bf0]">
           Voltar para o início
         </Link>
       </div>
@@ -196,7 +196,7 @@ export default function Reader() {
         </span>
         {article.is_premium && (
           <span className="inline-flex items-center gap-1 rounded-full bg-[#0b0b0c] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-white">
-            <Crown size={11} className="text-[#E0263B]" /> Exclusivo
+            <Crown size={11} className="text-[#1d9bf0]" /> Exclusivo
           </span>
         )}
       </div>
@@ -229,7 +229,7 @@ export default function Reader() {
             onClick={onSave}
             title={saved ? "Remover dos salvos" : "Salvar"}
             className={`rounded-full border p-2.5 transition ${
-              saved ? "border-[#E0263B] bg-[#E0263B]/10 text-[#E0263B]" : "border-white/15 text-zinc-300 hover:border-white/30"
+              saved ? "border-[#1d9bf0] bg-[#1d9bf0]/10 text-[#1d9bf0]" : "border-white/15 text-zinc-300 hover:border-white/30"
             }`}
           >
             <Bookmark size={17} fill={saved ? "currentColor" : "none"} />

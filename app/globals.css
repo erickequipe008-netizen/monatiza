@@ -295,3 +295,51 @@ body {
 .pro-light [class*="border-white/[0.06]"] { border-color: rgba(0, 0, 0, 0.08) !important; }
 .pro-light [class*="ring-[#18181b]"] { --tw-ring-color: #f4f4f6 !important; }
 .pro-light [class*="bg-[#0b0b0c]"] { background-color: #ffffff !important; }
+
+/* ───────── Paleta única do app (/app): preto, grafite e menta ─────────
+   Substitui o azul/lilás antigos. Vermelho fica só para curtidas, erros e exclusão. */
+.app-shell { --mz-accent: #7fd8c4; --mz-accent-strong: #5fc8b0; --mz-on-accent: #0b0b0c; --mz-accent-soft: rgba(127, 216, 196, 0.13); }
+.app-shell.pro-light { --mz-accent: #0e9a80; --mz-accent-strong: #0b8770; --mz-on-accent: #ffffff; --mz-accent-soft: rgba(14, 154, 128, 0.1); }
+
+.app-shell .pro-gradient,
+.app-shell [class~="bg-[#1d9bf0]"],
+.app-shell [class~="bg-[#8b5cf6]"],
+.app-shell [class~="bg-[#E0263B]"],
+.app-shell .bg-sky-500 {
+  background-image: none !important;
+  background-color: var(--mz-accent) !important;
+  color: var(--mz-on-accent) !important;
+  box-shadow: none !important;
+}
+.app-shell .pro-gradient [class*="text-white"],
+.app-shell [class~="bg-[#1d9bf0]"] [class*="text-white"],
+.app-shell [class~="bg-[#E0263B]"] [class*="text-white"] { color: var(--mz-on-accent) !important; }
+.app-shell [class~="hover:bg-[#1d9bf0]"]:hover,
+.app-shell [class~="hover:bg-[#c01f31]"]:hover { background-color: var(--mz-accent-strong) !important; }
+
+.app-shell [class~="bg-[#1d9bf0]/10"],
+.app-shell [class~="bg-[#1d9bf0]/15"],
+.app-shell [class~="bg-[#8b5cf6]/10"] { background-color: var(--mz-accent-soft) !important; }
+
+.app-shell .pro-gradient-text,
+.app-shell [class~="text-[#1d9bf0]"],
+.app-shell [class~="text-[#8b5cf6]"],
+.app-shell [class~="text-[#c4b5fd]"],
+.app-shell .text-sky-300, .app-shell .text-sky-400, .app-shell .text-sky-500 {
+  -webkit-text-fill-color: var(--mz-accent) !important;
+  color: var(--mz-accent) !important;
+}
+.app-shell [class~="hover:text-[#1d9bf0]"]:hover { color: var(--mz-accent) !important; }
+.app-shell [class~="border-[#1d9bf0]"],
+.app-shell [class~="border-[#8b5cf6]/70"],
+.app-shell .border-sky-500 { border-color: var(--mz-accent) !important; }
+.app-shell [class~="ring-[#1d9bf0]"] { --tw-ring-color: var(--mz-accent) !important; }
+.app-shell [class~="shadow-[#1d9bf0]/20"] { --tw-shadow-color: transparent !important; }
+.app-shell .pro-ring { background: var(--mz-accent) !important; }
+
+/* avatar sem foto: grafite com a inicial em menta */
+.pro-avatar { background: #26292d; color: #7fd8c4; }
+.pro-light .pro-avatar { background: #e6f6f2; color: #0e9a80; }
+.app-shell [class~="focus:border-[#1d9bf0]"]:focus { border-color: var(--mz-accent) !important; }
+.app-shell .group:hover [class~="group-hover:text-[#1d9bf0]"] { color: var(--mz-accent) !important; }
+.app-shell [class~="hover:bg-[#1d9bf0]/10"]:hover { background-color: var(--mz-accent-soft) !important; }

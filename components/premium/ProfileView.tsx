@@ -279,7 +279,7 @@ export default function ProfileView({
             href={normalizeLink(profile.link) || "#"}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-sky-400 hover:text-sky-300"
+            className="mt-2 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[#1d9bf0] hover:text-sky-300"
           >
             <Link2 size={13} /> {prettyLink(profile.link)}
           </a>

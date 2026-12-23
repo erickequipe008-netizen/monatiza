@@ -47,7 +47,7 @@ export default function PostDetailPage() {
     return (
       <div className="py-16 text-center">
         <p className="font-bold text-zinc-500">Publicação não encontrada.</p>
-        <Link href="/app/comunidade" className="mt-3 inline-block text-sm font-bold text-[#E0263B]">
+        <Link href="/app/comunidade" className="mt-3 inline-block text-sm font-bold text-[#1d9bf0]">
           Voltar para a comunidade
         </Link>
       </div>

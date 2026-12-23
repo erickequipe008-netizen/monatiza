@@ -14,37 +14,33 @@ export function Spinner() {
 export function EmptyState({
   icon: Icon,
   title,
-  hint,
 }: {
   icon?: LucideIcon;
   title: string;
+  /** mantido por compatibilidade; o visual minimalista não mostra texto extra */
   hint?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-white/15 py-16 text-center">
-      {Icon && <Icon size={34} className="mx-auto mb-3 text-zinc-600" />}
-      <p className="font-bold text-zinc-300">{title}</p>
-      {hint && <p className="mt-1 text-sm text-zinc-500">{hint}</p>}
+    <div className="py-16 text-center">
+      {Icon && <Icon size={30} strokeWidth={1.6} className="mx-auto mb-3 text-zinc-600" />}
+      <p className="text-[15px] font-semibold text-zinc-400">{title}</p>
     </div>
   );
 }
 
+/** Cabeçalho de página no estilo X: só o título, sem selo nem descrição. */
 export function PageHeader({
-  eyebrow,
   title,
-  subtitle,
 }: {
-  eyebrow: React.ReactNode;
+  /** mantido por compatibilidade (não exibido) */
+  eyebrow?: React.ReactNode;
   title: string;
+  /** mantido por compatibilidade (não exibido) */
   subtitle?: string;
 }) {
   return (
-    <header className="mb-8">
-      <p className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.2em] text-[#1d9bf0]">
-        {eyebrow}
-      </p>
-      <h1 className="mt-1 text-[28px] font-extrabold tracking-tight md:text-[34px]">{title}</h1>
-      {subtitle && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-zinc-400">{subtitle}</p>}
+    <header className="mb-5">
+      <h1 className="text-[22px] font-extrabold tracking-tight md:text-[26px]">{title}</h1>
     </header>
   );
 }

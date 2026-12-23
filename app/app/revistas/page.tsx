@@ -41,7 +41,7 @@ export default function RevistasPage() {
     <div>
       <PageHeader
         eyebrow={<><BookOpen size={14} /> Revista Monatiza</>}
-        title="Revistas digitais"
+        title="Revistas"
         subtitle="Reportagens especiais, grandes perfis e edições para ler com calma."
       />
 
