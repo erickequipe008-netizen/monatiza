@@ -283,3 +283,15 @@ body {
   background-clip: text;
   color: transparent;
 }
+
+/* Início do app no celular (visual novo) — tema claro */
+@media (max-width: 1023px) {
+  .mh-shell { background-color: #0b0b0c !important; background-image: radial-gradient(110% 420px at 80% 0%, #1d2638 0%, rgba(11, 11, 12, 0) 100%) !important; background-repeat: no-repeat !important; }
+  .pro-light.mh-shell { background-color: #ffffff !important; background-image: none !important; }
+}
+.pro-light [class*="bg-[#18181b]"],
+.pro-light [class*="bg-[#26262a]"],
+.pro-light [class*="bg-[#1c1c1f]"] { background-color: #f4f4f6 !important; }
+.pro-light [class*="border-white/[0.06]"] { border-color: rgba(0, 0, 0, 0.08) !important; }
+.pro-light [class*="ring-[#18181b]"] { --tw-ring-color: #f4f4f6 !important; }
+.pro-light [class*="bg-[#0b0b0c]"] { background-color: #ffffff !important; }

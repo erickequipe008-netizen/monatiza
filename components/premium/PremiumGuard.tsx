@@ -67,7 +67,7 @@ const MORE = [
 
 // Barra mobile = mesma do aplicativo: Notícias (home) · Comunidade · Mensagens · Descobrir · Perfil.
 const MOBILE = [
-  { href: "/app", label: "Notícias", icon: Newspaper },
+  { href: "/app", label: "Início", icon: Home },
   { href: "/app/comunidade", label: "Comunidade", icon: MessagesSquare },
   { href: "/app/mensagens", label: "Mensagens", icon: MessageCircle },
   { href: "/app/descobrir", label: "Descobrir", icon: Compass },
@@ -227,22 +227,22 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
   const avatarUrl = profile?.avatar_url || null;
 
   return (
-    <div className={`app-shell min-h-screen bg-[#0a0a0c] pb-24 text-zinc-100 md:pb-0 ${theme === "light" ? "pro-light" : ""}`}>
+    <div className={`app-shell min-h-screen bg-[#0a0a0c] pb-24 text-zinc-100 md:pb-0 ${theme === "light" ? "pro-light" : ""} ${pathname === "/app" ? "mh-shell" : ""}`}>
       {/* ── BARRA SUPERIOR (celular/tablet) ── */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0a0c]/80 backdrop-blur-xl lg:hidden">
+      <header className={`z-40 lg:hidden ${pathname === "/app" ? "relative max-md:bg-transparent md:sticky md:top-0 md:border-b md:border-white/10 md:bg-[#0a0a0c]/80 md:backdrop-blur-xl" : "sticky top-0 bg-[#0b0b0c]/85 backdrop-blur-xl md:border-b md:border-white/10 md:bg-[#0a0a0c]/80"}`}>
         <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 md:px-6">
           {/* Avatar + menu da conta (esquerda) */}
           <div className="relative shrink-0">
             <button
               onClick={() => setMenuOpen((v) => !v)}
-              className="pro-ring rounded-full p-[2px] transition hover:opacity-90"
+              className="rounded-full transition hover:opacity-90"
               aria-label="Menu da conta"
             >
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
+                <img src={avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover md:h-9 md:w-9" />
               ) : (
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#8b5cf6] text-[13px] font-bold text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7fd8c4] text-[14px] font-bold text-[#0b0b0c] md:h-9 md:w-9 md:bg-[#8b5cf6] md:text-[13px] md:text-white">
                   {initial}
                 </span>
               )}
@@ -283,6 +283,13 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
                         );
                       })}
                       <button
+                        onClick={() => { toggleTheme(); setMenuOpen(false); }}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-zinc-300 transition hover:bg-white/5 hover:text-white md:hidden"
+                      >
+                        {theme === "dark" ? <Sun size={17} className="text-zinc-500" /> : <Moon size={17} className="text-zinc-500" />}
+                        {theme === "dark" ? "Tema claro" : "Tema escuro"}
+                      </button>
+                      <button
                         onClick={logout}
                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-zinc-300 transition hover:bg-white/5 hover:text-white"
                       >
@@ -295,12 +302,7 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
             </div>
 
           {/* Centro: "Fazer upgrade" (celular) · navegação (tablet) */}
-          <Link
-            href="/app/verificacao"
-            className="flex items-center gap-1.5 rounded-full border border-[#8b5cf6]/70 bg-[#8b5cf6]/10 px-4 py-2 text-[13.5px] font-bold text-[#c4b5fd] transition active:scale-95 md:hidden"
-          >
-            <Sparkles size={15} /> Fazer upgrade
-          </Link>
+          <span className="flex-1 md:hidden" />
           <nav className="pro-scroll hidden min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto md:flex">
             {PRIMARY.map((item) => {
               const active = isActive(pathname, item.href);
@@ -324,14 +326,14 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
           <div className="flex shrink-0 items-center gap-1">
             <button
               onClick={toggleTheme}
-              className="rounded-full p-2.5 text-zinc-400 transition hover:bg-white/5 hover:text-white"
+              className="hidden rounded-full p-2.5 text-zinc-400 transition hover:bg-white/5 hover:text-white md:block"
               aria-label={theme === "dark" ? "Tema claro" : "Tema escuro"}
             >
               {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
             </button>
             <Link
               href="/app/busca"
-              className="rounded-full p-2.5 text-zinc-400 transition hover:bg-white/5 hover:text-white"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-zinc-200 transition hover:bg-white/10 md:h-auto md:w-auto md:border-0 md:bg-transparent md:p-2.5 md:text-zinc-400"
               aria-label="Buscar"
             >
               <Search size={19} />
@@ -507,42 +509,27 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
         className="fixed inset-x-0 bottom-0 z-40 px-3 md:hidden"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
       >
-        <div className="mx-auto flex max-w-[640px] items-center gap-2.5">
-          <div className="flex min-w-0 flex-1 items-center rounded-full border border-white/10 bg-[#14171b]/95 px-1.5 py-1.5 shadow-[0_6px_18px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+        <div className="mx-auto max-w-[640px]">
+          <div className="flex items-center justify-between rounded-full border border-white/[0.06] bg-[#1c1c1f]/95 py-1.5 pl-3 pr-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl">
             {MOBILE.map((item) => {
               const Icon = item.icon;
               const active = isActive(pathname, item.href);
               const label = NAVK[item.label] ? t(NAVK[item.label]) : item.label;
-              return active ? (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="mx-0.5 flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#8b5cf6] px-4 text-white transition active:scale-95"
-                >
-                  <Icon size={18} />
-                  <span className="max-w-[92px] truncate text-[12.5px] font-extrabold">{label}</span>
-                </Link>
-              ) : (
+              return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-label={label}
-                  className="flex min-w-0 flex-1 items-center justify-center py-0.5 transition active:scale-95"
+                  title={label}
+                  className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full transition active:scale-95 ${
+                    active ? "bg-[#7fd8c4] text-[#0b0b0c]" : "text-zinc-400"
+                  }`}
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/5 text-zinc-400">
-                    <Icon size={19} />
-                  </span>
+                  <Icon size={21} strokeWidth={active ? 2.2 : 1.7} />
                 </Link>
               );
             })}
           </div>
-          <Link
-            href="/app/comunidade"
-            aria-label="Publicar"
-            className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-white text-black shadow-[0_5px_16px_rgba(0,0,0,0.5)] transition active:scale-95"
-          >
-            <Plus size={24} strokeWidth={2.5} />
-          </Link>
         </div>
       </nav>
     </div>
