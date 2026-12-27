@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
     "/app$",
     "/app/",
     "/painel",
+    "/aluno",
     "/login",
     "/register",
     "/auth/",
@@ -21,7 +22,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       { userAgent: "*", allow: "/", disallow: privateAreas },
       // robô do AdSense: precisa ver as páginas onde os anúncios aparecem
-      { userAgent: "Mediapartners-Google", allow: "/", disallow: ["/admin", "/dashboard", "/painel"] },
+      { userAgent: "Mediapartners-Google", allow: "/", disallow: ["/admin", "/dashboard", "/painel", "/aluno"] },
     ],
     sitemap: ["https://www.monatiza.com/sitemap.xml", "https://www.monatiza.com/news-sitemap.xml"],
   };

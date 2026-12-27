@@ -22,7 +22,8 @@ export async function GET(req: Request) {
   for (const r of (ls || []) as { course_id: number }[]) counts.set(r.course_id, (counts.get(r.course_id) || 0) + 1);
 
   const courses = (data || [])
-    .filter((c: Record<string, unknown>) => c.published !== false)
+    // cursos feitos só para alunos da Escola não entram no painel do colunista
+    .filter((c: Record<string, unknown>) => c.published !== false && c.audience !== "alunos")
     .map((c: Record<string, unknown>) => {
       const row = { ...c, lessons_count: counts.get(c.id as number) ?? 0 };
       return unlocked ? row : { ...row, file_path: c.file_path ? "locked" : null, youtube_id: null };

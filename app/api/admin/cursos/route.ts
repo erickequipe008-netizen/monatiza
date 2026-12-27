@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireAdmin, isSetupMissing, SETUP_HINT } from "@/lib/adminServer";
 
@@ -98,6 +99,14 @@ type Body =
   | { action: "update"; id?: number; cover_url?: string | null; title?: string; description?: string }
   // curso completo (módulos e aulas)
   | { action: "create-draft"; title?: string; description?: string; cover_url?: string }
+  | {
+      action: "sale";
+      id?: number;
+      audience?: string;
+      category?: string | null;
+      in_plan?: boolean;
+      price_cents?: number | null;
+    }
   | { action: "publish"; id?: number; published?: boolean; notify?: boolean }
   | { action: "module-create"; course_id?: number; title?: string }
   | { action: "module-update"; id?: number; title?: string }
@@ -131,7 +140,16 @@ const clean = (name: string) =>
 /** Caminho da capa a partir da URL pública (para apagar o arquivo antigo). */
 const coverPath = (url?: string | null) => (url ? url.split(`/${COVERS}/`)[1]?.split("?")[0] ?? null : null);
 
-export async function POST(req: Request) {
+/** Mudou algo num curso: a página da Escola de Negócios atualiza na hora. */
+async function refreshing(r: Promise<Response>) {
+  const res = await r;
+  if (res.ok) revalidatePath("/escola", "layout");
+  return res;
+}
+export const POST = (req: Request) => refreshing(post(req));
+export const DELETE = (req: Request) => refreshing(remove(req));
+
+async function post(req: Request) {
   const admin = await requireAdmin(req);
   if (!admin) return NextResponse.json({ error: "Acesso negado" }, { status: 403 });
   const b = (await req.json().catch(() => ({}))) as Body;
@@ -217,6 +235,35 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, id: data.id });
   }
 
+  // Escola de Negócios: para quem é o curso, tema, plano e preço avulso
+  if (b.action === "sale") {
+    const id = Number(b.id);
+    const audience = ["colunistas", "alunos", "todos"].includes(b.audience || "") ? b.audience! : null;
+    if (!id || !audience) return fail("Escolha para quem é o curso.", 400);
+    const price = b.price_cents == null ? null : Math.round(Number(b.price_cents));
+    if (price !== null && (!Number.isFinite(price) || price < 100)) return fail("O preço avulso precisa ser de pelo menos R$ 1,00.", 400);
+    if (audience !== "colunistas" && b.in_plan === false && price === null)
+      return fail("Coloque um preço avulso ou inclua o curso no plano.", 400);
+    const { data: c } = await supabaseAdmin.from("courses").select("*").eq("id", id).maybeSingle();
+    if (!c) return fail("Curso não encontrado", 404);
+    const patch: Record<string, unknown> = {
+      audience,
+      category: (b.category || "").trim().slice(0, 60) || null,
+      in_plan: b.in_plan !== false,
+      price_cents: price,
+    };
+    // endereço público: criado uma vez e nunca muda (links e Google continuam valendo)
+    if (audience !== "colunistas" && !c.slug) {
+      const base = clean(c.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "curso";
+      const { data: same } = await supabaseAdmin.from("courses").select("id").eq("slug", base).maybeSingle();
+      patch.slug = same ? `${base}-${id}` : base;
+    }
+    const { error } = await supabaseAdmin.from("courses").update(patch).eq("id", id);
+    if (error)
+      return isSetupMissing(error.message) ? fail("Rode supabase/migrations/0038_cursos_alunos.sql no Supabase.") : fail(error.message);
+    return NextResponse.json({ ok: true });
+  }
+
   // 5) publica (aparece para os colunistas) ou volta a rascunho
   if (b.action === "publish") {
     const id = Number(b.id);
@@ -224,11 +271,13 @@ export async function POST(req: Request) {
     const published = b.published !== false;
     if (published) {
       const { count } = await supabaseAdmin.from("course_lessons").select("id", { count: "exact", head: true }).eq("course_id", id);
-      if (!count) return fail("Adicione pelo menos uma aula antes de publicar.", 400);
+      const { data: own } = await supabaseAdmin.from("courses").select("file_path, youtube_id").eq("id", id).maybeSingle();
+      if (!count && !own?.file_path && !own?.youtube_id) return fail("Adicione pelo menos uma aula antes de publicar.", 400);
     }
-    const { data: c, error } = await supabaseAdmin.from("courses").update({ published }).eq("id", id).select("title").single();
+    const { data: c, error } = await supabaseAdmin.from("courses").update({ published }).eq("id", id).select("*").single();
     if (error) return fail(error.message);
-    if (published && b.notify) await notifyAll(admin.id, `Novo curso: ${c.title}`, "Já está disponível na aba Cursos do seu painel.");
+    // curso só de alunos não aparece para o colunista: não avisa
+    if (published && b.notify && c.audience !== "alunos") await notifyAll(admin.id, `Novo curso: ${c.title}`, "Já está disponível na aba Cursos do seu painel.");
     return NextResponse.json({ ok: true });
   }
 
@@ -311,7 +360,7 @@ export async function POST(req: Request) {
 }
 
 // Remove o curso, o arquivo e a capa.
-export async function DELETE(req: Request) {
+async function remove(req: Request) {
   if (!(await requireAdmin(req))) return NextResponse.json({ error: "Acesso negado" }, { status: 403 });
   const id = Number(new URL(req.url).searchParams.get("id"));
   if (!id) return NextResponse.json({ error: "Curso inválido" }, { status: 400 });

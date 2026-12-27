@@ -22,6 +22,7 @@ const STATIC_PATHS = [
   "/mundo",
   "/revista",
   "/colunistas",
+  "/escola",
   // institucionais (transparência: quem somos, política editorial, contato e legais)
   "/about",
   "/editorial-policy",
@@ -58,6 +59,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   if (!supabaseUrl || !supabaseKey) return staticUrls;
+
+  // cursos à venda na Escola de Negócios
+  const { publicCourses } = await import("@/lib/schoolServer");
+  const courses = await publicCourses().catch(() => []);
+  staticUrls.push(
+    ...courses.map((c) => ({
+      url: `${SITE_URL}/escola/${c.slug}`,
+      lastModified: new Date(c.created_at),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    }))
+  );
 
   const supabase = createClient(supabaseUrl, supabaseKey);
   // tenta com data de atualização (coluna nova); sem ela, só a de publicação

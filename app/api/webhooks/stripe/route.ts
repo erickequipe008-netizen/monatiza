@@ -6,6 +6,8 @@ import { COLUMNIST_PLANS } from "@/lib/columnist";
 import { resend } from "@/lib/resend";
 import { deliverMagazineEmailOnce } from "@/lib/magazine-fulfill";
 
+import { fulfillSchoolSession, recordInvoice, revokeRefunded, syncStudentSub } from "@/lib/schoolServer";
+
 export const runtime = "nodejs";
 
 // E-mail privado de boas-vindas do colunista com as orientações de acesso ao painel.
@@ -71,6 +73,13 @@ function invoiceSubscriptionId(inv: Stripe.Invoice): string | null {
   return null;
 }
 
+// Dados da assinatura que a Stripe copia para a fatura (o lugar muda conforme a versão da API).
+function invoiceSubscriptionMeta(inv: Stripe.Invoice): Record<string, string> | null {
+  type D = { metadata?: Record<string, string> | null };
+  const i = inv as unknown as { subscription_details?: D; parent?: { subscription_details?: D } };
+  return i.parent?.subscription_details?.metadata ?? i.subscription_details?.metadata ?? null;
+}
+
 // current_period_end pode estar em locais diferentes conforme a versão da API; lê com segurança.
 function periodEnd(sub: Stripe.Subscription): string | null {
   const v = (sub as unknown as { current_period_end?: number }).current_period_end;
@@ -107,6 +116,12 @@ export async function POST(req: Request) {
       // entrega o e-mail com o link seguro de download.
       if (session.metadata?.type === "magazine") {
         await deliverMagazineEmailOnce(session.id);
+        return NextResponse.json({ received: true });
+      }
+
+      // Escola de Negócios (planos, curso avulso e troca de cartão)
+      if (session.metadata?.type?.startsWith("escola_")) {
+        await fulfillSchoolSession(session);
         return NextResponse.json({ received: true });
       }
 
@@ -170,6 +185,11 @@ export async function POST(req: Request) {
     } else if (event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") {
       // Renovação mensal do plano de colunista → recarrega os créditos do mês.
       const inv = event.data.object as Stripe.Invoice;
+      const meta = invoiceSubscriptionMeta(inv);
+      if (meta?.type === "escola_mensal" && meta.user_id) {
+        await recordInvoice(inv, meta.user_id);
+        return NextResponse.json({ received: true });
+      }
       if (inv.billing_reason === "subscription_cycle") {
         const subId = invoiceSubscriptionId(inv);
         if (subId) {
@@ -190,6 +210,12 @@ export async function POST(req: Request) {
       event.type === "customer.subscription.deleted"
     ) {
       const sub = event.data.object as Stripe.Subscription;
+
+      // Escola de Negócios: plano mensal do aluno
+      if (sub.metadata?.type === "escola_mensal") {
+        await syncStudentSub(sub);
+        return NextResponse.json({ received: true });
+      }
 
       // Plano de colunista: acompanha o status da assinatura (cancelou → perde a recarga mensal).
       if (sub.metadata?.type === "columnist") {
@@ -245,6 +271,8 @@ export async function POST(req: Request) {
           updated_at: new Date().toISOString(),
         })
         .eq("stripe_subscription_id", sub.id);
+    } else if (event.type === "charge.refunded") {
+      await revokeRefunded(event.data.object as Stripe.Charge);
     }
 
     return NextResponse.json({ received: true });

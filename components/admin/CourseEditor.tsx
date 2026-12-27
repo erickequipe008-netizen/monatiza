@@ -17,6 +17,7 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import CourseSale from "@/components/admin/CourseSale";
 import { parseYouTubeId } from "@/lib/youtube";
 import { formatSize, lessonKindOf, titleFromFile, type CourseRow, type LessonRow, type ModuleRow } from "@/lib/coursesClient";
 
@@ -191,6 +192,8 @@ export default function CourseEditor({
   const total = modules.reduce((n, m) => n + m.lessons.length, 0);
   const sending = jobs.some((j) => j.state === "fila" || j.state === "enviando");
   const published = course?.published !== false;
+  // material único: só os dados de venda (o conteúdo é o próprio arquivo)
+  const single = !!(course?.file_path || course?.youtube_id) && total === 0;
 
   if (loading)
     return (
@@ -226,7 +229,7 @@ export default function CourseEditor({
             {published ? "Publicado" : "Rascunho"}
           </span>
           <p className="mt-1 truncate text-[17px] font-bold text-black">{course?.title}</p>
-          <p className="text-[12px] text-gray-400">
+          <p className={`text-[12px] text-gray-400 ${single ? "hidden" : ""}`}>
             {modules.length} módulo{modules.length === 1 ? "" : "s"} · {total} aula{total === 1 ? "" : "s"}
           </p>
         </div>
@@ -243,14 +246,16 @@ export default function CourseEditor({
             <>
               <button
                 onClick={() => run("publish", { action: "publish", id: courseId, published: true, notify })}
-                disabled={!!busy || sending || total === 0}
+                disabled={!!busy || sending || (total === 0 && !single)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b0b0c] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#E0263B] disabled:opacity-40"
               >
                 {busy === "publish" ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />} Publicar curso
               </button>
-              <label className="flex items-center gap-1.5 text-[12px] text-gray-500">
-                <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Avisar os colunistas
-              </label>
+              {course?.audience !== "alunos" && (
+                <label className="flex items-center gap-1.5 text-[12px] text-gray-500">
+                  <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Avisar os colunistas
+                </label>
+              )}
             </>
           )}
         </div>
@@ -258,8 +263,10 @@ export default function CourseEditor({
 
       {err && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-[13px] text-red-700">{err}</p>}
 
+      {course && <CourseSale key={`venda-${course.id}`} course={course} save={(v) => run("sale", { action: "sale", id: courseId, ...v })} />}
+
       {/* Módulos */}
-      {modules.map((m, mi) => (
+      {!single && modules.map((m, mi) => (
         <section key={m.id} className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
           <div className="flex items-center gap-2 border-b border-gray-100 bg-gray-50/60 px-3 py-2.5">
             <span className="shrink-0 pl-1 text-[11px] font-bold uppercase tracking-wider text-gray-400">Módulo {mi + 1}</span>
@@ -435,7 +442,7 @@ export default function CourseEditor({
       ))}
 
       {/* Novo módulo */}
-      <div className="flex items-center gap-2 rounded-2xl border border-dashed border-gray-200 bg-white p-3">
+      <div className={`${single ? "hidden" : "flex"} items-center gap-2 rounded-2xl border border-dashed border-gray-200 bg-white p-3`}>
         <input
           value={newModule}
           onChange={(e) => setNewModule(e.target.value)}

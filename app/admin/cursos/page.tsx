@@ -405,19 +405,21 @@ export default function AdminCursosPage() {
                         {c.published === false && (
                           <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700">Rascunho</span>
                         )}
+                        {c.audience && c.audience !== "colunistas" && (
+                          <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">Escola</span>
+                        )}
                       </p>
                       <p className="text-[12px] text-gray-400">
                         {[TYPE_TEXT(c), formatSize(c.file_size), new Date(c.created_at).toLocaleDateString("pt-BR")].filter(Boolean).join(" · ")}
                       </p>
                     </div>
-                    {isFull(c) && (
-                      <button
-                        onClick={() => setEditing(c.id)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#0b0b0c] px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#E0263B]"
-                      >
-                        <Pencil size={13} /> <span className="hidden sm:inline">Conteúdo</span>
-                      </button>
-                    )}
+                    <button
+                      onClick={() => setEditing(c.id)}
+                      aria-label={`Editar ${c.title}`}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#0b0b0c] px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#E0263B]"
+                    >
+                      <Pencil size={13} /> <span className="hidden sm:inline">Editar</span>
+                    </button>
                     <button
                       onClick={() => {
                         setSwapId(c.id);

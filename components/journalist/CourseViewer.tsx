@@ -21,13 +21,33 @@ import { formatSize, isDirectVideo, type CourseRow, type LessonRow, type ModuleR
 
 const DONE_KEY = "mz_aulas_concluidas";
 
-async function authed(url: string) {
+async function authed(url: string, body?: unknown) {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${session?.access_token ?? ""}` } });
+  const res = await fetch(url, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${session?.access_token ?? ""}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
   return { ok: res.ok, json: (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: string } };
 }
+
+const localDone = (): number[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+};
+const setLocalDone = (ids: number[]) => {
+  try {
+    localStorage.setItem(DONE_KEY, JSON.stringify(ids));
+  } catch {
+    /* ignora */
+  }
+};
 
 const iconOf = (k: string) => (k === "pdf" ? FileText : k === "youtube" ? MonitorPlay : PlayCircle);
 
@@ -39,9 +59,20 @@ type Media =
 
 /**
  * Página do curso (estilo Hotmart): player da aula, lista de módulos e aulas,
- * "Próxima aula" e progresso (salvo neste aparelho).
+ * "Próxima aula" e progresso (salvo na conta).
  */
-export default function CourseViewer({ course, onClose }: { course: CourseRow; onClose: () => void }) {
+export default function CourseViewer({
+  course,
+  onClose,
+  unlockHref = "/colunistas#planos",
+  unlockLabel = "Escolher um plano",
+}: {
+  course: Pick<CourseRow, "id" | "title">;
+  onClose: () => void;
+  /** para onde vai quem ainda não tem acesso */
+  unlockHref?: string;
+  unlockLabel?: string;
+}) {
   const [modules, setModules] = useState<ModuleRow[]>([]);
   const [unlocked, setUnlocked] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -51,6 +82,8 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
   const [err, setErr] = useState("");
   const [done, setDone] = useState<number[]>([]);
   const [open, setOpen] = useState<Record<number, boolean>>({});
+  // false = banco sem a tabela de progresso: guarda no aparelho
+  const [inAccount, setInAccount] = useState(false);
 
   const lessons = useMemo(() => modules.flatMap((m) => m.lessons), [modules]);
   const index = current ? lessons.findIndex((l) => l.id === current.id) : -1;
@@ -58,27 +91,17 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
   const doneCount = lessons.filter((l) => done.includes(l.id)).length;
   const pct = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
 
-  const saveDone = (ids: number[]) => {
-    setDone(ids);
-    try {
-      localStorage.setItem(DONE_KEY, JSON.stringify(ids));
-    } catch {
-      /* ignora */
-    }
+  /** Marca ou desmarca a aula, na conta (ou no aparelho, se a conta não puder guardar). */
+  const setLesson = (id: number, on: boolean) => {
+    if (on === done.includes(id)) return;
+    setDone((prev) => (on ? [...prev, id] : prev.filter((x) => x !== id)));
+    const local = () => setLocalDone(on ? Array.from(new Set([...localDone(), id])) : localDone().filter((x) => x !== id));
+    if (!inAccount || id < 0) return local();
+    authed("/api/cursos/progresso", { lessons: [id], done: on }).then((r) => {
+      if (!r.ok) local();
+    }, local);
   };
-  const markDone = useCallback(
-    (id: number) => setDone((prev) => {
-      if (prev.includes(id)) return prev;
-      const ids = [...prev, id];
-      try {
-        localStorage.setItem(DONE_KEY, JSON.stringify(ids));
-      } catch {
-        /* ignora */
-      }
-      return ids;
-    }),
-    []
-  );
+  const markDone = (id: number) => setLesson(id, true);
 
   const play = useCallback(
     async (l: LessonRow, unlockedNow = unlocked) => {
@@ -104,14 +127,23 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
   useEffect(() => {
     let alive = true;
     (async () => {
-      let seen: number[] = [];
-      try {
-        seen = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
-      } catch {
-        /* ignora */
-      }
+      let seen = localDone();
       const { ok, json } = await authed(`/api/cursos/${course.id}/aulas`);
       if (!alive) return;
+      if (Array.isArray(json.done)) {
+        const mine = json.done as number[];
+        const here = ((json.modules as ModuleRow[]) || []).flatMap((m) => m.lessons.map((l) => l.id)).filter((id) => id > 0);
+        // o que estava só neste aparelho passa para a conta
+        const move = seen.filter((id) => here.includes(id));
+        const add = move.filter((id) => !mine.includes(id));
+        if (json.unlocked && move.length) {
+          const saved = add.length ? (await authed("/api/cursos/progresso", { lessons: add, done: true })).ok : true;
+          if (saved) setLocalDone(seen.filter((id) => !move.includes(id)));
+          if (!alive) return;
+        }
+        seen = Array.from(new Set([...mine, ...seen]));
+        setInAccount(true);
+      }
       setDone(seen);
       setLoading(false);
       if (!ok) return setErr(json.error || "Não foi possível abrir o curso.");
@@ -180,8 +212,8 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
               {!unlocked ? (
                 <div className="flex aspect-video flex-col items-center justify-center gap-3 px-6 text-center">
                   <Lock size={30} className="text-white/60" />
-                  <a href="/colunistas#planos" className="rounded-md bg-white px-5 py-2.5 text-[14px] font-semibold text-black">
-                    Escolher um plano
+                  <a href={unlockHref} className="rounded-md bg-white px-5 py-2.5 text-[14px] font-semibold text-black">
+                    {unlockLabel}
                   </a>
                 </div>
               ) : opening ? (
@@ -241,8 +273,7 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       onClick={() => {
-                        if (isDone) saveDone(done.filter((x) => x !== current.id));
-                        else markDone(current.id);
+                        setLesson(current.id, !isDone);
                       }}
                       className={`inline-flex h-10 items-center gap-2 rounded-md px-4 text-[14px] font-semibold transition ${
                         isDone ? "bg-[#7fd8c4] text-[#0b0b0c]" : "bg-white/10 text-white hover:bg-white/15"

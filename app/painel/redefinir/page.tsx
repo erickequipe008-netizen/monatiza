@@ -37,7 +37,10 @@ export default function RedefinirPage() {
       setError("Não foi possível salvar. Tente novamente.");
       return;
     }
-    router.push("/painel");
+    // quem pediu pela Escola de Negócios volta para lá
+    const back = localStorage.getItem("mz_redefinir_volta");
+    localStorage.removeItem("mz_redefinir_volta");
+    router.push(back === "/aluno" ? back : "/painel");
   }
 
   const inputCls =

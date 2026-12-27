@@ -157,6 +157,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Mundo", href: "/mundo", icon: "Globe" },
   { label: "Revista", href: "/revista", icon: "BookOpen" },
   { label: "Colunistas", href: "/colunistas", icon: "PenLine" },
+  { label: "Escola de Negócios", href: "/escola", icon: "GraduationCap" },
   { label: "Comunidade", href: "/comunidade", icon: "Users" },
   { label: "Assinantes", href: "/assinantes", icon: "Crown" },
 ];

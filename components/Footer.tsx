@@ -13,6 +13,7 @@ const EMPRESA = [
   { label: "Sobre", href: "/about" },
   { label: "Política editorial", href: "/editorial-policy" },
   { label: "Revista Monatiza", href: "/revista" },
+  { label: "Escola de Negócios", href: "/escola" },
   { label: "Seja colunista", href: "/colunistas" },
   { label: "Anuncie", href: "/anuncios" },
   { label: "Contato", href: "/contact" },

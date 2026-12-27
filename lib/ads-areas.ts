@@ -10,7 +10,7 @@
  */
 
 /** Áreas privadas — nunca têm anúncio nem devem ser rastreadas. */
-export const AD_FREE_PREFIXES = ["/app", "/admin", "/dashboard", "/editorial", "/painel"];
+export const AD_FREE_PREFIXES = ["/app", "/admin", "/dashboard", "/editorial", "/painel", "/aluno", "/escola"];
 
 /** Segmentos de categoria de notícias (conteúdo editorial → elegível a anúncio). */
 export const NEWS_CATEGORY_SLUGS = [

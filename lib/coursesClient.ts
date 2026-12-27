@@ -9,6 +9,12 @@ export type CourseRow = {
   cover_url?: string | null;
   /** false = rascunho (só o admin vê) */
   published?: boolean | null;
+  /** Escola de Negócios */
+  audience?: "colunistas" | "alunos" | "todos" | null;
+  slug?: string | null;
+  category?: string | null;
+  in_plan?: boolean | null;
+  price_cents?: number | null;
   /** quantas aulas o curso tem (0 = curso antigo, de um arquivo só) */
   lessons_count?: number;
   created_at: string;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/adminServer";
-import { columnistPlanStatus } from "@/lib/columnistAccess";
+import { canOpen, getAccess } from "@/lib/schoolServer";
 
 export const runtime = "nodejs";
 
@@ -17,19 +17,21 @@ const safeName = (t: string) =>
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const user = await requireUser(req);
   if (!user) return NextResponse.json({ error: "Entre na sua conta para acessar." }, { status: 401 });
-  if ((await columnistPlanStatus(user.id)) !== "active")
-    return NextResponse.json({ error: "Assine um plano de colunista para liberar os cursos." }, { status: 403 });
 
   const id = Number((await ctx.params).id);
-  const { data: a } = await supabaseAdmin
-    .from("course_lessons")
-    .select("title, kind, file_path, youtube_id, course_id")
-    .eq("id", id)
-    .maybeSingle();
+  if (!Number.isInteger(id) || !id) return NextResponse.json({ error: "Aula não encontrada" }, { status: 404 });
+  // id negativo: arquivo do próprio curso (cursos de um arquivo só)
+  const { data: a } =
+    id < 0
+      ? await supabaseAdmin.from("courses").select("title, kind, file_path, youtube_id, course_id:id").eq("id", -id).maybeSingle()
+      : await supabaseAdmin.from("course_lessons").select("title, kind, file_path, youtube_id, course_id").eq("id", id).maybeSingle();
   if (!a) return NextResponse.json({ error: "Aula não encontrada" }, { status: 404 });
   const { data: c } = await supabaseAdmin.from("courses").select("*").eq("id", a.course_id).maybeSingle();
   if (!c || (c as { published?: boolean }).published === false)
     return NextResponse.json({ error: "Aula não encontrada" }, { status: 404 });
+
+  if (!canOpen(c, await getAccess(user.id)))
+    return NextResponse.json({ error: "Este curso não está liberado na sua conta." }, { status: 403 });
 
   if (a.kind === "youtube" && a.youtube_id) return NextResponse.json({ youtube_id: a.youtube_id });
   if (!a.file_path) return NextResponse.json({ error: "Aula sem conteúdo" }, { status: 404 });
