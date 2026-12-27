@@ -26,7 +26,7 @@ function Assinar() {
   }
 
   const error = err && <p role="alert" className="mt-4 text-[15px] text-[#B3261E]">{err}</p>;
-  const h1 = "text-[32px] font-bold leading-tight tracking-[-0.03em] md:text-[40px]";
+  const h1 = "text-[38px] md:text-[52px]";
 
   if (sp.get("curso")) {
     if (!course || (!course.price_cents && !course.open))
@@ -44,12 +44,12 @@ function Assinar() {
         </>
       );
     return (
-      <div className="mx-auto max-w-[560px]">
+      <div className="mx-auto max-w-[560px] md:pt-10">
         <div className="grid grid-cols-[120px_1fr] items-center gap-6">
           <Cover c={course} />
           <div>
-            <h1 className="text-[24px] font-bold leading-tight tracking-[-0.02em]">{course.title}</h1>
-            <p className="mt-2 text-[16px] text-[#46534E]">Pagamento único, no cartão ou Pix</p>
+            <h1 className="text-[34px]">{course.title}</h1>
+            <p className="mt-2 text-[16px] text-[#55555D]">Pagamento único, no cartão ou Pix</p>
           </div>
         </div>
         <button disabled={busy} onClick={() => pay({ course_id: course.id })} className={`${primaryBtn} mt-8 h-[52px] w-full`}>
@@ -75,7 +75,7 @@ function Assinar() {
   ];
 
   return (
-    <div className="mx-auto max-w-[560px]">
+    <div className="mx-auto max-w-[560px] md:pt-10">
       <h1 className={h1}>{plan.active ? "Mudar para o anual" : "Escolha seu plano"}</h1>
       <div className="mt-7 space-y-3" role="radiogroup" aria-label="Plano">
         {options
@@ -83,18 +83,18 @@ function Assinar() {
           .map((o) => (
             <label
               key={o.key}
-              className={`flex cursor-pointer gap-4 rounded-lg border-2 p-5 ${choice === o.key ? "border-[#143D33] bg-[#EDF2F0]" : "border-[#DDE4E1]"}`}
+              className={`flex cursor-pointer gap-4 rounded-2xl border-2 p-5 ${choice === o.key ? "border-[#000000] bg-[#F4F4F6]" : "border-[#E8E8EC]"}`}
             >
-              <input type="radio" name="plano" checked={choice === o.key} onChange={() => setChoice(o.key)} className="mt-1.5 h-4 w-4 accent-[#143D33]" />
+              <input type="radio" name="plano" checked={choice === o.key} onChange={() => setChoice(o.key)} className="mt-1.5 h-4 w-4 accent-black" />
               <span>
                 <span className="block text-[17px] font-semibold">{SCHOOL_PLANS[o.key].name}</span>
-                <span className="mt-1 block text-[24px] font-bold tracking-[-0.02em]">{o.price}</span>
-                <span className="mt-1 block text-[15px] leading-snug text-[#46534E]">{o.note}</span>
+                <span className="mt-1 block esc-display text-[27px]">{o.price}</span>
+                <span className="mt-1 block text-[15px] leading-snug text-[#55555D]">{o.note}</span>
               </span>
             </label>
           ))}
       </div>
-      {plan.active && <p className="mt-4 text-[15px] text-[#46534E]">A cobrança mensal é encerrada assim que o anual for pago.</p>}
+      {plan.active && <p className="mt-4 text-[15px] text-[#55555D]">A cobrança mensal é encerrada assim que o anual for pago.</p>}
       <button disabled={busy} onClick={() => pay({ plan: choice })} className={`${primaryBtn} mt-6 h-[52px] w-full`}>
         {busy ? "Abrindo pagamento" : `Pagar ${brl(SCHOOL_PLANS[choice].charge)}`}
       </button>

@@ -6,17 +6,17 @@ import { supabase } from "@/lib/supabase/client";
 import { uploadMedia } from "@/lib/premium/upload";
 import { Field, primaryBtn } from "@/components/escola/AuthCard";
 import PaymentReturn from "@/components/escola/PaymentReturn";
-import { nameOf, schoolApi, StudentPhoto, useStudent } from "@/components/escola/StudentShell";
+import { leaveSchool, nameOf, schoolApi, StudentPhoto, useStudent } from "@/components/escola/StudentShell";
 import { brl, dateBR, SCHOOL_PLANS } from "@/lib/school";
 
 type Note = { ok: boolean; text: string } | null;
-const Msg = ({ n }: { n: Note }) => (n ? <p role="status" className={`text-[15px] ${n.ok ? "text-[#1B6B45]" : "text-[#B3261E]"}`}>{n.text}</p> : null);
+const Msg = ({ n }: { n: Note }) => (n ? <p role="status" className={`text-[15px] ${n.ok ? "text-[#000000]" : "text-[#B3261E]"}`}>{n.text}</p> : null);
 const quiet = "text-[15px] font-medium underline underline-offset-4 disabled:opacity-50";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-5 border-t border-[#DDE4E1] py-9 md:grid-cols-[240px_1fr] md:gap-10">
-      <h2 className="text-[20px] font-bold tracking-[-0.015em]">{title}</h2>
+    <section className="mb-4 grid gap-5 rounded-[22px] border border-[#E8E8EC] p-6 md:grid-cols-[220px_1fr] md:gap-10 md:p-8">
+      <h2 className="text-[24px]">{title}</h2>
       <div className="max-w-[460px]">{children}</div>
     </section>
   );
@@ -26,18 +26,15 @@ export default function ContaPage() {
   return (
     <>
       <PaymentReturn />
-      <h1 className="mb-9 text-[32px] font-bold tracking-[-0.03em] md:text-[44px]">Conta</h1>
+      <h1 className="mb-7 text-[42px] md:text-[56px]">Conta</h1>
       <Section title="Perfil"><Perfil /></Section>
       <Section title="E-mail"><Email /></Section>
       <Section title="Senha"><Senha /></Section>
       <Section title="Plano"><Plano /></Section>
       <Pagamentos />
-      <div className="border-t border-[#DDE4E1] py-9">
+      <div className="px-2 py-5">
         <button
-          onClick={async () => {
-            await supabase.auth.signOut();
-            window.location.replace("/escola");
-          }}
+          onClick={leaveSchool}
           className={quiet}
         >
           Sair da conta
@@ -210,7 +207,7 @@ function Plano() {
     return (
       <div className="space-y-1.5">
         <p className="text-[18px] font-semibold">Anual</p>
-        <p className="text-[16px] text-[#46534E]">Vale até {until}. Não renova sozinho.</p>
+        <p className="text-[16px] text-[#55555D]">Vale até {until}. Não renova sozinho.</p>
       </div>
     );
 
@@ -218,12 +215,12 @@ function Plano() {
     <div className="space-y-5">
       <div className="space-y-1.5">
         <p className="text-[18px] font-semibold">Mensal, {brl(SCHOOL_PLANS.mensal.charge)}</p>
-        <p className="text-[16px] text-[#46534E]">
+        <p className="text-[16px] text-[#55555D]">
           {late ? "O último pagamento não foi aprovado. Troque o cartão para voltar às aulas." : plan.canceling ? `Cancelado. Você tem acesso até ${until}.` : `Próxima cobrança em ${until}.`}
         </p>
       </div>
       {asking ? (
-        <div className="rounded-lg bg-[#EDF2F0] p-5">
+        <div className="rounded-2xl bg-[#F4F4F6] p-5">
           <p className="text-[16px] leading-snug">{late ? "Cancelar o plano agora?" : `Cancelar o plano? Suas aulas continuam abertas até ${until} e não haverá nova cobrança.`}</p>
           <div className="mt-4 flex flex-wrap items-center gap-6">
             <button disabled={busy} onClick={() => act("cancelar")} className={`${primaryBtn} !bg-[#B3261E]`}>{busy ? "Cancelando" : "Cancelar plano"}</button>
@@ -264,11 +261,11 @@ function Pagamentos() {
           <li key={p.id} className="flex items-baseline justify-between gap-6">
             <span>
               {p.description}
-              <span className="block text-[14px] text-[#5E6B66]">{dateBR(p.created_at)}</span>
+              <span className="block text-[14px] text-[#66666E]">{dateBR(p.created_at)}</span>
             </span>
             <span className="shrink-0 text-right tabular-nums">
               {brl(p.amount_cents || 0)}
-              {p.refunded_at && <span className="block text-[14px] text-[#5E6B66]">Devolvido</span>}
+              {p.refunded_at && <span className="block text-[14px] text-[#66666E]">Devolvido</span>}
             </span>
           </li>
         ))}

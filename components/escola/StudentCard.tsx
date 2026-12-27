@@ -1,29 +1,52 @@
 import Link from "next/link";
-import Cover from "@/components/escola/Cover";
+import { Check, Layers } from "lucide-react";
+import { Thumb } from "@/components/escola/Cover";
 import { brl, plural, type StudentCourse } from "@/lib/school";
 
-export default function StudentCard({ c }: { c: StudentCourse }) {
-  const pct = c.lessons ? Math.min(100, Math.round((c.done / c.lessons) * 100)) : 0;
+export const pctOf = (c: StudentCourse) => (c.lessons ? Math.min(100, Math.round((c.done / c.lessons) * 100)) : 0);
+export const courseHref = (c: StudentCourse) => (c.open || !c.slug ? `/aluno/curso/${c.id}` : `/escola/${c.slug}`);
+
+/** Linha de curso: capa, nome, aulas, situação e botão. */
+export default function CourseRow({ c }: { c: StudentCourse }) {
+  const pct = pctOf(c);
+  const state = c.open ? (pct === 100 ? "Concluído" : pct ? `${pct}%` : "") : c.in_plan ? "No plano" : c.price_cents ? brl(c.price_cents) : "";
   return (
-    <Link href={c.open || !c.slug ? `/aluno/curso/${c.id}` : `/escola/${c.slug}`} className="group block">
-      <Cover c={c} />
-      <h3 className="mt-3 text-[16px] font-semibold leading-snug group-hover:underline group-hover:underline-offset-4">{c.title}</h3>
-      {c.open ? (
-        <>
-          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#DDE6E2]">
-            <div className="h-full bg-[#143D33]" style={{ width: `${pct}%` }} />
-          </div>
-          <p className="mt-1.5 text-[14px] text-[#5E6B66]">
-            {pct === 100 ? "Concluído" : c.done ? `${c.done} de ${plural(c.lessons, "aula", "aulas")}` : plural(c.lessons, "aula", "aulas")}
-          </p>
-        </>
-      ) : (
-        <p className="mt-1 text-[14px] text-[#5E6B66]">
-          {c.in_plan ? (c.price_cents ? `No plano ou por ${brl(c.price_cents)}` : "Incluído no plano") : c.price_cents ? brl(c.price_cents) : ""}
-        </p>
-      )}
+    <Link
+      href={courseHref(c)}
+      className="group flex items-center gap-4 rounded-2xl bg-[#F4F4F6] p-2.5 pr-3 transition-colors hover:bg-[#EAEAEE] md:pr-4"
+    >
+      <Thumb c={c} />
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 text-[16px] font-bold leading-snug">{c.title}</span>
+        <span className="mt-0.5 block truncate text-[14px] text-[#66666E]">
+          <span className="hidden md:inline">{c.category}</span>
+          <span className="md:hidden">{plural(c.lessons, "aula", "aulas")}{!c.open && state ? `, ${state.toLowerCase().startsWith("r$") ? state : "no plano"}` : ""}</span>
+        </span>
+      </span>
+      <span className="hidden w-[84px] items-center gap-2 text-[14px] md:flex">
+        <Layers size={16} /> {plural(c.lessons, "aula", "aulas")}
+      </span>
+      <span className="hidden w-[98px] items-center gap-1.5 text-[14px] md:flex">
+        {pct === 100 && <Check size={16} strokeWidth={3} />} {state}
+      </span>
+      <span className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-black px-4 text-[14px] font-semibold text-white md:w-[124px]">
+        {c.open ? (pct && pct < 100 ? "Continuar" : "Abrir") : <>Ver<span className="hidden md:inline">&nbsp;curso</span></>}
+      </span>
     </Link>
   );
 }
 
-export const cardGrid = "grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-4 md:gap-x-6";
+/** Anel de progresso. */
+export function Ring({ pct, size = 52 }: { pct: number; size?: number }) {
+  const r = 21;
+  const len = 2 * Math.PI * r;
+  return (
+    <span className="relative inline-flex shrink-0 items-center justify-center text-[12px] font-semibold" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden>
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#DCDCE2" strokeWidth="3.5" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#000" strokeWidth="3.5" strokeLinecap={pct ? "round" : "butt"} strokeDasharray={`${(len * pct) / 100} ${len}`} />
+      </svg>
+      {pct}%
+    </span>
+  );
+}

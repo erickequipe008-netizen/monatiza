@@ -29,26 +29,26 @@ export default async function CursoPage({ params }: Props) {
   const d = await load((await params).slug);
   if (!d) notFound();
   const { course: c, modules } = d;
-  const btn = "inline-flex h-[52px] items-center justify-center rounded-md px-7 text-[16px] font-semibold transition-colors";
+  const btn = "inline-flex h-[52px] items-center justify-center rounded-xl px-5 text-[15px] md:px-7 md:text-[16px] font-semibold transition-colors";
 
   return (
-    <main>
-      <section className="bg-[#143D33] text-white">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-5 py-10 md:grid-cols-[1.4fr_1fr] md:gap-16 md:px-8 md:py-20">
+    <main className="mx-auto max-w-[1320px] px-4 pb-8 pt-4 md:px-6 md:pb-12 md:pt-6">
+      <section className="rounded-[28px] bg-white">
+        <div className="grid gap-7 p-6 md:grid-cols-[1.35fr_1fr] md:gap-14 md:p-12">
           <div className="order-2 md:order-1 md:self-center">
-            <h1 className="text-[36px] font-bold leading-[1.02] tracking-[-0.03em] text-balance md:text-[56px]">{c.title}</h1>
-            {c.description && <p className="mt-5 max-w-[56ch] text-[18px] leading-[1.5] text-white/85">{c.description}</p>}
-            <p className="mt-5 text-[16px] text-white/85">{plural(c.lessons, "aula", "aulas")}</p>
+            <h1 className="text-[42px] text-balance md:text-[72px]">{c.title}</h1>
+            {c.description && <p className="mt-5 max-w-[56ch] text-[18px] leading-[1.5] text-[#55555D]">{c.description}</p>}
+            <p className="mt-5 text-[16px] text-[#55555D]">{plural(c.lessons, "aula", "aulas")}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               {c.in_plan && (
-                <Link href="/escola#planos" className={`${btn} bg-[#FFD84A] text-[#14211D] hover:bg-white`}>
-                  Assinar a partir de {brl(SCHOOL_PLANS.anual.perMonth)} por mês
+                <Link href="/escola#planos" className={`${btn} bg-black text-white hover:bg-[#2B2B30]`}>
+                  Planos a partir de {brl(SCHOOL_PLANS.anual.perMonth)} ao mês
                 </Link>
               )}
               {c.price_cents && (
                 <Link
                   href={`/aluno/assinar?curso=${c.id}`}
-                  className={`${btn} ${c.in_plan ? "bg-white/10 text-white hover:bg-white/20" : "bg-[#FFD84A] text-[#14211D] hover:bg-white"}`}
+                  className={`${btn} ${c.in_plan ? "bg-[#F4F4F6] text-black hover:bg-[#E4E4E9]" : "bg-black text-white hover:bg-[#2B2B30]"}`}
                 >
                   Comprar por {brl(c.price_cents)}
                 </Link>
@@ -63,17 +63,17 @@ export default async function CursoPage({ params }: Props) {
       </section>
 
       {modules.length > 0 && (
-        <section className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
-          <h2 className="text-[28px] font-bold tracking-[-0.025em] md:text-[36px]">O que você vai ver</h2>
+        <section className="mt-4 rounded-[28px] bg-white p-6 md:mt-5 md:p-12">
+          <h2 className="text-[34px] md:text-[48px]">O que você vai ver</h2>
           <div className="mt-8 grid gap-x-16 gap-y-10 md:grid-cols-2">
             {modules.map((m) => (
               <div key={m.id}>
                 <h3 className="text-[19px] font-semibold">{m.title}</h3>
-                <ul className="mt-3 space-y-2 text-[16px] text-[#46534E]">
+                <ul className="mt-3 space-y-2 text-[16px] text-[#55555D]">
                   {m.lessons.map((l) => (
                     <li key={l.id} className="flex items-baseline justify-between gap-6">
                       <span>{l.title}</span>
-                      <span className="shrink-0 text-[14px] text-[#5E6B66]">{l.kind === "pdf" ? "PDF" : "Vídeo"}</span>
+                      <span className="shrink-0 text-[14px] text-[#66666E]">{l.kind === "pdf" ? "PDF" : "Vídeo"}</span>
                     </li>
                   ))}
                 </ul>

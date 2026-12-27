@@ -1,4 +1,7 @@
-import { Bricolage_Grotesque } from "next/font/google";
+import { Baloo_2, Instrument_Sans } from "next/font/google";
 
-/** Letra da Escola de Negócios (site e painel do aluno). */
-export const schoolFont = Bricolage_Grotesque({ subsets: ["latin"], display: "swap" });
+// Títulos e texto da Escola de Negócios: site e painel do aluno.
+const display = Baloo_2({ subsets: ["latin"], weight: ["800"], display: "swap", variable: "--escola-display" });
+const text = Instrument_Sans({ subsets: ["latin"], display: "swap" });
+
+export const schoolFont = `escola ${display.variable} ${text.className}`;

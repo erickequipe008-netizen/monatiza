@@ -40,10 +40,15 @@ export async function GET(req: Request) {
     done.set(id, (done.get(id) || 0) + 1);
   }
 
+  const weekAgo = Date.now() - 7 * 864e5;
+  const activity = ((prog.data || []) as unknown as { completed_at: string }[])
+    .map((p) => p.completed_at)
+    .filter((d) => new Date(d).getTime() > weekAgo);
+
   const courses: StudentCourse[] = rows.map((c) => ({
     ...toPublic(c, counts.get(c.id as number) ?? 0),
     open: canOpen(c, access),
     done: done.get(c.id as number) ?? 0,
   }));
-  return NextResponse.json({ plan: planOf(access.sub), courses, last, payments: pays.data || [] });
+  return NextResponse.json({ plan: planOf(access.sub), courses, last, activity, payments: pays.data || [] });
 }

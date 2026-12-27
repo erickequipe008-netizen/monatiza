@@ -1,79 +1,154 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import Cover from "@/components/escola/Cover";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { Thumb } from "@/components/escola/Cover";
+import { BookDrawing, StudentDrawing } from "@/components/escola/Drawings";
 import PaymentReturn from "@/components/escola/PaymentReturn";
-import StudentCard, { cardGrid } from "@/components/escola/StudentCard";
-import { nameOf, useStudent } from "@/components/escola/StudentShell";
+import CourseRow, { pctOf, Ring } from "@/components/escola/StudentCard";
+import { nameOf, StudentPhoto, useStudent } from "@/components/escola/StudentShell";
+import WeekChart from "@/components/escola/WeekChart";
 import { primaryBtn } from "@/components/escola/AuthCard";
-import { plural } from "@/lib/school";
+import { brl, SCHOOL_PLANS, type StudentCourse } from "@/lib/school";
 
-export default function MeusCursosPage() {
-  const { user, courses, plan, last } = useStudent();
+const TABS: { label: string; test: (c: StudentCourse) => boolean }[] = [
+  { label: "Todos", test: () => true },
+  { label: "Meus cursos", test: (c) => c.open },
+  { label: "Em andamento", test: (c) => c.open && c.done > 0 && c.done < c.lessons },
+  { label: "Concluídos", test: (c) => c.open && pctOf(c) === 100 },
+];
+
+export default function InicioPage() {
+  const { user, courses, plan, last, activity } = useStudent();
+  const router = useRouter();
+  const [tab, setTab] = useState(0);
+  const [at, setAt] = useState(0);
+  const [q, setQ] = useState("");
+
   const mine = courses.filter((c) => c.open);
-  const others = courses.filter((c) => !c.open);
-  const resume = mine.find((c) => c.id === last && c.done < c.lessons) ?? mine.find((c) => c.done < c.lessons);
-  const h2 = "text-[24px] font-bold tracking-[-0.02em] md:text-[28px]";
+  // para continuar: o último aberto primeiro, depois os outros em andamento e os novos
+  const todo = mine
+    .filter((c) => c.done < c.lessons)
+    .sort((a, b) => Number(b.id === last) - Number(a.id === last) || Number(b.done > 0) - Number(a.done > 0));
+  const now = todo[at % Math.max(1, todo.length)];
+  const finished = mine.filter((c) => pctOf(c) === 100).length;
+  const going = mine.filter((c) => c.done > 0 && c.done < c.lessons).length;
+  const list = courses.filter(TABS[tab].test).sort((a, b) => Number(b.open) - Number(a.open));
+  const step = (n: number) => setAt((i) => (i + n + todo.length) % todo.length);
+  const arrow = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-black hover:bg-black hover:text-white";
 
   return (
     <>
       <PaymentReturn />
-      <h1 className="text-[32px] font-bold leading-tight tracking-[-0.03em] md:text-[44px]">Olá, {nameOf(user).split(" ")[0]}</h1>
-
       {plan.status === "past_due" && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-md bg-[#FFD84A] px-5 py-4 text-[16px]">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-black px-5 py-4 text-[16px] text-white">
           <p>O pagamento do seu plano não foi aprovado.</p>
           <Link href="/aluno/conta" className="font-semibold underline underline-offset-4">Trocar cartão</Link>
         </div>
       )}
 
-      {resume && (
-        <Link href={`/aluno/curso/${resume.id}`} className="mt-8 grid grid-cols-[112px_1fr] items-center gap-5 rounded-lg bg-[#EDF2F0] p-4 md:grid-cols-[200px_1fr] md:gap-9 md:p-6">
-          <Cover c={resume} />
-          <div className="min-w-0">
-            <h2 className="text-[20px] font-bold leading-tight tracking-[-0.02em] md:text-[32px]">{resume.title}</h2>
-            <p className="mt-2 text-[15px] text-[#46534E]">
-              {resume.done ? `${resume.done} de ${plural(resume.lessons, "aula", "aulas")}` : plural(resume.lessons, "aula", "aulas")}
-            </p>
-            <span className={`${primaryBtn} mt-4 max-md:h-10 max-md:px-4 max-md:text-[15px]`}>{resume.done ? "Continuar" : "Começar"}</span>
+      <div className="grid gap-x-10 gap-y-7 xl:grid-cols-[minmax(0,1fr)_350px]">
+        <div className="min-w-0">
+          <div className="relative mt-4 flex min-h-[132px] items-center rounded-[22px] bg-[#F4F4F6] px-6 md:mt-9 md:min-h-[150px] md:px-8">
+            <div className="max-w-[58%] py-6">
+              <h1 className="text-[32px] md:text-[44px]">Olá, {nameOf(user).split(" ")[0]}!</h1>
+              <p className="mt-1.5 text-[15px] md:text-[17px]">
+                {now ? "Sua próxima aula já está separada." : mine.length ? "Você concluiu todos os seus cursos." : <Link href="/aluno/assinar" className="font-semibold underline underline-offset-4">Escolha um plano para abrir as aulas</Link>}
+              </p>
+            </div>
+            <StudentDrawing className="absolute -right-3 bottom-0 h-[134px] md:right-8 md:h-[196px]" />
           </div>
-        </Link>
-      )}
 
-      {mine.length > 0 ? (
-        <section className="mt-12">
-          <h2 className={h2}>Meus cursos</h2>
-          <ul className={`mt-6 ${cardGrid}`}>
-            {mine.map((c) => (
-              <li key={c.id}><StudentCard c={c} /></li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        !plan.active && plan.status !== "past_due" && (
-          <section className="mt-8 rounded-lg bg-[#143D33] p-7 text-white md:p-10">
-            <h2 className="max-w-[22ch] text-[26px] font-bold leading-[1.1] tracking-[-0.025em] md:text-[36px]">Escolha um plano para abrir as aulas</h2>
-            <Link href="/aluno/assinar" className="mt-6 inline-flex h-12 items-center rounded-md bg-[#FFD84A] px-6 text-[16px] font-semibold text-[#14211D] hover:bg-white">
-              Ver planos
-            </Link>
-          </section>
-        )
-      )}
+          {now && (
+            <div className="mt-4 flex items-center gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-4 rounded-2xl bg-[#F4F4F6] p-2.5 pr-3 md:pr-4">
+                <Thumb c={now} />
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-[16px] font-bold leading-snug">{now.title}</p>
+                  <p className="mt-0.5 truncate text-[14px] text-[#66666E]">{now.done ? `${now.done} de ${now.lessons} aulas` : now.category}</p>
+                </div>
+                <span className="hidden sm:block"><Ring pct={pctOf(now)} /></span>
+                <Link href={`/aluno/curso/${now.id}`} className="inline-flex h-11 shrink-0 items-center rounded-xl bg-black px-5 text-[15px] font-semibold text-white hover:bg-[#2B2B30] md:px-8">
+                  {now.done ? "Continuar" : "Começar"}
+                </Link>
+              </div>
+              {todo.length > 1 && (
+                <div className="hidden gap-3 md:flex">
+                  <button onClick={() => step(-1)} aria-label="Curso anterior" className={arrow}><ArrowLeft size={18} /></button>
+                  <button onClick={() => step(1)} aria-label="Próximo curso" className={arrow}><ArrowRight size={18} /></button>
+                </div>
+              )}
+            </div>
+          )}
 
-      {others.length > 0 && (
-        <section className="mt-14">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className={h2}>Outros cursos</h2>
-            <Link href="/aluno/explorar" className="text-[15px] font-medium underline underline-offset-4">Ver todos</Link>
+          <h2 className="mt-9 text-[28px] md:text-[32px]">Cursos</h2>
+          {courses.length > 0 ? (
+            <>
+              <div className="-mx-5 mt-3 flex gap-6 overflow-x-auto px-5 text-[15px] [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filtrar cursos">
+                {TABS.map((t, i) => (
+                  <button key={t.label} onClick={() => setTab(i)} aria-pressed={tab === i} className={`shrink-0 py-1.5 ${tab === i ? "font-bold" : "text-[#66666E] hover:text-black"}`}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              {list.length ? (
+                <ul className="mt-3 space-y-3">
+                  {list.map((c) => (
+                    <li key={c.id}><CourseRow c={c} /></li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-5 text-[16px] text-[#55555D]">Nenhum curso aqui ainda.</p>
+              )}
+            </>
+          ) : (
+            <p className="mt-4 text-[16px] text-[#55555D]">Os primeiros cursos ainda não foram publicados.</p>
+          )}
+        </div>
+
+        <aside className="min-w-0 xl:mt-9">
+          <div className="hidden items-center gap-4 xl:flex">
+            <form
+              role="search"
+              className="flex h-12 flex-1 items-center gap-3 rounded-xl border-2 border-transparent bg-[#F4F4F6] px-4 focus-within:border-black"
+              onSubmit={(e) => {
+                e.preventDefault();
+                router.push(`/aluno/explorar${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`);
+              }}
+            >
+              <Search size={19} strokeWidth={2.4} />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar curso" aria-label="Buscar curso" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#66666E]" />
+            </form>
+            <Link href="/aluno/conta" aria-label="Conta"><StudentPhoto user={user} size={46} /></Link>
           </div>
-          <ul className={`mt-6 ${cardGrid}`}>
-            {others.slice(0, 4).map((c) => (
-              <li key={c.id}><StudentCard c={c} /></li>
+          <div className="grid grid-cols-2 gap-4 xl:mt-4">
+            {[
+              [finished, finished === 1 ? "curso concluído" : "cursos concluídos"],
+              [going, "em andamento"],
+            ].map(([n, label]) => (
+              <div key={label} className="flex items-center gap-3 rounded-2xl bg-[#F4F4F6] px-5 py-4">
+                <span className="esc-display text-[44px]">{n}</span>
+                <span className="text-[14px] leading-tight">{label}</span>
+              </div>
             ))}
-          </ul>
-        </section>
-      )}
-      {courses.length === 0 && <p className="mt-10 text-[17px] text-[#46534E]">Os primeiros cursos ainda não foram publicados.</p>}
+          </div>
+          <h2 className="mt-9 text-[24px]">Sua semana</h2>
+          <p className="mb-2 mt-1 text-[15px] text-[#66666E]">Aulas concluídas por dia</p>
+          <WeekChart dates={activity} />
+          {!plan.active && plan.status !== "past_due" && (
+            <div className="mt-7 flex items-center gap-3 rounded-[22px] bg-[#F4F4F6] p-6">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[24px]">Abra todas as aulas</h2>
+                <p className="mt-1.5 text-[15px] leading-snug">Planos a partir de {brl(SCHOOL_PLANS.anual.perMonth)} por mês.</p>
+                <Link href="/aluno/assinar" className={`${primaryBtn} mt-4 h-11 px-6`}>Ver planos</Link>
+              </div>
+              <BookDrawing className="w-[112px] shrink-0" />
+            </div>
+          )}
+        </aside>
+      </div>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Catalog from "@/components/escola/Catalog";
+import { StudentDrawing } from "@/components/escola/Drawings";
 import Plans from "@/components/escola/Plans";
 import { publicCourses } from "@/lib/schoolServer";
 import { brl, SCHOOL_PLANS } from "@/lib/school";
@@ -41,45 +42,41 @@ const FAQ = [
 export default async function EscolaPage() {
   const courses = await publicCourses().catch(() => []);
   return (
-    <main>
-      <Catalog
-        courses={courses}
-        intro={
-          <>
-            <h1 className="text-[42px] font-bold leading-[1] tracking-[-0.035em] text-balance md:text-[68px]">Escola de Negócios</h1>
-            <p className="mt-6 max-w-[30ch] text-[19px] leading-[1.45] text-white/85 md:text-[22px]">
-              Aulas em vídeo e PDF para usar no trabalho e na sua empresa.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <a href="#planos" className="inline-flex h-[52px] items-center rounded-md bg-[#FFD84A] px-7 text-[16px] font-semibold text-[#14211D] transition-colors hover:bg-white">
-                Ver planos
-              </a>
-              <Link href="/aluno/entrar" className="text-[16px] font-medium underline underline-offset-4">
-                Já sou aluno
-              </Link>
-            </div>
-          </>
-        }
-      />
-
-      <section id="planos" className="scroll-mt-[130px] bg-white">
-        <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-16 md:px-8 md:pb-24 md:pt-20">
-          <h2 className="mb-8 text-[30px] font-bold tracking-[-0.025em] md:mb-10 md:text-[40px]">Planos</h2>
-          <Plans />
+    <main className="mx-auto max-w-[1320px] px-4 pb-8 pt-4 md:px-6 md:pb-12 md:pt-6">
+      <section className="grid overflow-hidden rounded-[28px] bg-white md:grid-cols-[1.25fr_1fr]">
+        <div className="p-7 pb-0 md:py-20 md:pl-14 md:pr-0">
+          <h1 className="text-[54px] !leading-[0.95] md:text-[104px]">Escola de Negócios</h1>
+          <p className="mt-5 max-w-[32ch] text-[18px] leading-[1.45] text-[#55555D] md:text-[22px]">Aulas em vídeo e PDF para usar no trabalho e na sua empresa.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <a href="#planos" className="inline-flex h-14 items-center rounded-xl bg-black px-8 text-[17px] font-semibold text-white transition-colors hover:bg-[#2B2B30]">
+              Ver planos
+            </a>
+            <Link href="/aluno/entrar" className="text-[17px] font-medium underline underline-offset-4">
+              Já sou aluno
+            </Link>
+          </div>
         </div>
+        <StudentDrawing className="mt-8 w-[82%] self-end justify-self-center md:mt-0 md:w-full" />
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-5 pb-20 md:grid-cols-[1fr_2fr] md:px-8 md:pb-28">
-          <h2 className="text-[30px] font-bold leading-[1.05] tracking-[-0.025em] md:text-[40px]">Perguntas frequentes</h2>
-          <div>
+      <Catalog courses={courses} />
+
+      <section id="planos" className="mt-4 scroll-mt-[140px] rounded-[28px] bg-white p-6 md:mt-5 md:p-12">
+        <h2 className="mb-7 text-[38px] md:text-[56px]">Planos</h2>
+        <Plans />
+      </section>
+
+      <section className="mt-4 grid gap-6 rounded-[28px] bg-white p-6 md:mt-5 md:grid-cols-[1fr_1.8fr] md:p-12">
+        <h2 className="text-[38px] md:text-[56px]">Perguntas frequentes</h2>
+        <div>
+          <div className="space-y-2.5">
             {FAQ.map((f) => (
-              <details key={f.q} className="group border-b border-[#DDE4E1] first:border-t">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] font-semibold [&::-webkit-details-marker]:hidden">
+              <details key={f.q} className="group rounded-2xl bg-[#F4F4F6] px-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
                   {f.q}
                   <span aria-hidden className="text-[24px] font-normal leading-none group-open:rotate-45">+</span>
                 </summary>
-                <p className="max-w-[62ch] pb-6 text-[16px] leading-relaxed text-[#46534E]">{f.a}</p>
+                <p className="max-w-[62ch] pb-5 text-[16px] leading-relaxed text-[#55555D]">{f.a}</p>
               </details>
             ))}
           </div>

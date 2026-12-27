@@ -190,7 +190,7 @@ export default function CourseViewer({
           {lessons.length > 0 && (
             <div className="mt-1 flex items-center gap-2">
               <div className="h-1 w-28 overflow-hidden rounded-full bg-white/15 md:w-48">
-                <div className="h-full rounded-full bg-[#7fd8c4] transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-[var(--curso-ok,#7fd8c4)] transition-all" style={{ width: `${pct}%` }} />
               </div>
               <span className="text-[11.5px] text-white/55">
                 {doneCount}/{lessons.length} aulas
@@ -276,7 +276,7 @@ export default function CourseViewer({
                         setLesson(current.id, !isDone);
                       }}
                       className={`inline-flex h-10 items-center gap-2 rounded-md px-4 text-[14px] font-semibold transition ${
-                        isDone ? "bg-[#7fd8c4] text-[#0b0b0c]" : "bg-white/10 text-white hover:bg-white/15"
+                        isDone ? "bg-[var(--curso-ok,#7fd8c4)] text-[#0b0b0c]" : "bg-white/10 text-white hover:bg-white/15"
                       }`}
                     >
                       <CheckCircle2 size={17} /> {isDone ? "Concluída" : "Marcar como concluída"}
@@ -347,7 +347,7 @@ export default function CourseViewer({
                               {!unlocked ? (
                                 <Lock size={16} className="shrink-0 text-white/35" />
                               ) : ok ? (
-                                <CheckCircle2 size={17} className="shrink-0 text-[#7fd8c4]" />
+                                <CheckCircle2 size={17} className="shrink-0 text-[var(--curso-ok,#7fd8c4)]" />
                               ) : (
                                 <Circle size={17} className="shrink-0 text-white/30" />
                               )}

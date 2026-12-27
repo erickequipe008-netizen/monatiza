@@ -343,3 +343,14 @@ body {
 .app-shell [class~="focus:border-[#1d9bf0]"]:focus { border-color: var(--mz-accent) !important; }
 .app-shell .group:hover [class~="group-hover:text-[#1d9bf0]"] { color: var(--mz-accent) !important; }
 .app-shell [class~="hover:bg-[#1d9bf0]/10"]:hover { background-color: var(--mz-accent-soft) !important; }
+
+/* ───────── Escola de Negócios ───────── */
+.escola { --curso-ok: #b9b9c4; }
+.escola h1,
+.escola h2,
+.escola .esc-display {
+  font-family: var(--escola-display), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}

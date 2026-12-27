@@ -15,7 +15,7 @@ export default function AulaPage({ params }: { params: Promise<{ id: string }> }
   if (!c)
     return (
       <div className="py-10">
-        <h1 className="text-[28px] font-bold tracking-[-0.025em]">Curso não encontrado</h1>
+        <h1 className="text-[44px]">Curso não encontrado</h1>
         <Link href="/aluno" className="mt-4 inline-block text-[16px] underline underline-offset-4">Voltar para meus cursos</Link>
       </div>
     );

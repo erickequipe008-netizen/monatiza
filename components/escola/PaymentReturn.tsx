@@ -33,7 +33,7 @@ export default function PaymentReturn() {
 
   if (!state) return null;
   return (
-    <p role="status" className={`mb-8 rounded-md px-5 py-4 text-[16px] font-medium ${state === "ok" || state === "card" ? "bg-[#BFE3C6]" : "bg-[#EDF2F0]"}`}>
+    <p role="status" className={`mb-5 rounded-2xl px-5 py-4 text-[16px] font-medium ${state === "ok" || state === "card" ? "bg-black text-white" : "bg-[#F4F4F6]"}`}>
       {state === "wait" && "Confirmando seu pagamento"}
       {state === "ok" && "Pagamento confirmado. Suas aulas estão liberadas."}
       {state === "card" && "Cartão atualizado."}

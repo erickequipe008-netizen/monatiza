@@ -11,14 +11,15 @@ export const SCHOOL_PLANS = {
 
 export const SCHOOL_THEMES = ["Negócios", "Inteligência Artificial", "Tecnologia", "Saúde"] as const;
 
-/** Cor de cada tema (lombadas da página inicial e capas sem imagem). */
-export const THEME_COLORS: Record<string, { bg: string; fg: string }> = {
-  "Negócios": { bg: "#FFD84A", fg: "#14211D" },
-  "Inteligência Artificial": { bg: "#9CCBF5", fg: "#14211D" },
-  "Tecnologia": { bg: "#FF8A65", fg: "#14211D" },
-  "Saúde": { bg: "#BFE3C6", fg: "#14211D" },
+/** Tons de cada tema: fundo, texto, traço da arte e destaque. */
+export const THEME_COLORS: Record<string, { bg: string; fg: string; ink: string; spot: string }> = {
+  "Negócios": { bg: "#E9E9ED", fg: "#000000", ink: "#000000", spot: "#A5A5AE" },
+  "Inteligência Artificial": { bg: "#000000", fg: "#FFFFFF", ink: "#FFFFFF", spot: "#8B8B95" },
+  "Tecnologia": { bg: "#CFCFD6", fg: "#000000", ink: "#000000", spot: "#FFFFFF" },
+  "Saúde": { bg: "#26262B", fg: "#FFFFFF", ink: "#D7D7DD", spot: "#FFFFFF" },
 };
-export const themeColor = (c?: string | null) => THEME_COLORS[c || ""] ?? { bg: "#1F5A4A", fg: "#FFFFFF" };
+export const themeColor = (c?: string | null) =>
+  THEME_COLORS[c || ""] ?? { bg: "#F4F4F6", fg: "#000000", ink: "#26262B", spot: "#A5A5AE" };
 
 export const brl = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\u00a0/g, " ");

@@ -34,7 +34,7 @@ function Entrar() {
       footer={
         <>
           Ainda não tem conta?{" "}
-          <Link href={`/aluno/cadastro?next=${encodeURIComponent(next)}`} className="font-semibold text-[#143D33] underline underline-offset-4">
+          <Link href={`/aluno/cadastro?next=${encodeURIComponent(next)}`} className="font-semibold text-[#000000] underline underline-offset-4">
             Criar conta
           </Link>
         </>
@@ -45,7 +45,7 @@ function Entrar() {
         <Field label="Senha" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         {err && <p role="alert" className="text-[15px] text-[#B3261E]">{err}</p>}
         <button disabled={busy} className={`${primaryBtn} w-full`}>{busy ? "Entrando" : "Entrar"}</button>
-        <Link href="/aluno/recuperar" className="block text-center text-[15px] text-[#46534E] underline underline-offset-4">
+        <Link href="/aluno/recuperar" className="block text-center text-[15px] text-[#55555D] underline underline-offset-4">
           Esqueci minha senha
         </Link>
       </form>
