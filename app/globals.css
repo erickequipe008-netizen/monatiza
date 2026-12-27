@@ -345,7 +345,8 @@ body {
 .app-shell [class~="hover:bg-[#1d9bf0]/10"]:hover { background-color: var(--mz-accent-soft) !important; }
 
 /* ───────── Escola de Negócios ───────── */
-.escola { --curso-ok: #b9b9c4; }
+.escola { --curso-ok: #b9b9c4; --topo: 116px; }
+@media (min-width: 768px) { .escola { --topo: 140px; } }
 .escola h1,
 .escola h2,
 .escola .esc-display {
@@ -353,4 +354,18 @@ body {
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.02;
+}
+
+/* conta do aluno: campos menores que os do login */
+.escola .esc-panel input:not([type="radio"]) { height: 40px; border-radius: 8px; font-size: 14px; }
+@media (max-width: 767px) { .escola .esc-panel input:not([type="radio"]) { font-size: 16px; } }
+
+/* página de vendas: o painel "levanta" e o celular desliza conforme a rolagem */
+@keyframes esc-tilt { from { transform: perspective(1500px) rotateX(26deg) scale(0.92); } to { transform: none; } }
+@keyframes esc-slide { from { transform: translateY(90px); } to { transform: translateY(-10px); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .esc-tilt { transform-origin: 50% 0; animation: esc-tilt linear both; animation-timeline: view(); animation-range: entry 10% cover 48%; }
+    .esc-slide { animation: esc-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+  }
 }

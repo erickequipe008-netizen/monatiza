@@ -108,42 +108,42 @@ export default function StudentShell({ children }: { children: React.ReactNode }
 
   return (
     <StudentCtx.Provider value={{ ...data, user, reload, refreshUser }}>
-      <div className="mx-auto max-w-[1440px] md:p-6">
-        <div className="min-h-screen bg-white md:flex md:min-h-[calc(100vh-48px)] md:gap-10 md:rounded-[28px] md:p-5">
+      <div className="mx-auto max-w-[1240px] md:p-6">
+        <div className="min-h-screen bg-white md:flex md:min-h-[calc(100vh-48px)] md:gap-8 md:rounded-[22px] md:p-4">
           {/* barra lateral (computador) */}
-          <nav className="sticky top-6 hidden h-[calc(100vh-88px)] max-h-[860px] w-[96px] shrink-0 flex-col items-center rounded-[22px] bg-black py-7 text-white md:flex">
-            <Link href="/aluno" aria-label="Escola de Negócios" className="esc-display text-[40px]">EN</Link>
-            <div className="mt-10 flex flex-col gap-3">
+          <nav className="sticky top-6 hidden h-[calc(100vh-80px)] max-h-[680px] w-[64px] shrink-0 flex-col items-center rounded-[18px] bg-black py-5 text-white md:flex">
+            <Link href="/aluno" aria-label="Escola de Negócios" className="esc-display text-[26px]">EN</Link>
+            <div className="mt-7 flex flex-col gap-2">
               {NAV.map(({ href, label, Icon }) => (
                 <Link
                   key={href}
                   href={href}
+                  aria-label={label}
+                  title={label}
                   aria-current={pathname === href ? "page" : undefined}
-                  className={`flex w-[76px] flex-col items-center gap-1.5 rounded-xl py-2.5 text-[12px] ${pathname === href ? "bg-white font-semibold text-black" : "text-white/75 hover:text-white"}`}
+                  className={`flex size-11 items-center justify-center rounded-xl ${pathname === href ? "bg-white font-semibold text-black" : "text-white/75 hover:text-white"}`}
                 >
-                  <Icon size={22} strokeWidth={pathname === href ? 2.4 : 1.9} />
-                  {label}
+                  <Icon size={19} strokeWidth={pathname === href ? 2.4 : 1.9} />
                 </Link>
               ))}
             </div>
-            <button onClick={leaveSchool} className="mt-auto flex w-[76px] flex-col items-center gap-1.5 py-2 text-[12px] text-white/75 hover:text-white">
-              <LogOut size={21} strokeWidth={1.9} />
-              Sair
+            <button onClick={leaveSchool} aria-label="Sair" title="Sair" className="mt-auto flex size-11 items-center justify-center text-white/75 hover:text-white">
+              <LogOut size={19} strokeWidth={1.9} />
             </button>
           </nav>
-          <main className="min-w-0 flex-1 px-5 pb-32 pt-6 md:px-0 md:pb-6 md:pr-5 md:pt-4">{children}</main>
+          <main className="esc-panel min-w-0 flex-1 px-5 pb-32 pt-6 md:px-0 md:pb-6 md:pr-5 md:pt-4">{children}</main>
         </div>
       </div>
       {/* barra de baixo (celular) */}
-      <nav className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex rounded-[22px] bg-black p-2 text-white md:hidden">
+      <nav className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex rounded-[18px] bg-black p-1.5 text-white md:hidden">
         {NAV.map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
             aria-current={pathname === href ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[12px] ${pathname === href ? "bg-white font-semibold text-black" : "text-white/75"}`}
+            className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] ${pathname === href ? "bg-white font-semibold text-black" : "text-white/75"}`}
           >
-            <Icon size={21} strokeWidth={pathname === href ? 2.4 : 1.9} />
+            <Icon size={19} strokeWidth={pathname === href ? 2.4 : 1.9} />
             {label}
           </Link>
         ))}

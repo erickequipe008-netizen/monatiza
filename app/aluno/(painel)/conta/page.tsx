@@ -4,20 +4,21 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { uploadMedia } from "@/lib/premium/upload";
-import { Field, primaryBtn } from "@/components/escola/AuthCard";
+import { Field, primaryBtn as big } from "@/components/escola/AuthCard";
 import PaymentReturn from "@/components/escola/PaymentReturn";
 import { leaveSchool, nameOf, schoolApi, StudentPhoto, useStudent } from "@/components/escola/StudentShell";
 import { brl, dateBR, SCHOOL_PLANS } from "@/lib/school";
 
 type Note = { ok: boolean; text: string } | null;
-const Msg = ({ n }: { n: Note }) => (n ? <p role="status" className={`text-[15px] ${n.ok ? "text-[#000000]" : "text-[#B3261E]"}`}>{n.text}</p> : null);
-const quiet = "text-[15px] font-medium underline underline-offset-4 disabled:opacity-50";
+const Msg = ({ n }: { n: Note }) => (n ? <p role="status" className={`text-[13.5px] ${n.ok ? "text-[#000000]" : "text-[#B3261E]"}`}>{n.text}</p> : null);
+const primaryBtn = `${big} !h-9 !rounded-lg !px-4 !text-[13.5px]`;
+const quiet = "text-[13.5px] font-medium underline underline-offset-4 disabled:opacity-50";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-4 grid gap-5 rounded-[22px] border border-[#E8E8EC] p-6 md:grid-cols-[220px_1fr] md:gap-10 md:p-8">
-      <h2 className="text-[24px]">{title}</h2>
-      <div className="max-w-[460px]">{children}</div>
+    <section className="grid max-w-[760px] gap-3 border-t border-[#EDEDF1] py-6 md:grid-cols-[180px_1fr] md:gap-8">
+      <h2 className="text-[17px]">{title}</h2>
+      <div className="max-w-[380px]">{children}</div>
     </section>
   );
 }
@@ -26,11 +27,11 @@ export default function ContaPage() {
   return (
     <>
       <PaymentReturn />
-      <h1 className="mb-7 text-[42px] md:text-[56px]">Conta</h1>
+      <h1 className="mb-4 text-[26px] md:pt-3">Conta</h1>
       <Section title="Perfil"><Perfil /></Section>
       <Section title="E-mail"><Email /></Section>
       <Section title="Senha"><Senha /></Section>
-      <Section title="Plano"><Plano /></Section>
+      <Section title="Assinatura"><Plano /></Section>
       <Pagamentos />
       <div className="px-2 py-5">
         <button
@@ -82,7 +83,7 @@ function Perfil() {
       }}
     >
       <div className="flex items-center gap-5">
-        <StudentPhoto user={user} size={76} />
+        <StudentPhoto user={user} size={52} />
         <button type="button" disabled={busy} onClick={() => file.current?.click()} className={quiet}>Trocar foto</button>
         <input ref={file} type="file" accept="image/*" aria-label="Foto de perfil" className="hidden" onChange={(e) => photo(e.target.files?.[0])} />
       </div>
@@ -125,7 +126,7 @@ function Email() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <p className="break-all text-[16px]">{user.email}</p>
+      <p className="break-all text-[14px]">{user.email}</p>
       {step === "idle" && <button type="button" onClick={() => { setStep("new"); setNote(null); }} className={quiet}>Trocar e-mail</button>}
       {step === "new" && <Field label="Novo e-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
       {step === "code" && <Field label={`Código enviado para ${user.email}`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} />}
@@ -197,8 +198,8 @@ function Plano() {
   if (!plan.active && !late)
     return (
       <div className="space-y-4">
-        <p className="text-[16px]">{plan.plan ? "Seu plano terminou." : "Você ainda não tem um plano."}</p>
-        <Link href="/aluno/assinar" className={primaryBtn}>Ver planos</Link>
+        <p className="text-[14px]">{plan.plan ? "Seu plano terminou." : "Você ainda não tem um plano."}</p>
+        <Link href="/escola#planos" className={quiet}>Conhecer os planos</Link>
         <Msg n={note} />
       </div>
     );
@@ -206,22 +207,22 @@ function Plano() {
   if (plan.plan === "anual")
     return (
       <div className="space-y-1.5">
-        <p className="text-[18px] font-semibold">Anual</p>
-        <p className="text-[16px] text-[#55555D]">Vale até {until}. Não renova sozinho.</p>
+        <p className="text-[15px] font-semibold">Anual</p>
+        <p className="text-[14px] text-[#55555D]">Vale até {until}. Não renova sozinho.</p>
       </div>
     );
 
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <p className="text-[18px] font-semibold">Mensal, {brl(SCHOOL_PLANS.mensal.charge)}</p>
-        <p className="text-[16px] text-[#55555D]">
+        <p className="text-[15px] font-semibold">Mensal, {brl(SCHOOL_PLANS.mensal.charge)}</p>
+        <p className="text-[14px] text-[#55555D]">
           {late ? "O último pagamento não foi aprovado. Troque o cartão para voltar às aulas." : plan.canceling ? `Cancelado. Você tem acesso até ${until}.` : `Próxima cobrança em ${until}.`}
         </p>
       </div>
       {asking ? (
         <div className="rounded-2xl bg-[#F4F4F6] p-5">
-          <p className="text-[16px] leading-snug">{late ? "Cancelar o plano agora?" : `Cancelar o plano? Suas aulas continuam abertas até ${until} e não haverá nova cobrança.`}</p>
+          <p className="text-[14px] leading-snug">{late ? "Cancelar o plano agora?" : `Cancelar o plano? Suas aulas continuam abertas até ${until} e não haverá nova cobrança.`}</p>
           <div className="mt-4 flex flex-wrap items-center gap-6">
             <button disabled={busy} onClick={() => act("cancelar")} className={`${primaryBtn} !bg-[#B3261E]`}>{busy ? "Cancelando" : "Cancelar plano"}</button>
             <button disabled={busy} onClick={() => setAsking(false)} className={quiet}>Manter plano</button>
@@ -237,7 +238,7 @@ function Plano() {
                 <button disabled={busy} onClick={() => act("cartao")} className={primaryBtn}>Trocar cartão</button>
               ) : (
                 <>
-                  <Link href="/aluno/assinar?plano=anual" className={primaryBtn}>Mudar para o anual</Link>
+                  <Link href="/aluno/assinar?plano=anual" className={quiet}>Mudar para o anual</Link>
                   <button disabled={busy} onClick={() => act("cartao")} className={quiet}>Trocar cartão</button>
                 </>
               )}
@@ -256,7 +257,7 @@ function Pagamentos() {
   if (!payments.length) return null;
   return (
     <Section title="Pagamentos">
-      <ul className="space-y-3 text-[16px]">
+      <ul className="space-y-3 text-[14px]">
         {payments.map((p) => (
           <li key={p.id} className="flex items-baseline justify-between gap-6">
             <span>

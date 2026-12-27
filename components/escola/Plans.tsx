@@ -29,12 +29,12 @@ export default function Plans() {
 
 function Plan({ name, price, lines, href, cta, strong }: { name: string; price: number; lines: string[]; href: string; cta: string; strong?: boolean }) {
   return (
-    <div className={`relative flex flex-col overflow-hidden rounded-[28px] p-7 md:p-11 ${strong ? "bg-black text-white" : "bg-[#F4F4F6]"}`}>
-      {strong && <BookDrawing light className="absolute right-6 top-5 w-[92px] md:right-10 md:top-8 md:w-[132px]" />}
+    <div className={`relative flex flex-col overflow-hidden rounded-[28px] p-7 md:p-9 ${strong ? "bg-black text-white" : "bg-white"}`}>
+      {strong && <BookDrawing light className="absolute right-6 top-5 w-[78px]" />}
       <h3 className="text-[20px] font-semibold">{name}</h3>
-      <p className="mt-10 flex flex-wrap items-baseline gap-x-2.5 md:mt-16">
-        <span className="esc-display text-[60px] md:text-[84px]">{brl(price)}</span>
-        <span className="text-[17px]">por mês</span>
+      <p className="mt-6 flex flex-wrap items-baseline gap-x-2.5">
+        <span className="esc-display text-[44px] md:text-[56px]">{brl(price)}</span>
+        <span className="text-[16px]">por mês</span>
       </p>
       <ul className="mb-9 mt-4 space-y-1.5 text-[16px] leading-snug">
         {lines.map((l) => (
@@ -43,7 +43,7 @@ function Plan({ name, price, lines, href, cta, strong }: { name: string; price: 
       </ul>
       <Link
         href={href}
-        className={`mt-auto inline-flex h-14 items-center justify-center rounded-xl px-7 text-[16px] font-semibold transition-colors ${
+        className={`mt-auto inline-flex h-12 items-center justify-center rounded-xl px-7 text-[16px] font-semibold transition-colors ${
           strong ? "bg-white text-black hover:bg-[#E4E4E9]" : "bg-black text-white hover:bg-[#2B2B30]"
         }`}
       >
