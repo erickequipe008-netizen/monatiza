@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FileText, PlayCircle, Loader2, Trash2, Upload, Link2, ImagePlus, X, Layers, Pencil } from "lucide-react";
+import Link from "next/link";
+import { adminApi, uploadFile } from "@/components/admin/escola/ui";
+import { STATUSES } from "@/lib/lmsCore";
 import CourseEditor from "@/components/admin/CourseEditor";
 import { supabase } from "@/lib/supabase/client";
 import PageHeader from "@/components/layout/PageHeader";
@@ -9,26 +12,10 @@ import { parseYouTubeId, youtubeThumb } from "@/lib/youtube";
 import { formatSize, isExternal, type CourseRow } from "@/lib/coursesClient";
 
 async function api(method: "GET" | "POST" | "DELETE", body?: unknown, query = "") {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const res = await fetch(`/api/admin/cursos${query}`, {
-    method,
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  if (method !== "DELETE") return adminApi<Record<string, never>>(`/api/admin/cursos${query}`, body);
+  const { data } = await supabase.auth.getSession();
+  const res = await fetch(`/api/admin/cursos${query}`, { method, headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } });
   return { ok: res.ok, json: await res.json().catch(() => ({})) };
-}
-
-/** Envia um arquivo direto do navegador para o Supabase (curso → privado, capa → pública). */
-async function uploadFile(file: File, target: "file" | "cover") {
-  const up = await api("POST", { action: "upload-url", filename: file.name, target });
-  if (!up.ok) throw new Error(up.json.error || "Não foi possível preparar o envio.");
-  const { error } = await supabase.storage
-    .from(up.json.bucket)
-    .uploadToSignedUrl(up.json.path, up.json.token, file, { contentType: file.type || undefined });
-  if (error) throw new Error("Falha no envio: " + error.message);
-  return { path: up.json.path as string, publicUrl: up.json.publicUrl as string | null };
 }
 
 /** Curso completo = montado com módulos e aulas (não é um arquivo único). */
@@ -202,8 +189,6 @@ export default function AdminCursosPage() {
         <PageHeader title="Cursos" />
         <CourseEditor
           courseId={editing}
-          api={api}
-          uploadFile={uploadFile}
           onClose={() => {
             setEditing(null);
             reload();
@@ -214,7 +199,7 @@ export default function AdminCursosPage() {
 
   return (
     <>
-      <PageHeader title="Cursos" />
+      <PageHeader title="Cursos" action={<Link href="/admin/cursos/gestao" className="rounded-lg border border-gray-200 px-4 py-2 text-[13px] font-semibold text-gray-700 hover:border-gray-400">Trilhas, categorias e relatórios</Link>} />
       <div className="max-w-3xl space-y-5 p-6 md:p-8">
         {setupNeeded && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-[13px] text-amber-800">
@@ -403,7 +388,7 @@ export default function AdminCursosPage() {
                       <p className="flex items-center gap-2 truncate text-[14px] font-semibold text-black">
                         <span className="truncate">{c.title}</span>
                         {c.published === false && (
-                          <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700">Rascunho</span>
+                          <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700">{STATUSES[c.status || "rascunho"]}</span>
                         )}
                         {c.audience && c.audience !== "colunistas" && (
                           <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">Escola</span>

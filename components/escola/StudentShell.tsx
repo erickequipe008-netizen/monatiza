@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import { Compass, House, LogOut, UserRound, type LucideIcon } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
-import type { StudentCourse, StudentPlan } from "@/lib/school";
+import type { StudentCertificate, StudentCourse, StudentPlan, StudentTrack } from "@/lib/school";
 
 export type Payment = { id: number; kind: string; description: string | null; amount_cents: number | null; refunded_at: string | null; created_at: string };
-type Data = { plan: StudentPlan; courses: StudentCourse[]; last: number | null; activity: string[]; payments: Payment[] };
+type Data = { plan: StudentPlan; courses: StudentCourse[]; last: number | null; activity: string[]; payments: Payment[]; tracks: StudentTrack[]; certificates: StudentCertificate[]; completions: { course_title: string; completed_at: string }[] };
 type Ctx = Data & { user: User; reload: () => Promise<void>; refreshUser: () => Promise<void> };
 
 const StudentCtx = createContext<Ctx | null>(null);

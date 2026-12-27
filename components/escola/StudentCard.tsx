@@ -3,13 +3,13 @@ import { Check, Layers } from "lucide-react";
 import { Thumb } from "@/components/escola/Cover";
 import { plural, type StudentCourse } from "@/lib/school";
 
-export const pctOf = (c: StudentCourse) => (c.lessons ? Math.min(100, Math.round((c.done / c.lessons) * 100)) : 0);
+export const pctOf = (c: StudentCourse) => c.pct;
 export const courseHref = (c: StudentCourse) => (c.open || !c.slug ? `/aluno/curso/${c.id}` : `/escola/${c.slug}`);
 
 /** Linha de curso: capa, nome, aulas, situação e botão. */
 export default function CourseRow({ c }: { c: StudentCourse }) {
   const pct = pctOf(c);
-  const state = c.open ? (pct === 100 ? "Concluído" : pct ? `${pct}%` : "") : "";
+  const state = c.open ? (c.complete ? "Concluído" : pct ? `${pct}%` : "") : "";
   return (
     <Link
       href={courseHref(c)}
@@ -27,7 +27,7 @@ export default function CourseRow({ c }: { c: StudentCourse }) {
         <Layers size={14} /> {plural(c.lessons, "aula", "aulas")}
       </span>
       <span className="hidden w-[90px] items-center gap-1.5 text-[13px] md:flex">
-        {pct === 100 && <Check size={14} strokeWidth={3} />} {state}
+        {c.complete && <Check size={14} strokeWidth={3} />} {state}
       </span>
       <span className={`inline-flex h-8 w-[84px] shrink-0 items-center justify-center rounded-full text-[13px] font-medium ${c.open ? "bg-[#1F1F1F] text-white" : "bg-[#F0F4F9] group-hover:bg-white"}`}>
         {c.open ? (pct && pct < 100 ? "Continuar" : "Abrir") : "Conhecer"}

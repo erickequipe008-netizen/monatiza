@@ -1,54 +1,71 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { requireUser } from "@/lib/adminServer";
-import { audienceOf, canOpen, getAccess, toPublic } from "@/lib/schoolServer";
+import { audienceOf, toPublic } from "@/lib/schoolServer";
+import { doneOf, progressFor, touchEnrollment, treeOf, viewerOf, visible } from "@/lib/lms";
 
 export const runtime = "nodejs";
 
-// Módulos e aulas de um curso publicado (títulos, tipos e tamanhos — sem links).
-// Quem não tem plano ativo vê a grade, mas as aulas ficam travadas.
+// Árvore do curso para o aluno: módulos, aulas, materiais, avaliações e progresso (sem links).
+// Quem não tem acesso vê os títulos, com tudo travado.
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const user = await requireUser(req);
-  if (!user) return NextResponse.json({ error: "Entre na sua conta." }, { status: 401 });
   const id = Number((await ctx.params).id);
-  const { data: course } = await supabaseAdmin.from("courses").select("*").eq("id", id).maybeSingle();
-  if (!course || (course as { published?: boolean }).published === false)
-    return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
+  const v = await viewerOf(req, id);
+  if ("error" in v) return NextResponse.json({ error: v.error }, { status: v.status });
+  const { course: c, unlocked } = v;
 
-  const access = await getAccess(user.id);
-  const unlocked = canOpen(course, access);
-  // quem não tem acesso só vê a grade dos cursos que são da sua área
-  if (!unlocked && course.audience === "alunos" && !course.slug)
-    return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
-
-  const [m, l, p] = await Promise.all([
-    supabaseAdmin.from("course_modules").select("id, title, position").eq("course_id", id).order("position").order("id"),
-    supabaseAdmin
-      .from("course_lessons")
-      .select("id, module_id, title, description, kind, file_size, youtube_id, position")
-      .eq("course_id", id)
-      .order("position")
-      .order("id"),
-    supabaseAdmin.from("lesson_progress").select("lesson_id").eq("user_id", user.id),
+  const [tree, done, attempts, enroll, end, cert, prog] = await Promise.all([
+    treeOf(id).then((t) => (v.preview ? t : visible(t))),
+    doneOf(v.userId),
+    supabaseAdmin.from("quiz_attempts").select("quiz_id, number, score, passed, status, feedback, answers, created_at").eq("user_id", v.userId).order("number"),
+    supabaseAdmin.from("course_enrollments").select("last_lesson_id").eq("user_id", v.userId).eq("course_id", id).maybeSingle(),
+    supabaseAdmin.from("course_completions").select("completed_at").eq("user_id", v.userId).eq("course_id", id).maybeSingle(),
+    supabaseAdmin.from("course_certificates").select("code").eq("user_id", v.userId).eq("course_id", id).maybeSingle(),
+    supabaseAdmin.from("lesson_progress").select("lesson_id").limit(1),
   ]);
-  const lessons = ((l.data || []) as Record<string, unknown>[]).map((x) => (unlocked ? x : { ...x, youtube_id: null }));
-  const modules = ((m.data || []) as Record<string, unknown>[])
-    .map((mod) => ({ ...mod, course_id: id, lessons: lessons.filter((x) => x.module_id === mod.id) }))
-    .filter((mod) => mod.lessons.length > 0); // módulo vazio não aparece para o colunista
+  if (unlocked && !v.preview) await touchEnrollment(v.userId, id);
+
+  const progress = progressFor(c, tree, done);
+  const modules = tree.modules.map((m) => ({
+    id: m.id,
+    course_id: id,
+    title: m.title,
+    description: m.description ?? null,
+    objective: m.objective ?? null,
+    lessons: m.lessons.map((l) => ({
+      id: l.id,
+      module_id: m.id,
+      title: l.title,
+      kind: l.kind,
+      file_size: l.file_size ?? null,
+      duration_minutes: l.duration_minutes ?? null,
+      required: l.required !== false,
+      // o conteúdo da aula só vai para quem tem acesso
+      ...(unlocked ? { description: l.description ?? null, objective: l.objective ?? null, body: l.body ?? null, summary: l.summary ?? null } : {}),
+    })),
+  }));
   // curso de um arquivo só: vira um curso de uma aula (id negativo = arquivo do próprio curso)
-  if (!modules.length && (course.file_path || course.youtube_id))
+  if (!modules.length && (c.file_path || c.youtube_id))
     modules.push({
       id: -id,
-      title: course.title,
-      position: 0,
       course_id: id,
-      lessons: [{ id: -id, module_id: -id, title: course.title, kind: course.kind, file_size: course.file_size, position: 0 }],
-    } as (typeof modules)[number]);
+      title: c.title as string,
+      description: null,
+      objective: null,
+      lessons: [{ id: -id, module_id: -id, title: c.title as string, kind: c.kind as string, file_size: (c.file_size as number) ?? null, duration_minutes: null, required: true }],
+    });
+
+  const mine = (attempts.data || []) as { quiz_id: number }[];
   return NextResponse.json({
-    course: { ...toPublic(course, lessons.length), audience: audienceOf(course) },
+    course: { ...toPublic(c, modules.reduce((n, m) => n + m.lessons.length, 0)), audience: audienceOf(c), sequential: c.sequential === true, certificate: c.certificate_enabled === true },
     modules,
+    materials: unlocked ? tree.materials.map(({ id, module_id, lesson_id, title, kind, file_size }) => ({ id, module_id, lesson_id, title, kind, file_size })) : [],
+    quizzes: tree.quizzes.map((q) => ({ id: q.id, module_id: q.module_id, title: q.title, min_score: q.min_score, max_attempts: q.max_attempts, required: q.required, attempts: mine.filter((a) => a.quiz_id === q.id) })),
+    progress,
     unlocked,
     // null = progresso na conta ainda não disponível (o aparelho guarda)
-    done: p.error ? null : (p.data || []).map((x) => x.lesson_id),
+    done: prog.error ? null : [...done.lessons],
+    last: enroll.data?.last_lesson_id ?? null,
+    completed_at: end.data?.completed_at ?? null,
+    certificate: cert.data?.code ?? null,
   });
 }

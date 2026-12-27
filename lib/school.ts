@@ -39,9 +39,32 @@ export type SchoolCourse = {
   price_cents: number | null;
   lessons: number;
   created_at: string;
+  is_free?: boolean;
+  level?: "iniciante" | "intermediario" | "avancado" | null;
+  workload_minutes?: number | null;
 };
 
-export type StudentCourse = SchoolCourse & { open: boolean; done: number };
+/** done/required e pct contam só as aulas obrigatórias. */
+export type StudentCourse = SchoolCourse & {
+  open: boolean;
+  done: number;
+  required: number;
+  pct: number;
+  complete: boolean;
+  /** data da conclusão registrada (não muda se o curso for editado) */
+  completed_at: string | null;
+};
+
+export type StudentCertificate = { code: string; course_id: number | null; course_title: string; issued_at: string };
+export type StudentTrack = {
+  id: number;
+  title: string;
+  description: string | null;
+  level: string | null;
+  goal: string | null;
+  pct: number;
+  items: { type: "curso" | "modulo" | "aula"; title: string; course_id: number; course_title: string; done: boolean; open: boolean }[];
+};
 
 export type StudentPlan = {
   plan: PlanKey | null;

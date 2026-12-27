@@ -8,18 +8,19 @@ import Cover from "@/components/escola/Cover";
 import PaymentReturn from "@/components/escola/PaymentReturn";
 import CourseRow, { pctOf } from "@/components/escola/StudentCard";
 import { nameOf, StudentPhoto, useStudent } from "@/components/escola/StudentShell";
+import Tracks from "@/components/escola/Tracks";
 import WeekChart from "@/components/escola/WeekChart";
 import type { StudentCourse } from "@/lib/school";
 
 const TABS: { label: string; test: (c: StudentCourse) => boolean }[] = [
   { label: "Todos", test: () => true },
   { label: "Meus cursos", test: (c) => c.open },
-  { label: "Em andamento", test: (c) => c.open && c.done > 0 && c.done < c.lessons },
-  { label: "Concluídos", test: (c) => c.open && pctOf(c) === 100 },
+  { label: "Em andamento", test: (c) => c.open && c.done > 0 && !c.complete },
+  { label: "Concluídos", test: (c) => c.open && c.complete },
 ];
 
 export default function InicioPage() {
-  const { user, courses, plan, last, activity } = useStudent();
+  const { user, courses, plan, last, activity, completions, tracks } = useStudent();
   const router = useRouter();
   const [tab, setTab] = useState(0);
   const [at, setAt] = useState(0);
@@ -28,11 +29,11 @@ export default function InicioPage() {
   const mine = courses.filter((c) => c.open);
   // para continuar: o último aberto primeiro, depois os outros em andamento e os novos
   const todo = mine
-    .filter((c) => c.done < c.lessons)
+    .filter((c) => !c.complete && c.lessons > 0)
     .sort((a, b) => Number(b.id === last) - Number(a.id === last) || Number(b.done > 0) - Number(a.done > 0));
   const now = todo[at % Math.max(1, todo.length)];
-  const finished = mine.filter((c) => pctOf(c) === 100).length;
-  const going = mine.filter((c) => c.done > 0 && c.done < c.lessons).length;
+  const finished = completions.length;
+  const going = mine.filter((c) => c.done > 0 && !c.complete).length;
   const list = courses.filter(TABS[tab].test).sort((a, b) => Number(b.open) - Number(a.open));
   const step = (n: number) => setAt((i) => (i + n + todo.length) % todo.length);
   const arrow = "flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur hover:bg-white/35";
@@ -65,7 +66,7 @@ export default function InicioPage() {
                   <p className="line-clamp-2 text-[20px] font-medium leading-tight md:text-[24px]">{now.title}</p>
                   <div className="mt-3 flex max-w-[300px] items-center gap-3 text-[13px]">
                     <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/35"><span className="block h-full rounded-full bg-white" style={{ width: `${pctOf(now)}%` }} /></span>
-                    {now.done} de {now.lessons}
+                    {pctOf(now)}%
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -79,6 +80,14 @@ export default function InicioPage() {
                 </div>
               </div>
             </div>
+          )}
+
+          {tracks.length > 0 && (
+            <>
+              <h2 className="mt-7 text-[20px]">Trilhas</h2>
+              <Tracks tracks={tracks.slice(0, 2)} />
+              {tracks.length > 2 && <Link href="/aluno/explorar" className="mt-3 inline-block text-[13px] underline underline-offset-4">Ver todas as trilhas</Link>}
+            </>
           )}
 
           <h2 className="mt-7 text-[20px]">Cursos</h2>

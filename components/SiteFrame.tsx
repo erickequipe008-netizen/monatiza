@@ -9,6 +9,7 @@ function isInternal(pathname: string): boolean {
   return (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/certificado/") ||
     pathname === "/aluno" ||
     pathname.startsWith("/aluno/") ||
     pathname === "/app" ||

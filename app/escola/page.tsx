@@ -5,7 +5,7 @@ import { Check, ChevronDown, FileText, Play } from "lucide-react";
 import Audience from "@/components/escola/Audience";
 import Catalog from "@/components/escola/Catalog";
 import Plans from "@/components/escola/Plans";
-import { publicCourses } from "@/lib/schoolServer";
+import { publicCourses, schoolCategories } from "@/lib/schoolServer";
 import { brl, SCHOOL_PLANS, themePhoto } from "@/lib/school";
 import { SITE_URL } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/support";
@@ -49,20 +49,20 @@ const FAQ = [
   },
 ];
 
-/** Cada tema com a sua foto e um exemplo do que aparece nas aulas. */
-const THEMES = [
-  { name: "Negócios", topic: "Vendas e finanças", more: "Gestão, marketing e atendimento", seed: 0 },
-  { name: "Inteligência Artificial", topic: "IA no dia a dia", more: "Textos, pesquisa e automação", seed: 0 },
-  { name: "Tecnologia", topic: "Ferramentas digitais", more: "Dados, segurança e tendências", seed: 0 },
-  { name: "Saúde", topic: "Hábitos e rotina", more: "Bem-estar e mercado do setor", seed: 0 },
-];
+/** Texto do cartão de cada tema enquanto a categoria não tem descrição própria no admin. */
+const TOPICS: Record<string, [string, string]> = {
+  "Negócios": ["Vendas e finanças", "Gestão, marketing e atendimento"],
+  "Inteligência Artificial": ["IA no dia a dia", "Textos, pesquisa e automação"],
+  "Tecnologia": ["Ferramentas digitais", "Dados, segurança e tendências"],
+  "Saúde": ["Hábitos e rotina", "Bem-estar e mercado do setor"],
+};
 
 const h2 = "text-[38px] text-balance md:text-[60px]";
 const wrap = "mx-auto max-w-[1240px] px-5 md:px-8";
 const lead = "text-[17px] leading-relaxed text-[#444746] md:text-[20px]";
 
 export default async function EscolaPage() {
-  const courses = await publicCourses().catch(() => []);
+  const [courses, themes] = await Promise.all([publicCourses().catch(() => []), schoolCategories()]);
   return (
     <main className="bg-white">
       {/* abertura: foto em tela cheia */}
@@ -72,7 +72,7 @@ export default async function EscolaPage() {
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/15 to-black/35 md:hidden" />
         <div className={`${wrap} flex h-full flex-col pb-7 pt-10 md:justify-center md:pb-16 md:pt-0`}>
-          <h1 className="max-w-[12ch] text-[48px] !leading-[0.98] md:text-[92px]">Aprenda o que move os negócios</h1>
+          <h1 className="max-w-[12ch] text-[48px] !leading-[0.98] md:text-[84px]">Aprenda o que move os negócios</h1>
           <p className="mt-5 max-w-[36ch] text-[17px] leading-[1.45] md:mt-7 md:text-[21px]">Aulas em vídeo e PDF da Escola de Negócios da Monatiza, para usar no trabalho e na sua empresa.</p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-9">
             <a href={courses.length ? "#cursos" : "#temas"} className="inline-flex h-12 items-center rounded-full bg-[#1F1F1F] px-7 text-[15px] font-medium text-white transition-colors hover:bg-black md:h-14 md:px-9 md:text-[16px]">Conhecer os cursos</a>
@@ -93,19 +93,26 @@ export default async function EscolaPage() {
       {/* temas */}
       <section id="temas" className="scroll-mt-[110px] py-20 md:py-32">
         <div className={wrap}>
-          <h2 className={`${h2} text-center`}>Quatro temas, uma escola</h2>
+          <h2 className={`${h2} text-center`}>Escolha o que quer aprender</h2>
           <p className={`${lead} mx-auto mt-4 max-w-[52ch] text-center`}>Vender, organizar, usar a tecnologia a favor e cuidar de si. O que faz diferença na vida de quem trabalha.</p>
         </div>
         <ul className="mx-auto mt-10 flex max-w-[1240px] snap-x snap-mandatory gap-4 overflow-x-auto px-5 [scrollbar-width:none] md:mt-14 md:grid md:grid-cols-4 md:gap-5 md:px-8 [&::-webkit-scrollbar]:hidden">
-          {THEMES.map((t) => (
+          {themes.map((t) => (
             <li key={t.name} className="group relative aspect-[3/4.6] w-[74vw] max-w-[320px] shrink-0 snap-center overflow-hidden rounded-[28px] md:w-auto md:max-w-none">
-              <Image src={themePhoto(t.name, t.seed)} alt="" fill sizes="(min-width: 768px) 300px, 74vw" className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+              {t.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={t.image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <Image src={themePhoto(t.name)} alt="" fill sizes="(min-width: 768px) 300px, 74vw" className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+              )}
               <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/5 to-black/20" />
               <h3 className="esc-display absolute inset-x-0 top-0 p-6 text-[30px] text-white">{t.name}</h3>
-              <div className="absolute inset-x-3 bottom-3 rounded-[18px] bg-white px-4 py-3.5">
-                <p className="text-[15px] font-medium">{t.topic}</p>
-                <p className="mt-0.5 text-[13.5px] leading-snug text-[#5F6368]">{t.more}</p>
-              </div>
+              {(t.description || TOPICS[t.name]) && (
+                <div className="absolute inset-x-3 bottom-3 rounded-[18px] bg-white px-4 py-3.5">
+                  {!t.description && <p className="text-[15px] font-medium">{TOPICS[t.name][0]}</p>}
+                  <p className="mt-0.5 line-clamp-4 text-[13.5px] leading-snug text-[#5F6368]">{t.description || TOPICS[t.name][1]}</p>
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -31,6 +31,7 @@ export default function ContaPage() {
       <Section title="Perfil"><Perfil /></Section>
       <Section title="E-mail"><Email /></Section>
       <Section title="Senha"><Senha /></Section>
+      <Historico />
       <Section title="Assinatura"><Plano /></Section>
       <Pagamentos />
       <div className="px-2 py-5">
@@ -249,6 +250,26 @@ function Plano() {
       )}
       <Msg n={note} />
     </div>
+  );
+}
+
+function Historico() {
+  const { completions, certificates } = useStudent();
+  if (!completions.length) return null;
+  return (
+    <Section title="Histórico">
+      <ul className="space-y-3 text-[14px]">
+        {completions.map((c) => {
+          const cert = certificates.find((x) => x.course_title === c.course_title);
+          return (
+            <li key={c.course_title + c.completed_at} className="flex items-baseline justify-between gap-6">
+              <span>{c.course_title}<span className="block text-[14px] text-[#5F6368]">Concluído em {dateBR(c.completed_at)}</span></span>
+              {cert && <Link href={`/certificado/${cert.code}`} target="_blank" className={quiet}>Certificado</Link>}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
   );
 }
 

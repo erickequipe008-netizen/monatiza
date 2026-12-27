@@ -3,17 +3,17 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import type { CourseRow } from "@/lib/coursesClient";
-import { SCHOOL_THEMES } from "@/lib/school";
 
-type Values = { audience: string; category: string; in_plan: boolean; price_cents: number | null };
+type Values = { audience: string; category: string; in_plan: boolean; is_free: boolean; price_cents: number | null };
 
 const box = "h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-[13px] outline-none focus:border-black";
 
 /** Venda do curso na Escola de Negócios: para quem é, tema, plano e preço avulso. */
-export default function CourseSale({ course, save }: { course: CourseRow; save: (v: Values) => Promise<boolean> }) {
+export default function CourseSale({ course, categories, save }: { course: CourseRow; categories: string[]; save: (v: Values) => Promise<boolean> }) {
   const [audience, setAudience] = useState<string>(course.audience || "colunistas");
   const [category, setCategory] = useState(course.category || "");
   const [inPlan, setInPlan] = useState(course.in_plan !== false);
+  const [free, setFree] = useState(course.is_free === true);
   const [price, setPrice] = useState(course.price_cents ? (course.price_cents / 100).toFixed(2).replace(".", ",") : "");
   const [state, setState] = useState<"" | "busy" | "ok" | "price">("");
   const school = audience !== "colunistas";
@@ -25,7 +25,7 @@ export default function CourseSale({ course, save }: { course: CourseRow; save: 
     const n = raw ? Number(raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : raw) : null;
     if (n !== null && !Number.isFinite(n)) return setState("price");
     setState("busy");
-    const ok = await save({ audience, category, in_plan: inPlan, price_cents: n === null ? null : Math.round(n * 100) });
+    const ok = await save({ audience, category, in_plan: inPlan, is_free: free, price_cents: n === null ? null : Math.round(n * 100) });
     setState(ok ? "ok" : "");
   }
 
@@ -43,10 +43,10 @@ export default function CourseSale({ course, save }: { course: CourseRow; save: 
         {school && (
           <>
             <label className="text-[12px] font-semibold text-gray-500">
-              Tema
+              Categoria
               <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${box} mt-1 text-black`}>
-                <option value="">Sem tema</option>
-                {SCHOOL_THEMES.map((t) => (
+                <option value="">Sem categoria</option>
+                {categories.map((t) => (
                   <option key={t}>{t}</option>
                 ))}
               </select>
@@ -60,9 +60,14 @@ export default function CourseSale({ course, save }: { course: CourseRow; save: 
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         {school ? (
-          <label className="flex items-center gap-2 text-[13px] text-gray-700">
-            <input type="checkbox" checked={inPlan} onChange={(e) => setInPlan(e.target.checked)} /> Incluído nos planos da Escola
-          </label>
+          <span className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-gray-700">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={inPlan} onChange={(e) => setInPlan(e.target.checked)} /> Incluído nos planos da Escola
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} /> Gratuito para quem tem conta
+            </label>
+          </span>
         ) : (
           <span />
         )}

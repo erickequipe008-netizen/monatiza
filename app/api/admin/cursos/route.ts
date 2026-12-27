@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { publishIssues, treeOf } from "@/lib/lms";
 import { requireAdmin, isSetupMissing, SETUP_HINT } from "@/lib/adminServer";
 
 export const runtime = "nodejs";
@@ -59,6 +60,13 @@ async function removeFiles(paths: (string | null | undefined)[]) {
   if (own.length) await supabaseAdmin.storage.from(FILES).remove(own);
 }
 
+/** Arquivos dos materiais (as linhas saem junto, por cascade). */
+async function removeMaterials(col: "course_id" | "module_id" | "lesson_id", ids: number[]) {
+  if (!ids.length) return;
+  const { data } = await supabaseAdmin.from("course_materials").select("file_path").in(col, ids);
+  await removeFiles(((data || []) as { file_path: string }[]).map((x) => x.file_path));
+}
+
 /** Troca de lugar com o vizinho (dir -1 = sobe, 1 = desce) dentro do mesmo grupo. */
 async function move(table: "course_modules" | "course_lessons", id: number, dir: number, groupCol: "course_id" | "module_id") {
   const { data: row } = await supabaseAdmin.from(table).select("*").eq("id", id).maybeSingle();
@@ -105,6 +113,7 @@ type Body =
       audience?: string;
       category?: string | null;
       in_plan?: boolean;
+      is_free?: boolean;
       price_cents?: number | null;
     }
   | { action: "publish"; id?: number; published?: boolean; notify?: boolean }
@@ -116,7 +125,7 @@ type Body =
       action: "lesson-create";
       module_id?: number;
       title?: string;
-      kind?: "pdf" | "video" | "youtube";
+      kind?: "pdf" | "video" | "youtube" | "audio";
       file_path?: string;
       file_size?: number;
       youtube_id?: string;
@@ -169,6 +178,7 @@ async function post(req: Request) {
   if (b.action === "create") {
     const title = (b.title || "").trim().slice(0, 160);
     if (!title) return NextResponse.json({ error: "Dê um título ao curso." }, { status: 400 });
+    if (!(b.description || "").trim()) return NextResponse.json({ error: "Escreva uma descrição para o curso." }, { status: 400 });
     const kind = b.kind === "video" || b.kind === "youtube" ? b.kind : "pdf";
     if (kind === "youtube" ? !b.youtube_id : !b.file_path)
       return NextResponse.json({ error: "Falta o arquivo ou o link do curso." }, { status: 400 });
@@ -242,8 +252,8 @@ async function post(req: Request) {
     if (!id || !audience) return fail("Escolha para quem é o curso.", 400);
     const price = b.price_cents == null ? null : Math.round(Number(b.price_cents));
     if (price !== null && (!Number.isFinite(price) || price < 100)) return fail("O preço avulso precisa ser de pelo menos R$ 1,00.", 400);
-    if (audience !== "colunistas" && b.in_plan === false && price === null)
-      return fail("Coloque um preço avulso ou inclua o curso no plano.", 400);
+    if (audience !== "colunistas" && b.in_plan === false && price === null && b.is_free !== true)
+      return fail("Coloque um preço avulso, inclua no plano ou marque como gratuito.", 400);
     const { data: c } = await supabaseAdmin.from("courses").select("*").eq("id", id).maybeSingle();
     if (!c) return fail("Curso não encontrado", 404);
     const patch: Record<string, unknown> = {
@@ -252,6 +262,7 @@ async function post(req: Request) {
       in_plan: b.in_plan !== false,
       price_cents: price,
     };
+    if (b.is_free !== undefined && "is_free" in c) patch.is_free = b.is_free === true;
     // endereço público: criado uma vez e nunca muda (links e Google continuam valendo)
     if (audience !== "colunistas" && !c.slug) {
       const base = clean(c.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "curso";
@@ -273,6 +284,11 @@ async function post(req: Request) {
       const { count } = await supabaseAdmin.from("course_lessons").select("id", { count: "exact", head: true }).eq("course_id", id);
       const { data: own } = await supabaseAdmin.from("courses").select("file_path, youtube_id").eq("id", id).maybeSingle();
       if (!count && !own?.file_path && !own?.youtube_id) return fail("Adicione pelo menos uma aula antes de publicar.", 400);
+    }
+    if (published) {
+      const { data: row } = await supabaseAdmin.from("courses").select("*").eq("id", id).maybeSingle();
+      const issues = row ? await publishIssues(row, await treeOf(id)) : ["Curso não encontrado"];
+      if (issues.length) return NextResponse.json({ error: issues[0], issues }, { status: 409 });
     }
     const { data: c, error } = await supabaseAdmin.from("courses").update({ published }).eq("id", id).select("*").single();
     if (error) return fail(error.message);
@@ -300,7 +316,9 @@ async function post(req: Request) {
   if (b.action === "module-delete") {
     const id = Number(b.id);
     if (!id) return fail("Módulo inválido", 400);
-    const { data: ls } = await supabaseAdmin.from("course_lessons").select("file_path").eq("module_id", id);
+    const { data: ls } = await supabaseAdmin.from("course_lessons").select("id, file_path").eq("module_id", id);
+    await removeMaterials("module_id", [id]);
+    await removeMaterials("lesson_id", (ls || []).map((x) => x.id as number));
     await removeFiles(((ls || []) as { file_path: string | null }[]).map((x) => x.file_path));
     const { error } = await supabaseAdmin.from("course_modules").delete().eq("id", id); // aulas saem junto (cascade)
     return error ? fail(error.message) : NextResponse.json({ ok: true });
@@ -315,7 +333,7 @@ async function post(req: Request) {
     const moduleId = Number(b.module_id);
     const { data: mod } = await supabaseAdmin.from("course_modules").select("course_id").eq("id", moduleId).maybeSingle();
     if (!mod) return fail("Módulo não encontrado", 400);
-    const kind = b.kind === "pdf" || b.kind === "youtube" ? b.kind : "video";
+    const kind = b.kind === "pdf" || b.kind === "youtube" || b.kind === "audio" ? b.kind : "video";
     if (kind === "youtube" ? !b.youtube_id : !b.file_path) return fail("Falta o arquivo ou o link da aula.", 400);
     const position = await nextPosition("course_lessons", "module_id", moduleId);
     const { data, error } = await supabaseAdmin
@@ -347,6 +365,7 @@ async function post(req: Request) {
   if (b.action === "lesson-delete") {
     const id = Number(b.id);
     const { data: l } = await supabaseAdmin.from("course_lessons").select("file_path").eq("id", id).maybeSingle();
+    await removeMaterials("lesson_id", [id]);
     await removeFiles([(l as { file_path?: string | null } | null)?.file_path]);
     const { error } = await supabaseAdmin.from("course_lessons").delete().eq("id", id);
     return error ? fail(error.message) : NextResponse.json({ ok: true });
@@ -368,6 +387,7 @@ async function remove(req: Request) {
   const row = data as { file_path?: string | null; cover_url?: string | null } | null;
   if (row?.file_path && !/^https?:\/\//i.test(row.file_path)) await supabaseAdmin.storage.from(FILES).remove([row.file_path]);
   const { data: ls } = await supabaseAdmin.from("course_lessons").select("file_path").eq("course_id", id);
+  await removeMaterials("course_id", [id]);
   if (ls) await removeFiles((ls as { file_path: string | null }[]).map((x) => x.file_path));
   const cp = coverPath(row?.cover_url);
   if (cp) await supabaseAdmin.storage.from(COVERS).remove([cp]);

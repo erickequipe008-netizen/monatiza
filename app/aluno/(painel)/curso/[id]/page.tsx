@@ -9,7 +9,7 @@ import { useStudent } from "@/components/escola/StudentShell";
 export default function AulaPage({ params }: { params: Promise<{ id: string }> }) {
   const id = Number(use(params).id);
   const router = useRouter();
-  const { courses, reload } = useStudent();
+  const { courses, reload, user } = useStudent();
   const c = courses.find((x) => x.id === id);
 
   if (!c)
@@ -22,6 +22,7 @@ export default function AulaPage({ params }: { params: Promise<{ id: string }> }
   return (
     <CourseViewer
       course={c}
+      studentName={(user.user_metadata?.name as string) || ""}
       onClose={() => {
         reload(); // atualiza a barra de progresso
         router.push("/aluno");

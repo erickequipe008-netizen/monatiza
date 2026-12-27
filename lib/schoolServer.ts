@@ -2,7 +2,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { columnistPlanStatus } from "@/lib/columnistAccess";
-import { type PlanKey, type SchoolCourse, type StudentPlan } from "@/lib/school";
+import { SCHOOL_THEMES, type PlanKey, type SchoolCourse, type StudentPlan } from "@/lib/school";
 
 type Row = Record<string, unknown>;
 
@@ -66,15 +66,17 @@ export function canOpen(c: Row, a: Access): boolean {
   const aud = audienceOf(c);
   if (a.columnist && aud !== "alunos") return true;
   if (a.purchased.has(c.id as number)) return true;
+  if (c.is_free === true && aud !== "colunistas") return true; // gratuito: basta ter conta
   return a.student && aud !== "colunistas" && c.in_plan !== false;
 }
 
 // ── Catálogo ──────────────────────────────────────────────────────
 
+/** Aulas publicadas por curso. */
 export async function lessonCounts(): Promise<Map<number, number>> {
-  const { data } = await supabaseAdmin.from("course_lessons").select("course_id");
+  const { data } = await supabaseAdmin.from("course_lessons").select("*").limit(5000);
   const m = new Map<number, number>();
-  for (const r of (data || []) as { course_id: number }[]) m.set(r.course_id, (m.get(r.course_id) || 0) + 1);
+  for (const r of ((data || []) as { course_id: number; published?: boolean }[]).filter((x) => x.published !== false)) m.set(r.course_id, (m.get(r.course_id) || 0) + 1);
   return m;
 }
 
@@ -90,6 +92,9 @@ export const toPublic = (c: Row, lessons: number): SchoolCourse => ({
   price_cents: (c.price_cents as number) || null,
   lessons: lessons || (c.file_path || c.youtube_id ? 1 : 0),
   created_at: c.created_at as string,
+  is_free: c.is_free === true,
+  level: (c.level as SchoolCourse["level"]) || null,
+  workload_minutes: (c.workload_minutes as number) || null,
 });
 
 /** Cursos publicados para alunos. Sem o SQL 0038, volta vazio. */
@@ -102,6 +107,12 @@ export async function schoolCourseRows(): Promise<Row[]> {
   return ((data || []) as Row[]).filter((c) => c.published !== false);
 }
 
+/** Categorias ativas, na ordem do admin. Sem o SQL 0039, usa as quatro do site. */
+export async function schoolCategories(): Promise<{ name: string; description: string | null; image_url: string | null }[]> {
+  const { data } = await supabaseAdmin.from("course_categories").select("name, description, image_url").eq("active", true).order("position").order("id");
+  return data?.length ? data : SCHOOL_THEMES.map((name) => ({ name, description: null, image_url: null }));
+}
+
 export async function publicCourses(): Promise<SchoolCourse[]> {
   const [rows, counts] = await Promise.all([schoolCourseRows(), lessonCounts()]);
   return rows.map((c) => toPublic(c, counts.get(c.id as number) ?? 0)).filter((c) => c.slug);
@@ -111,15 +122,34 @@ export async function publicCourse(slug: string) {
   const { data } = await supabaseAdmin.from("courses").select("*").eq("slug", slug).maybeSingle();
   const c = data as Row | null;
   if (!c || c.published === false || audienceOf(c) === "colunistas") return null;
-  const [m, l] = await Promise.all([
-    supabaseAdmin.from("course_modules").select("id, title").eq("course_id", c.id).order("position").order("id"),
-    supabaseAdmin.from("course_lessons").select("id, module_id, title, kind").eq("course_id", c.id).order("position").order("id"),
-  ]);
-  const lessons = (l.data || []) as { id: number; module_id: number; title: string; kind: string }[];
-  const modules = ((m.data || []) as { id: number; title: string }[])
-    .map((x) => ({ id: x.id, title: x.title, lessons: lessons.filter((y) => y.module_id === x.id).map(({ id, title, kind }) => ({ id, title, kind })) }))
-    .filter((x) => x.lessons.length > 0);
-  return { course: toPublic(c, lessons.length), modules };
+  const { treeOf, visible } = await import("@/lib/lms");
+  const t = visible(await treeOf(c.id as number));
+  // só títulos e resumos: nada de vídeo, texto ou arquivo da aula
+  const modules = t.modules.map((x) => ({
+    id: x.id,
+    title: x.title,
+    description: x.description || null,
+    lessons: x.lessons.map((y) => ({ id: y.id, title: y.title, kind: y.kind, minutes: y.duration_minutes || null })),
+  }));
+  const { data: ins } = c.instructor_id
+    ? await supabaseAdmin.from("course_instructors").select("name, role, bio, photo_url").eq("id", c.instructor_id).maybeSingle()
+    : { data: null };
+  const s = (k: string) => (c[k] as string) || null;
+  return {
+    course: toPublic(c, modules.reduce((n, x) => n + x.lessons.length, 0)),
+    modules,
+    info: {
+      presentation: s("presentation"),
+      objective: s("objective"),
+      target_audience: s("target_audience"),
+      prerequisites: s("prerequisites"),
+      skills: ((c.skills as string[]) || []).filter(Boolean),
+      certificate: c.certificate_enabled === true,
+      materials: t.materials.length,
+      quizzes: t.quizzes.length,
+    },
+    instructor: ins as { name: string; role: string | null; bio: string | null; photo_url: string | null } | null,
+  };
 }
 
 // ── Pagamentos ────────────────────────────────────────────────────
