@@ -14,7 +14,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Escola de Negócios",
-  description: "Cursos de negócios, inteligência artificial, tecnologia e saúde em vídeo e PDF, com a Monatiza. Veja os temas, as aulas e como funciona.",
+  description: "Cursos de negócios, inteligência artificial, tecnologia e saúde da Monatiza, para usar no trabalho e na sua empresa. Veja os temas, as aulas e como funciona.",
   alternates: { canonical: `${SITE_URL}/escola` },
 };
 
@@ -72,8 +72,8 @@ export default async function EscolaPage() {
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/15 to-black/35 md:hidden" />
         <div className={`${wrap} flex h-full flex-col pb-7 pt-10 md:justify-center md:pb-16 md:pt-0`}>
-          <h1 className="max-w-[12ch] text-[48px] !leading-[0.98] md:text-[84px]">Aprenda o que move os negócios</h1>
-          <p className="mt-5 max-w-[36ch] text-[17px] leading-[1.45] md:mt-7 md:text-[21px]">Aulas em vídeo e PDF da Escola de Negócios da Monatiza, para usar no trabalho e na sua empresa.</p>
+          <h1 className="max-w-[12ch] text-[48px] !leading-[0.98] md:text-[84px]">Leia, aprenda e evolua</h1>
+          <p className="mt-5 max-w-[36ch] text-[17px] leading-[1.45] md:mt-7 md:text-[21px]">Acesse a Escola de Negócios da Monatiza, para usar no trabalho e na sua empresa.</p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-9">
             <a href={courses.length ? "#cursos" : "#temas"} className="inline-flex h-12 items-center rounded-full bg-[#1F1F1F] px-7 text-[15px] font-medium text-white transition-colors hover:bg-black md:h-14 md:px-9 md:text-[16px]">Conhecer os cursos</a>
             <Link href="/aluno/entrar" className="text-[15px] font-medium underline underline-offset-4 md:text-[16px]">Já sou aluno</Link>

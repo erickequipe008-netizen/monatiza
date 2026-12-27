@@ -19,7 +19,7 @@ export default function RecuperarPage() {
   }
 
   return (
-    <AuthCard title="Recuperar senha" footer={<Link href="/aluno/entrar" className="underline underline-offset-4">Voltar para entrar</Link>}>
+    <AuthCard title="Recuperar senha">
       {state === "sent" ? (
         <p className="text-[16px] leading-relaxed text-[#444746]">Se {email} tiver uma conta, o link para criar uma nova senha chega em alguns minutos.</p>
       ) : (
@@ -29,6 +29,7 @@ export default function RecuperarPage() {
           <button disabled={state === "busy"} className={`${primaryBtn} w-full`}>{state === "busy" ? "Enviando" : "Enviar link"}</button>
         </form>
       )}
+      <Link href="/aluno/entrar" className="mt-6 block text-center text-[15px] underline underline-offset-2">Voltar para entrar</Link>
     </AuthCard>
   );
 }

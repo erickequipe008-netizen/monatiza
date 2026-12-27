@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
-import AuthCard, { Field, primaryBtn } from "@/components/escola/AuthCard";
+import AuthCard, { Field, GoogleLogin, primaryBtn } from "@/components/escola/AuthCard";
 import { safeNext } from "@/lib/school";
 
 function Cadastro() {
@@ -45,26 +45,19 @@ function Cadastro() {
     );
 
   return (
-    <AuthCard
-      title="Criar conta"
-      footer={
-        <>
-          Já tem conta na Monatiza?{" "}
-          <Link href={login} className="font-semibold text-[#1F1F1F] underline underline-offset-4">Entrar</Link>
-        </>
-      }
-    >
+    <AuthCard title="Criar conta" subtitle="Preencha seus dados para começar">
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Nome" autoComplete="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
-        <Field label="E-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label="Senha" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field label="Nome" autoComplete="name" placeholder="Digite seu nome" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label="E-mail" type="email" autoComplete="email" placeholder="Digite seu e-mail" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label="Senha" type="password" autoComplete="new-password" placeholder="Pelo menos 6 caracteres" required value={password} onChange={(e) => setPassword(e.target.value)} />
         {err && <p role="alert" className="text-[15px] text-[#B3261E]">{err}</p>}
         <button disabled={busy} className={`${primaryBtn} w-full`}>{busy ? "Criando conta" : "Criar conta"}</button>
-        <p className="text-[13px] leading-relaxed text-[#5F6368]">
-          Ao criar a conta você aceita os <Link href="/termos" className="underline">termos de uso</Link> e a{" "}
-          <Link href="/privacy" className="underline">política de privacidade</Link>.
-        </p>
       </form>
+      <GoogleLogin next={next} label="Continuar com Google" />
+      <p className="mt-5 text-center text-[13px] leading-relaxed text-[#5B6065]">Ao criar a conta você aceita os termos de uso e a política de privacidade.</p>
+      <p className="mt-4 text-center text-[16px]">
+        Já tem conta na Monatiza? <Link href={login} className="font-semibold underline underline-offset-2">Entrar</Link>
+      </p>
     </AuthCard>
   );
 }

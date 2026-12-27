@@ -54,6 +54,7 @@ export default function CourseViewer({
   unlockLabel = "Escolher um plano",
   preview = false,
   studentName = "",
+  startLesson,
 }: {
   course: Pick<CourseRow, "id" | "title">;
   onClose: () => void;
@@ -62,6 +63,8 @@ export default function CourseViewer({
   unlockLabel?: string;
   preview?: boolean;
   studentName?: string;
+  /** abre direto nesta aula */
+  startLesson?: number;
 }) {
   const [t, setT] = useState<Tree | null>(null);
   const [done, setDone] = useState<number[]>([]);
@@ -166,7 +169,8 @@ export default function CourseViewer({
       setProg(p);
       // de onde parou: a última aula aberta, se não terminou; senão, a próxima da sequência
       const id = (tree.last && !seen.includes(tree.last) && all.some((l) => l.id === tree.last) ? tree.last : null) ?? p.nextLesson ?? all[0]?.id;
-      if (p.complete && !preview) setCur({ type: "fim" });
+      if (startLesson && all.some((l) => l.id === startLesson)) go({ type: "aula", id: startLesson }, tree);
+      else if (p.complete && !preview) setCur({ type: "fim" });
       else if (id) go({ type: "aula", id }, tree);
     })();
     return () => {

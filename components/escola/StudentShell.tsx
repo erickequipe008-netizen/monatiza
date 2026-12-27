@@ -3,13 +3,14 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, House, LogOut, UserRound, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, Compass, House, LogOut, Menu, Route, ShoppingCart, Undo2, UserRound, X, type LucideIcon } from "lucide-react";
+import { Logo } from "@/components/escola/AuthCard";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 import type { StudentCertificate, StudentCourse, StudentPlan, StudentTrack } from "@/lib/school";
 
 export type Payment = { id: number; kind: string; description: string | null; amount_cents: number | null; refunded_at: string | null; created_at: string };
-type Data = { plan: StudentPlan; courses: StudentCourse[]; last: number | null; activity: string[]; payments: Payment[]; tracks: StudentTrack[]; certificates: StudentCertificate[]; completions: { course_title: string; completed_at: string }[] };
+type Data = { plan: StudentPlan; courses: StudentCourse[]; last: number | null; payments: Payment[]; tracks: StudentTrack[]; certificates: StudentCertificate[]; completions: { course_title: string; completed_at: string }[] };
 type Ctx = Data & { user: User; reload: () => Promise<void>; refreshUser: () => Promise<void> };
 
 const StudentCtx = createContext<Ctx | null>(null);
@@ -39,8 +40,10 @@ export const nameOf = (u: User) => ((u.user_metadata?.name || u.user_metadata?.f
 export function StudentPhoto({ user, size }: { user: User; size: number }) {
   const src = user.user_metadata?.avatar_url as string | undefined;
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+    <span className="block shrink-0 overflow-hidden rounded-full bg-[#F2F2F0]" style={{ width: size, height: size }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" referrerPolicy="no-referrer" className="block !h-full !w-full !max-w-none object-cover object-[50%_20%]" />
+    </span>
   ) : (
     <span
       aria-hidden
@@ -54,8 +57,13 @@ export function StudentPhoto({ user, size }: { user: User; size: number }) {
 
 const NAV: { href: string; label: string; Icon: LucideIcon }[] = [
   { href: "/aluno", label: "Início", Icon: House },
-  { href: "/aluno/explorar", label: "Explorar", Icon: Compass },
-  { href: "/aluno/conta", label: "Conta", Icon: UserRound },
+  { href: "/aluno/cursos", label: "Meus cursos", Icon: BookOpen },
+  { href: "/aluno/explorar", label: "Explorar cursos", Icon: Compass },
+  { href: "/aluno/trilhas", label: "Trilhas", Icon: Route },
+  { href: "/aluno/certificados", label: "Certificados", Icon: Award },
+  { href: "/aluno/compras", label: "Minhas compras", Icon: ShoppingCart },
+  { href: "/aluno/reembolsos", label: "Reembolsos", Icon: Undo2 },
+  { href: "/aluno/conta", label: "Minha conta", Icon: UserRound },
 ];
 
 export async function leaveSchool() {
@@ -69,6 +77,8 @@ export default function StudentShell({ children }: { children: React.ReactNode }
   const [user, setUser] = useState<User | null>(null);
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState("");
+  const [side, setSide] = useState(true); // computador: menu aberto ou recolhido
+  const [drawer, setDrawer] = useState(false); // celular
 
   const reload = useCallback(async () => {
     const { ok, json } = await schoolApi<Data>("/api/escola/painel");
@@ -108,46 +118,40 @@ export default function StudentShell({ children }: { children: React.ReactNode }
 
   return (
     <StudentCtx.Provider value={{ ...data, user, reload, refreshUser }}>
-      <div className="mx-auto max-w-[1240px] md:p-6">
-        <div className="min-h-screen bg-white md:flex md:min-h-[calc(100vh-48px)] md:gap-8 md:rounded-[22px] md:p-4">
-          {/* barra lateral (computador) */}
-          <nav className="sticky top-6 hidden h-[calc(100vh-80px)] max-h-[680px] w-[64px] shrink-0 flex-col items-center rounded-[24px] bg-[#F0F4F9] py-5 md:flex">
-            <Link href="/aluno" aria-label="Escola de Negócios" className="esc-display text-[22px]">EN</Link>
-            <div className="mt-7 flex flex-col gap-2">
-              {NAV.map(({ href, label, Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-label={label}
-                  title={label}
-                  aria-current={pathname === href ? "page" : undefined}
-                  className={`flex size-11 items-center justify-center rounded-full ${pathname === href ? "bg-[#D3E3FD] text-[#0B57D0]" : "text-[#444746] hover:bg-[#E1E8F0]"}`}
-                >
-                  <Icon size={19} strokeWidth={pathname === href ? 2.4 : 1.9} />
-                </Link>
-              ))}
-            </div>
-            <button onClick={leaveSchool} aria-label="Sair" title="Sair" className="mt-auto flex size-11 items-center justify-center rounded-full text-[#444746] hover:bg-[#E1E8F0]">
-              <LogOut size={19} strokeWidth={1.9} />
-            </button>
-          </nav>
-          <main className="esc-panel min-w-0 flex-1 px-5 pb-24 pt-6 md:px-0 md:pb-6 md:pr-5 md:pt-4">{children}</main>
-        </div>
+      <header className="sticky top-0 z-40 flex h-[68px] items-center gap-5 border-b border-[#DFE1E3] bg-white px-4 md:px-6">
+        <button
+          onClick={() => (window.innerWidth < 1024 ? setDrawer(true) : setSide(!side))}
+          aria-label="Menu"
+          className="rounded-md p-1.5 hover:bg-[#F5F5F4]"
+        >
+          <Menu size={22} />
+        </button>
+        <Logo />
+        <Link href="/aluno/explorar" className="ml-auto hidden h-11 items-center rounded-md bg-[#0F0F0F] px-5 text-[15px] font-semibold text-white hover:bg-[#33363A] sm:inline-flex">Explorar cursos</Link>
+        <Link href="/aluno/conta" aria-label="Minha conta" className="max-sm:ml-auto"><StudentPhoto user={user} size={38} /></Link>
+      </header>
+      <div className="flex">
+        {drawer && <button aria-label="Fechar menu" onClick={() => setDrawer(false)} className="fixed inset-0 z-50 bg-black/45 lg:hidden" />}
+        <nav
+          aria-label="Painel do aluno"
+          className={`fixed inset-y-0 left-0 z-50 w-[300px] max-w-[86vw] overflow-y-auto border-r border-[#DFE1E3] bg-white p-3 transition-transform duration-200 motion-reduce:transition-none lg:sticky lg:top-[68px] lg:z-0 lg:h-[calc(100vh-68px)] lg:shrink-0 lg:transition-none ${drawer ? "" : "max-lg:invisible max-lg:-translate-x-full"} ${side ? "" : "lg:hidden"}`}
+        >
+          <div className="mb-3 flex items-center justify-between px-2 pt-1 lg:hidden">
+            <Logo />
+            <button aria-label="Fechar" onClick={() => setDrawer(false)} className="rounded-md p-1.5 hover:bg-[#F5F5F4]"><X size={22} /></button>
+          </div>
+          {NAV.map(({ href, label, Icon }) => {
+            const on = pathname === href || (href === "/aluno/cursos" && pathname.startsWith("/aluno/curso/")) || (href === "/aluno/trilhas" && pathname.startsWith("/aluno/trilha/"));
+            return (
+              <Link key={href} href={href} onClick={() => setDrawer(false)} aria-current={on ? "page" : undefined} className={`flex min-h-[54px] items-center gap-4 rounded-md px-3 text-[16px] leading-tight ${on ? "bg-[#F5F5F4] font-medium" : "hover:bg-[#F9F9F8]"}`}>
+                <Icon size={22} strokeWidth={1.6} className="shrink-0" /> {label}
+              </Link>
+            );
+          })}
+          <button onClick={leaveSchool} className="flex min-h-[54px] w-full items-center gap-4 rounded-md px-3 text-left text-[16px] hover:bg-[#F9F9F8]"><LogOut size={22} strokeWidth={1.6} /> Sair</button>
+        </nav>
+        <main className="esc-panel min-h-[calc(100vh-68px)] min-w-0 flex-1 px-4 py-6 md:px-7">{children}</main>
       </div>
-      {/* barra de baixo (celular) */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[#E1E3E1] bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-        {NAV.map(({ href, label, Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={pathname === href ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11.5px] ${pathname === href ? "font-semibold text-[#0B57D0]" : "text-[#444746]"}`}
-          >
-            <Icon size={19} strokeWidth={pathname === href ? 2.4 : 1.9} />
-            {label}
-          </Link>
-        ))}
-      </nav>
     </StudentCtx.Provider>
   );
 }

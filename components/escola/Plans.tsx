@@ -7,7 +7,7 @@ import { Check } from "lucide-react";
 import { brl, SCHOOL_PLANS, type PlanKey } from "@/lib/school";
 
 const { mensal, anual } = SCHOOL_PLANS;
-const COMMON = ["Todos os cursos incluídos no plano", "Material em PDF para baixar", "Cursos novos assim que são publicados"];
+const COMMON = ["Todos os cursos incluídos no plano", "Materiais para baixar", "Cursos novos assim que são publicados"];
 const DETAILS: Record<PlanKey, { note: string; lines: string[] }> = {
   anual: {
     note: `${brl(anual.charge)} em um pagamento. Você economiza ${brl(mensal.charge * 12 - anual.charge)} no ano.`,

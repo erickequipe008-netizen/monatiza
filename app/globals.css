@@ -347,6 +347,7 @@ body {
 /* ───────── Escola de Negócios ───────── */
 .escola { --curso-ok: #a8c7fa; }
 .escola h1, .escola h2, .escola .esc-display { font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; }
+.escola .esc-panel h1, .escola .esc-panel h2 { letter-spacing: -0.015em; line-height: 1.2; }
 /* conta do aluno: campos menores que os do login */
 .escola .esc-panel input:not([type="radio"]):not([type="checkbox"]) { height: 40px; font-size: 14px; }
 @media (max-width: 767px) { .escola .esc-panel input:not([type="radio"]):not([type="checkbox"]) { font-size: 16px; } }
@@ -360,3 +361,6 @@ body {
     .esc-celular { animation: esc-levanta linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
   }
 }
+/* recorte da foto de perfil dentro do painel do aluno */
+.escola .pro-gradient { background: #ffffff !important; color: #0f0f0f !important; box-shadow: none !important; }
+.escola input[type="range"] { accent-color: #ffffff; }

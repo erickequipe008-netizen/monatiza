@@ -40,7 +40,8 @@ function CallbackInner() {
         .eq("user_id", uid)
         .maybeSingle();
 
-      const dest = prof ? next : `/painel/boas-vindas?next=${encodeURIComponent(next)}`;
+      const school = /^\/aluno(\/|\?|$)/.test(next);
+      const dest = prof || school ? next : `/painel/boas-vindas?next=${encodeURIComponent(next)}`;
       window.location.replace(dest);
     }
 

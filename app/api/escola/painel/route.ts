@@ -15,12 +15,10 @@ export async function GET(req: Request) {
   if (!user) return NextResponse.json({ error: "Entre na sua conta." }, { status: 401 });
   const mine = (t: string, cols: string) => supabaseAdmin.from(t).select(cols).eq("user_id", user.id);
 
-  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
-  const [access, rows, done, recent, pays, ends, certs, enrolls, tracks, items] = await Promise.all([
+  const [access, rows, done, pays, ends, certs, enrolls, tracks, items] = await Promise.all([
     getAccess(user.id),
     schoolCourseRows(),
     doneOf(user.id),
-    mine("lesson_progress", "completed_at").gte("completed_at", weekAgo).limit(1000),
     mine("student_payments", "id, kind, description, amount_cents, refunded_at, created_at").order("created_at", { ascending: false }).limit(24),
     mine("course_completions", "course_id, course_title, completed_at").order("completed_at", { ascending: false }),
     mine("course_certificates", "code, course_id, course_title, issued_at").order("issued_at", { ascending: false }),
@@ -89,7 +87,6 @@ export async function GET(req: Request) {
     plan: planOf(access.sub),
     courses,
     last: ((enrolls.data || [])[0] as unknown as { course_id: number } | undefined)?.course_id ?? null,
-    activity: ((recent.data || []) as unknown as { completed_at: string }[]).map((r) => r.completed_at),
     payments: pays.data || [],
     completions: ended,
     certificates: certs.data || [],

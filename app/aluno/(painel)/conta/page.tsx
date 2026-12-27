@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { uploadMedia } from "@/lib/premium/upload";
 import { Field, primaryBtn as big } from "@/components/escola/AuthCard";
+import ImageAdjuster from "@/components/premium/ImageAdjuster";
 import PaymentReturn from "@/components/escola/PaymentReturn";
 import { leaveSchool, nameOf, schoolApi, StudentPhoto, useStudent } from "@/components/escola/StudentShell";
 import { brl, dateBR, SCHOOL_PLANS } from "@/lib/school";
@@ -27,13 +28,11 @@ export default function ContaPage() {
   return (
     <>
       <PaymentReturn />
-      <h1 className="mb-4 text-[26px] md:pt-3">Conta</h1>
+      <h1 className="mb-5 text-[24px]">Minha conta</h1>
       <Section title="Perfil"><Perfil /></Section>
       <Section title="E-mail"><Email /></Section>
       <Section title="Senha"><Senha /></Section>
-      <Historico />
       <Section title="Assinatura"><Plano /></Section>
-      <Pagamentos />
       <div className="px-2 py-5">
         <button
           onClick={leaveSchool}
@@ -51,6 +50,7 @@ function Perfil() {
   const [name, setName] = useState(nameOf(user));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<Note>(null);
+  const [crop, setCrop] = useState<File | null>(null);
   const file = useRef<HTMLInputElement>(null);
 
   async function save(data: Record<string, string>, text: string) {
@@ -61,21 +61,27 @@ function Perfil() {
     setNote(error ? { ok: false, text: "Não foi possível salvar. Tente de novo." } : { ok: true, text });
   }
 
-  async function photo(f?: File) {
+  function choose(f?: File) {
     if (file.current) file.current.value = "";
     if (!f) return;
     if (!f.type.startsWith("image/")) return setNote({ ok: false, text: "Escolha uma imagem." });
-    if (f.size > 5 * 1024 * 1024) return setNote({ ok: false, text: "Escolha uma imagem de até 5 MB." });
+    if (f.size > 15 * 1024 * 1024) return setNote({ ok: false, text: "Escolha uma imagem de até 15 MB." });
+    setNote(null);
+    setCrop(f);
+  }
+  /** Envia a foto já enquadrada pelo aluno. */
+  async function photo(blob: Blob) {
     setBusy(true);
-    const { url } = await uploadMedia(f, "avatars");
-    if (!url) {
-      setBusy(false);
-      return setNote({ ok: false, text: "Não foi possível enviar a foto. Tente de novo." });
-    }
-    await save({ avatar_url: url }, "Foto atualizada.");
+    const { url } = await uploadMedia(new File([blob], "perfil.jpg", { type: "image/jpeg" }), "avatars");
+    if (url) await save({ avatar_url: url }, "Foto atualizada.");
+    else setNote({ ok: false, text: "Não foi possível enviar a foto. Tente de novo." });
+    setBusy(false);
+    setCrop(null);
   }
 
   return (
+    <>
+    {crop && <ImageAdjuster file={crop} outW={512} outH={512} round busy={busy} onCancel={() => setCrop(null)} onDone={photo} />}
     <form
       className="space-y-5"
       onSubmit={(e) => {
@@ -84,14 +90,15 @@ function Perfil() {
       }}
     >
       <div className="flex items-center gap-5">
-        <StudentPhoto user={user} size={52} />
+        <StudentPhoto user={user} size={72} />
         <button type="button" disabled={busy} onClick={() => file.current?.click()} className={quiet}>Trocar foto</button>
-        <input ref={file} type="file" accept="image/*" aria-label="Foto de perfil" className="hidden" onChange={(e) => photo(e.target.files?.[0])} />
+        <input ref={file} type="file" accept="image/*" aria-label="Foto de perfil" className="hidden" onChange={(e) => choose(e.target.files?.[0])} />
       </div>
       <Field label="Nome" autoComplete="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
       <button disabled={busy} className={primaryBtn}>Salvar nome</button>
       <Msg n={note} />
     </form>
+    </>
   );
 }
 
@@ -250,48 +257,5 @@ function Plano() {
       )}
       <Msg n={note} />
     </div>
-  );
-}
-
-function Historico() {
-  const { completions, certificates } = useStudent();
-  if (!completions.length) return null;
-  return (
-    <Section title="Histórico">
-      <ul className="space-y-3 text-[14px]">
-        {completions.map((c) => {
-          const cert = certificates.find((x) => x.course_title === c.course_title);
-          return (
-            <li key={c.course_title + c.completed_at} className="flex items-baseline justify-between gap-6">
-              <span>{c.course_title}<span className="block text-[14px] text-[#5F6368]">Concluído em {dateBR(c.completed_at)}</span></span>
-              {cert && <Link href={`/certificado/${cert.code}`} target="_blank" className={quiet}>Certificado</Link>}
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
-  );
-}
-
-function Pagamentos() {
-  const { payments } = useStudent();
-  if (!payments.length) return null;
-  return (
-    <Section title="Pagamentos">
-      <ul className="space-y-3 text-[14px]">
-        {payments.map((p) => (
-          <li key={p.id} className="flex items-baseline justify-between gap-6">
-            <span>
-              {p.description}
-              <span className="block text-[14px] text-[#5F6368]">{dateBR(p.created_at)}</span>
-            </span>
-            <span className="shrink-0 text-right tabular-nums">
-              {brl(p.amount_cents || 0)}
-              {p.refunded_at && <span className="block text-[14px] text-[#5F6368]">Devolvido</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Section>
   );
 }

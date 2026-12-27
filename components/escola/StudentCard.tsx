@@ -1,52 +1,33 @@
 import Link from "next/link";
-import { Check, Layers } from "lucide-react";
-import { Thumb } from "@/components/escola/Cover";
-import { plural, type StudentCourse } from "@/lib/school";
+import { ArrowUpRight } from "lucide-react";
+import Cover from "@/components/escola/Cover";
+import type { StudentCourse } from "@/lib/school";
 
-export const pctOf = (c: StudentCourse) => c.pct;
-export const courseHref = (c: StudentCourse) => (c.open || !c.slug ? `/aluno/curso/${c.id}` : `/escola/${c.slug}`);
+export const cardGrid = "grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-[repeat(auto-fill,minmax(210px,230px))]";
 
-/** Linha de curso: capa, nome, aulas, situação e botão. */
-export default function CourseRow({ c }: { c: StudentCourse }) {
-  const pct = pctOf(c);
-  const state = c.open ? (c.complete ? "Concluído" : pct ? `${pct}%` : "") : "";
+/** Cartão de curso: capa inteira, categoria, nome e o botão. */
+export default function CourseCard({ c }: { c: StudentCourse }) {
+  const btn = "mt-auto flex h-9 w-full items-center justify-center gap-2 rounded-md text-[14.5px] font-semibold transition-colors";
   return (
-    <Link
-      href={courseHref(c)}
-      className="group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[#F0F4F9]"
-    >
-      <Thumb c={c} className="h-11 w-11" />
-      <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-[14.5px] font-medium leading-snug">{c.title}</span>
-        <span className="mt-0.5 block truncate text-[13px] text-[#5F6368]">
-          <span className="hidden md:inline">{c.category}</span>
-          <span className="md:hidden">{plural(c.lessons, "aula", "aulas")}{pct && pct < 100 ? `, ${pct}%` : ""}</span>
-        </span>
-      </span>
-      <span className="hidden w-[78px] items-center gap-1.5 text-[13px] text-[#5F6368] md:flex">
-        <Layers size={14} /> {plural(c.lessons, "aula", "aulas")}
-      </span>
-      <span className="hidden w-[90px] items-center gap-1.5 text-[13px] md:flex">
-        {c.complete && <Check size={14} strokeWidth={3} />} {state}
-      </span>
-      <span className={`inline-flex h-8 w-[84px] shrink-0 items-center justify-center rounded-full text-[13px] font-medium ${c.open ? "bg-[#1F1F1F] text-white" : "bg-[#F0F4F9] group-hover:bg-white"}`}>
-        {c.open ? (pct && pct < 100 ? "Continuar" : "Abrir") : "Conhecer"}
+    <Link href={c.open || !c.slug ? `/aluno/curso/${c.id}` : `/escola/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#B9BDC1] bg-white">
+      <Cover c={c} className="aspect-square w-full" />
+      <span className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <span className="text-[14px] text-[#6B7075]">{c.category || "Curso online"}</span>
+        <span className="mt-1 line-clamp-3 text-[16px] font-semibold leading-snug sm:text-[18px]">{c.title}</span>
+        {c.open && (c.pct > 0 || c.complete) ? (
+          <span className="mb-4 mt-3 flex items-center gap-2.5 text-[13px] text-[#5B6065]">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E7E7E4]"><span className="block h-full bg-[#0F0F0F]" style={{ width: `${c.pct}%` }} /></span>
+            {c.pct}%
+          </span>
+        ) : (
+          <span className="h-4 shrink-0 sm:h-6" />
+        )}
+        {c.open ? <span className={`${btn} bg-[#0F0F0F] text-white group-hover:bg-[#33363A]`}>Acessar <ArrowUpRight size={17} /></span> : <span className={`${btn} border border-[#C9CCD0] group-hover:border-[#0F0F0F]`}>Mostrar detalhes</span>}
       </span>
     </Link>
   );
 }
 
-/** Anel de progresso. */
-export function Ring({ pct, size = 42 }: { pct: number; size?: number }) {
-  const r = 21;
-  const len = 2 * Math.PI * r;
-  return (
-    <span className="relative inline-flex shrink-0 items-center justify-center text-[11px] font-semibold" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#E1E3E1" strokeWidth="3.5" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#0B57D0" strokeWidth="3.5" strokeLinecap={pct ? "round" : "butt"} strokeDasharray={`${(len * pct) / 100} ${len}`} />
-      </svg>
-      {pct}%
-    </span>
-  );
-}
+export const CourseGrid = ({ list }: { list: StudentCourse[] }) => (
+  <ul className={cardGrid}>{list.map((c) => <li key={c.id}><CourseCard c={c} /></li>)}</ul>
+);

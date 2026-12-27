@@ -26,7 +26,7 @@ function Assinar() {
   }
 
   const error = err && <p role="alert" className="mt-4 text-[15px] text-[#B3261E]">{err}</p>;
-  const h1 = "text-[28px] md:text-[32px]";
+  const h1 = "text-[26px]";
 
   if (sp.get("curso")) {
     if (!course || (!course.price_cents && !course.open))
@@ -44,7 +44,7 @@ function Assinar() {
         </>
       );
     return (
-      <div className="mx-auto max-w-[460px] md:pt-8">
+      <div className="mx-auto max-w-[460px]">
         <div className="grid grid-cols-[120px_1fr] items-center gap-6">
           <Cover c={course} />
           <div>
@@ -75,7 +75,7 @@ function Assinar() {
   ];
 
   return (
-    <div className="mx-auto max-w-[460px] md:pt-8">
+    <div className="mx-auto max-w-[460px]">
       <h1 className={h1}>{plan.active ? "Mudar para o anual" : "Escolha seu plano"}</h1>
       <div className="mt-7 space-y-3" role="radiogroup" aria-label="Plano">
         {options
@@ -83,9 +83,9 @@ function Assinar() {
           .map((o) => (
             <label
               key={o.key}
-              className={`flex cursor-pointer gap-4 rounded-2xl border-2 p-5 ${choice === o.key ? "border-[#1F1F1F] bg-[#F0F4F9]" : "border-[#E1E3E1]"}`}
+              className={`flex cursor-pointer gap-4 rounded-xl border-2 p-5 ${choice === o.key ? "border-[#1F1F1F] bg-[#F5F5F4]" : "border-[#E1E3E1]"}`}
             >
-              <input type="radio" name="plano" checked={choice === o.key} onChange={() => setChoice(o.key)} className="mt-1.5 h-4 w-4 accent-[#0B57D0]" />
+              <input type="radio" name="plano" checked={choice === o.key} onChange={() => setChoice(o.key)} className="mt-1.5 h-4 w-4 accent-[#0F0F0F]" />
               <span>
                 <span className="block text-[17px] font-semibold">{SCHOOL_PLANS[o.key].name}</span>
                 <span className="mt-1 block esc-display text-[21px]">{o.price}</span>
