@@ -39,7 +39,7 @@ function Cadastro() {
   if (sent)
     return (
       <AuthCard title="Confirme seu e-mail">
-        <p className="text-[16px] leading-relaxed text-[#55555D]">Enviamos um link para {email}. Abra o link e depois entre com a sua senha.</p>
+        <p className="text-[16px] leading-relaxed text-[#444746]">Enviamos um link para {email}. Abra o link e depois entre com a sua senha.</p>
         <Link href={login} className={`${primaryBtn} mt-6 w-full`}>Entrar</Link>
       </AuthCard>
     );
@@ -50,7 +50,7 @@ function Cadastro() {
       footer={
         <>
           Já tem conta na Monatiza?{" "}
-          <Link href={login} className="font-semibold text-[#000000] underline underline-offset-4">Entrar</Link>
+          <Link href={login} className="font-semibold text-[#1F1F1F] underline underline-offset-4">Entrar</Link>
         </>
       }
     >
@@ -60,7 +60,7 @@ function Cadastro() {
         <Field label="Senha" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         {err && <p role="alert" className="text-[15px] text-[#B3261E]">{err}</p>}
         <button disabled={busy} className={`${primaryBtn} w-full`}>{busy ? "Criando conta" : "Criar conta"}</button>
-        <p className="text-[13px] leading-relaxed text-[#66666E]">
+        <p className="text-[13px] leading-relaxed text-[#5F6368]">
           Ao criar a conta você aceita os <Link href="/termos" className="underline">termos de uso</Link> e a{" "}
           <Link href="/privacy" className="underline">política de privacidade</Link>.
         </p>

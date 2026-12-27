@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Check, ChevronDown, FileText, Play } from "lucide-react";
+import Audience from "@/components/escola/Audience";
 import Catalog from "@/components/escola/Catalog";
-import { StudentDrawing } from "@/components/escola/Drawings";
 import Plans from "@/components/escola/Plans";
-import { PanelPreview, PhonePreview, samplesOf } from "@/components/escola/Preview";
-import Themes from "@/components/escola/Themes";
 import { publicCourses } from "@/lib/schoolServer";
-import { brl, SCHOOL_PLANS } from "@/lib/school";
+import { brl, SCHOOL_PLANS, themePhoto } from "@/lib/school";
 import { SITE_URL } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/support";
 
@@ -49,160 +49,126 @@ const FAQ = [
   },
 ];
 
-const STEPS = [
-  { title: "Crie sua conta", text: "Você precisa só de nome, e-mail e senha. Quem já tem conta na Monatiza usa a mesma." },
-  { title: "Escolha por onde começar", text: "Veja os cursos por tema e confira a lista de aulas de cada um antes de decidir." },
-  { title: "Assista e acompanhe", text: "Marque as aulas concluídas e retome do ponto certo, no celular ou no computador." },
+/** Cada tema com a sua foto e um exemplo do que aparece nas aulas. */
+const THEMES = [
+  { name: "Negócios", topic: "Vendas e finanças", more: "Gestão, marketing e atendimento", seed: 0 },
+  { name: "Inteligência Artificial", topic: "IA no dia a dia", more: "Textos, pesquisa e automação", seed: 0 },
+  { name: "Tecnologia", topic: "Ferramentas digitais", more: "Dados, segurança e tendências", seed: 0 },
+  { name: "Saúde", topic: "Hábitos e rotina", more: "Bem-estar e mercado do setor", seed: 0 },
 ];
 
-const AUDIENCE = [
-  { title: "Quem tem um negócio", text: "Dono de loja, prestador de serviço ou autônomo que resolve tudo e quer método para vender e se organizar." },
-  { title: "Quem está começando", text: "Quem tem uma ideia e quer entender custos, clientes e ferramentas antes de investir." },
-  { title: "Quem trabalha em empresa", text: "Profissional que quer usar tecnologia e IA para render mais e assumir novas funções." },
-  { title: "Quem gosta de aprender", text: "Leitor que acompanha o noticiário e quer ir além da manchete, com calma e em profundidade." },
-];
-
-const INCLUDED = [
-  { title: "Aulas em vídeo", text: "Divididas por módulos, para assistir em ordem ou ir direto ao que interessa." },
-  { title: "Material em PDF", text: "Apostilas e guias para ler na tela ou baixar." },
-  { title: "Progresso salvo", text: "Cada aula concluída fica registrada na sua conta." },
-  { title: "Cursos novos", text: "O que entrar no plano enquanto ele estiver ativo já fica liberado para você." },
-];
-
-const h2 = "text-[36px] text-balance md:text-[56px]";
-const wrap = "mx-auto max-w-[1200px] px-5 md:px-8";
+const h2 = "text-[38px] text-balance md:text-[60px]";
+const wrap = "mx-auto max-w-[1240px] px-5 md:px-8";
+const lead = "text-[17px] leading-relaxed text-[#444746] md:text-[20px]";
 
 export default async function EscolaPage() {
   const courses = await publicCourses().catch(() => []);
-  const samples = samplesOf(courses);
   return (
     <main className="bg-white">
-      {/* abertura */}
-      <section className="overflow-hidden bg-black text-white">
-        <div className={`${wrap} pt-14 text-center md:pt-24`}>
-          <h1 className="mx-auto max-w-[17ch] text-[42px] text-balance md:text-[82px]">Aprenda negócios com quem acompanha o mercado todo dia</h1>
-          <p className="mx-auto mt-6 max-w-[58ch] text-[17px] leading-[1.55] text-white/80 md:text-[20px]">
-            A Escola de Negócios da Monatiza reúne aulas em vídeo e material em PDF sobre negócios, inteligência artificial, tecnologia e saúde, em linguagem direta.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-            <a href={courses.length ? "#cursos" : "#temas"} className="inline-flex h-[52px] items-center rounded-xl bg-white px-8 text-[16px] font-semibold text-black transition-colors hover:bg-[#DCDCE2]">
-              Conhecer os cursos
-            </a>
-            <Link href="/aluno/entrar" className="text-[16px] font-medium underline underline-offset-4">Já sou aluno</Link>
+      {/* abertura: foto em tela cheia */}
+      <section className="relative isolate bg-[#173A4A] h-[calc(100svh-108px)] min-h-[640px] overflow-hidden text-white md:h-[calc(100vh-128px)] md:max-h-[920px]">
+        <div className="absolute inset-0 -z-10 md:left-[34%] md:[mask-image:linear-gradient(to_right,transparent,#000_42%)]">
+          <Image src="/escola/abertura.jpg" alt="Mulher de perfil, de olhos fechados, com a cidade ao entardecer ao fundo" fill priority sizes="(min-width: 768px) 66vw, 100vw" className="object-cover object-[62%_30%] md:object-[50%_33%]" />
+        </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/15 to-black/35 md:hidden" />
+        <div className={`${wrap} flex h-full flex-col pb-7 pt-10 md:justify-center md:pb-16 md:pt-0`}>
+          <h1 className="max-w-[12ch] text-[48px] !leading-[0.98] md:text-[92px]">Aprenda o que move os negócios</h1>
+          <p className="mt-5 max-w-[36ch] text-[17px] leading-[1.45] md:mt-7 md:text-[21px]">Aulas em vídeo e PDF da Escola de Negócios da Monatiza, para usar no trabalho e na sua empresa.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-9">
+            <a href={courses.length ? "#cursos" : "#temas"} className="inline-flex h-12 items-center rounded-full bg-[#1F1F1F] px-7 text-[15px] font-medium text-white transition-colors hover:bg-black md:h-14 md:px-9 md:text-[16px]">Conhecer os cursos</a>
+            <Link href="/aluno/entrar" className="text-[15px] font-medium underline underline-offset-4 md:text-[16px]">Já sou aluno</Link>
           </div>
-          <div className="relative mx-auto mt-14 max-w-[1040px] text-left md:mt-20">
-            <PanelPreview samples={samples} className="esc-tilt -mb-5 max-md:w-[165%] md:-mb-14" />
-            <PhonePreview sample={samples[0]} className="esc-slide absolute -bottom-16 right-0 w-[36%] max-w-[230px] md:-right-10 md:w-[21%]" />
+          {/* cartão da aula sobre a foto */}
+          <div aria-hidden className="mt-auto flex w-full max-w-[380px] items-center gap-4 self-center rounded-[22px] bg-white p-4 text-[#1F1F1F] md:absolute md:bottom-12 md:right-[max(32px,calc(50vw-588px))] md:mt-0">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]"><Play size={18} fill="currentColor" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium">Continue de onde parou</span>
+              <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[#E1E3E1]"><span className="block h-full w-3/5 rounded-full bg-[#0B57D0]" /></span>
+            </span>
+            <span className="text-[14px] text-[#5F6368]">60%</span>
           </div>
         </div>
       </section>
 
       {/* temas */}
-      <section id="temas" className="scroll-mt-[120px] bg-[#F0F0F3] py-16 md:py-28">
+      <section id="temas" className="scroll-mt-[110px] py-20 md:py-32">
         <div className={wrap}>
-          <h2 className={h2}>O que você vai aprender</h2>
-          <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-[#55555D] md:text-[19px]">
-            Quatro temas que se encontram no dia a dia de quem trabalha: vender, organizar, usar a tecnologia a favor e cuidar de si.
-          </p>
-          <Themes />
+          <h2 className={`${h2} text-center`}>Quatro temas, uma escola</h2>
+          <p className={`${lead} mx-auto mt-4 max-w-[52ch] text-center`}>Vender, organizar, usar a tecnologia a favor e cuidar de si. O que faz diferença na vida de quem trabalha.</p>
         </div>
-      </section>
-
-      {courses.length > 0 && <div className={wrap}><Catalog courses={courses} /></div>}
-
-      {/* como funciona */}
-      <section className="bg-[#F0F0F3] py-16 md:py-28">
-        <div className={`${wrap} grid items-center gap-12 md:grid-cols-[1fr_1.05fr] md:gap-20`}>
-          <div className="flex items-end justify-center overflow-hidden rounded-[28px] bg-black pt-12 md:h-[600px]">
-            <PhonePreview sample={samples[1]} className="-mb-24 w-[62%] max-w-[300px]" />
-          </div>
-          <div>
-            <h2 className={h2}>Do cadastro à primeira aula em poucos minutos</h2>
-            <ol className="mt-9 space-y-7">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="grid grid-cols-[44px_1fr] gap-4">
-                  <span className="esc-display flex h-11 w-11 items-center justify-center rounded-full bg-black text-[20px] text-white">{i + 1}</span>
-                  <div>
-                    <h3 className="text-[19px] font-semibold">{s.title}</h3>
-                    <p className="mt-1 max-w-[48ch] text-[16px] leading-relaxed text-[#55555D]">{s.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* para quem é */}
-      <section className="py-16 md:py-28">
-        <div className={`${wrap} grid gap-10 md:grid-cols-[1fr_1.5fr] md:gap-20`}>
-          <h2 className={h2}>Para quem é a Escola</h2>
-          <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
-            {AUDIENCE.map((x) => (
-              <div key={x.title}>
-                <dt className="text-[19px] font-semibold">{x.title}</dt>
-                <dd className="mt-1.5 text-[16px] leading-relaxed text-[#55555D]">{x.text}</dd>
+        <ul className="mx-auto mt-10 flex max-w-[1240px] snap-x snap-mandatory gap-4 overflow-x-auto px-5 [scrollbar-width:none] md:mt-14 md:grid md:grid-cols-4 md:gap-5 md:px-8 [&::-webkit-scrollbar]:hidden">
+          {THEMES.map((t) => (
+            <li key={t.name} className="group relative aspect-[3/4.6] w-[74vw] max-w-[320px] shrink-0 snap-center overflow-hidden rounded-[28px] md:w-auto md:max-w-none">
+              <Image src={themePhoto(t.name, t.seed)} alt="" fill sizes="(min-width: 768px) 300px, 74vw" className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/5 to-black/20" />
+              <h3 className="esc-display absolute inset-x-0 top-0 p-6 text-[30px] text-white">{t.name}</h3>
+              <div className="absolute inset-x-3 bottom-3 rounded-[18px] bg-white px-4 py-3.5">
+                <p className="text-[15px] font-medium">{t.topic}</p>
+                <p className="mt-0.5 text-[13.5px] leading-snug text-[#5F6368]">{t.more}</p>
               </div>
-            ))}
-          </dl>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* a escola no celular */}
+      <section className="relative isolate overflow-hidden bg-black pt-20 text-center text-white md:pt-32">
+        <div className={wrap}>
+          <h2 className={h2}>A aula vai com você</h2>
+          <p className="mx-auto mt-4 max-w-[46ch] text-[17px] leading-relaxed text-white/75 md:text-[20px]">Comece no computador e termine no celular. Seu progresso fica salvo na conta.</p>
+          <Link href="/aluno/cadastro" className="mt-8 inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-medium text-[#1F1F1F] transition-colors hover:bg-[#E1E3E1]">Criar conta</Link>
+        </div>
+        <div className="esc-luz absolute inset-x-0 bottom-0 -z-10 mx-auto h-[70%] max-w-[1100px] opacity-55 blur-[90px]" />
+        <div aria-hidden className="esc-celular mx-auto mt-14 w-[82%] max-w-[420px] md:mt-20">
+          <div className="-mb-24 rounded-[54px] border-[3px] border-white/25 bg-[#0E0E0F] p-3 text-left">
+            <div className="overflow-hidden rounded-[42px] bg-[#131314]">
+              <div className="relative aspect-[4/3]">
+                <Image src={themePhoto("Negócios", 3)} alt="" fill sizes="420px" className="object-cover" />
+                <span className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-white text-[#1F1F1F]"><Play size={24} fill="currentColor" /></span>
+              </div>
+              <div className="p-6">
+                <p className="text-[21px] font-medium">Finanças para começar</p>
+                <p className="mt-1 text-[14px] text-white/60">Aula 2 de 5</p>
+                <ul className="mt-5 space-y-2 pb-16 text-[15px]">
+                  {[["Por onde começar", Check], ["Separando as contas", Play], ["Planilha de caixa", FileText], ["Preço de venda", Play]].map(([t, Icon], i) => {
+                    const I = Icon as typeof Play;
+                    return (
+                      <li key={String(t)} className={`flex items-center gap-3.5 rounded-2xl px-4 py-3.5 ${i === 1 ? "bg-white/12" : "text-white/70"}`}><I size={17} /> {String(t)}</li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* incluído */}
-      <section className="overflow-hidden bg-black text-white">
-        <div className={`${wrap} grid gap-12 pt-16 md:grid-cols-[1.2fr_1fr] md:gap-16 md:pt-28`}>
-          <div className="md:pb-28">
-            <h2 className={h2}>Tudo o que vem junto</h2>
-            <dl className="mt-9 grid gap-x-12 gap-y-8 sm:grid-cols-2">
-              {INCLUDED.map((x) => (
-                <div key={x.title}>
-                  <dt className="text-[19px] font-semibold">{x.title}</dt>
-                  <dd className="mt-1.5 text-[16px] leading-relaxed text-white/75">{x.text}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="flex items-end justify-center rounded-t-[28px] bg-white pt-10">
-            <StudentDrawing className="w-[86%] max-w-[430px]" />
-          </div>
-        </div>
-      </section>
+      {courses.length > 0 && <Catalog courses={courses} />}
 
-      {/* quem faz */}
-      <section className="py-16 md:py-28">
-        <div className={`${wrap} grid gap-8 md:grid-cols-[1fr_1.5fr] md:gap-20`}>
-          <h2 className={h2}>Quem está por trás</h2>
-          <div className="space-y-4 text-[17px] leading-relaxed text-[#55555D] md:text-[19px]">
-            <p>A Monatiza é um portal brasileiro de notícias sobre negócios, inteligência artificial, tecnologia e economia.</p>
-            <p>A Escola leva esse mesmo olhar para as aulas: o assunto explicado desde o começo, com contexto e exemplos do mercado brasileiro.</p>
-            <Link href="/about" className="inline-block font-medium text-black underline underline-offset-4">Conheça a equipe da Monatiza</Link>
-          </div>
-        </div>
+      <section className={`bg-white ${courses.length ? "pb-20 md:pb-32" : "py-20 md:py-32"}`}>
+        <div className={wrap}><Audience /></div>
       </section>
 
       {/* planos */}
-      <section id="planos" className="scroll-mt-[120px] bg-[#F0F0F3] py-16 md:py-28">
-        <div className={`${wrap} max-w-[960px]`}>
-          <h2 className={`${h2} text-center`}>Comece quando quiser</h2>
-          <p className="mx-auto mb-9 mt-4 max-w-[52ch] text-center text-[17px] leading-relaxed text-[#55555D]">Os dois planos dão acesso às mesmas aulas. Muda só a forma de pagar.</p>
+      <section id="planos" className="scroll-mt-[110px] pb-20 md:pb-32">
+        <div className={wrap}>
+          <h2 className={`${h2} mb-9 text-center md:mb-14`}>Um plano, a escola inteira</h2>
           <Plans />
         </div>
       </section>
 
-      <section className="py-16 md:py-28">
-        <div className={`${wrap} grid gap-8 md:grid-cols-[1fr_1.7fr] md:gap-16`}>
-          <h2 className={h2}>Perguntas frequentes</h2>
-          <div className="space-y-2.5">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group rounded-2xl bg-[#F4F4F6] px-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <span aria-hidden className="text-[24px] font-normal leading-none group-open:rotate-45">+</span>
-                </summary>
-                <p className="max-w-[62ch] pb-5 text-[16px] leading-relaxed text-[#55555D]">{f.a}</p>
-              </details>
-            ))}
-          </div>
+      <section className="pb-20 md:pb-32">
+        <div className={`${wrap} !max-w-[860px]`}>
+          <h2 className={`${h2} mb-8 text-center md:mb-12`}>Perguntas frequentes</h2>
+          {FAQ.map((f) => (
+            <details key={f.q} className="group border-b border-[#E1E3E1]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] font-medium [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <ChevronDown size={20} className="shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="max-w-[66ch] pb-6 text-[16px] leading-relaxed text-[#444746]">{f.a}</p>
+            </details>
+          ))}
         </div>
       </section>
     </main>

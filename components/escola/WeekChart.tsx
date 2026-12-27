@@ -23,17 +23,17 @@ export default function WeekChart({ dates }: { dates: string[] }) {
         const y = B - (t / top) * (B - T);
         return (
           <g key={t}>
-            <line x1={L} x2={R} y1={y} y2={y} stroke="#EDEDF1" />
-            <text x={4} y={y + 4} fontSize="12" fill="#66666E">{t}</text>
+            <line x1={L} x2={R} y1={y} y2={y} stroke="#E1E3E1" />
+            <text x={4} y={y + 4} fontSize="12" fill="#5F6368">{t}</text>
           </g>
         );
       })}
-      <path d={line} fill="none" stroke="#000" strokeWidth="2.5" />
+      <path d={line} fill="none" stroke="#0B57D0" strokeWidth="2.5" />
       {pts.map((p, i) => (
         <g key={i}>
-          <circle cx={p.x} cy={p.y} r="5" fill="#000" stroke="#fff" strokeWidth="2" />
+          <circle cx={p.x} cy={p.y} r="5" fill="#0B57D0" stroke="#fff" strokeWidth="2" />
           {p.n > 0 && <text x={p.x} y={p.y - 12} fontSize="13" fontWeight="700" textAnchor="middle">{p.n}</text>}
-          <text x={p.x} y={199} fontSize="12" fill="#66666E" textAnchor="middle">{p.name}</text>
+          <text x={p.x} y={199} fontSize="12" fill="#5F6368" textAnchor="middle">{p.name}</text>
         </g>
       ))}
     </svg>

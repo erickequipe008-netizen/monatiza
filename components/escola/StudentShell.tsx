@@ -44,7 +44,7 @@ export function StudentPhoto({ user, size }: { user: User; size: number }) {
   ) : (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-full bg-black font-bold text-white"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#1F1F1F] font-bold text-white"
       style={{ width: size, height: size, fontSize: size * 0.42 }}
     >
       {nameOf(user).charAt(0).toUpperCase()}
@@ -94,11 +94,11 @@ export default function StudentShell({ children }: { children: React.ReactNode }
 
   if (!user || !data)
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center text-[16px] text-[#55555D]">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center text-[16px] text-[#444746]">
         {err ? (
           <>
             <p role="alert">{err}</p>
-            <button onClick={reload} className="font-semibold text-[#000000] underline underline-offset-4">Tentar de novo</button>
+            <button onClick={reload} className="font-semibold text-[#1F1F1F] underline underline-offset-4">Tentar de novo</button>
           </>
         ) : (
           <p>Carregando</p>
@@ -111,8 +111,8 @@ export default function StudentShell({ children }: { children: React.ReactNode }
       <div className="mx-auto max-w-[1240px] md:p-6">
         <div className="min-h-screen bg-white md:flex md:min-h-[calc(100vh-48px)] md:gap-8 md:rounded-[22px] md:p-4">
           {/* barra lateral (computador) */}
-          <nav className="sticky top-6 hidden h-[calc(100vh-80px)] max-h-[680px] w-[64px] shrink-0 flex-col items-center rounded-[18px] bg-black py-5 text-white md:flex">
-            <Link href="/aluno" aria-label="Escola de Negócios" className="esc-display text-[26px]">EN</Link>
+          <nav className="sticky top-6 hidden h-[calc(100vh-80px)] max-h-[680px] w-[64px] shrink-0 flex-col items-center rounded-[24px] bg-[#F0F4F9] py-5 md:flex">
+            <Link href="/aluno" aria-label="Escola de Negócios" className="esc-display text-[22px]">EN</Link>
             <div className="mt-7 flex flex-col gap-2">
               {NAV.map(({ href, label, Icon }) => (
                 <Link
@@ -121,27 +121,27 @@ export default function StudentShell({ children }: { children: React.ReactNode }
                   aria-label={label}
                   title={label}
                   aria-current={pathname === href ? "page" : undefined}
-                  className={`flex size-11 items-center justify-center rounded-xl ${pathname === href ? "bg-white font-semibold text-black" : "text-white/75 hover:text-white"}`}
+                  className={`flex size-11 items-center justify-center rounded-full ${pathname === href ? "bg-[#D3E3FD] text-[#0B57D0]" : "text-[#444746] hover:bg-[#E1E8F0]"}`}
                 >
                   <Icon size={19} strokeWidth={pathname === href ? 2.4 : 1.9} />
                 </Link>
               ))}
             </div>
-            <button onClick={leaveSchool} aria-label="Sair" title="Sair" className="mt-auto flex size-11 items-center justify-center text-white/75 hover:text-white">
+            <button onClick={leaveSchool} aria-label="Sair" title="Sair" className="mt-auto flex size-11 items-center justify-center rounded-full text-[#444746] hover:bg-[#E1E8F0]">
               <LogOut size={19} strokeWidth={1.9} />
             </button>
           </nav>
-          <main className="esc-panel min-w-0 flex-1 px-5 pb-32 pt-6 md:px-0 md:pb-6 md:pr-5 md:pt-4">{children}</main>
+          <main className="esc-panel min-w-0 flex-1 px-5 pb-24 pt-6 md:px-0 md:pb-6 md:pr-5 md:pt-4">{children}</main>
         </div>
       </div>
       {/* barra de baixo (celular) */}
-      <nav className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex rounded-[18px] bg-black p-1.5 text-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[#E1E3E1] bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         {NAV.map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
             aria-current={pathname === href ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] ${pathname === href ? "bg-white font-semibold text-black" : "text-white/75"}`}
+            className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11.5px] ${pathname === href ? "font-semibold text-[#0B57D0]" : "text-[#444746]"}`}
           >
             <Icon size={19} strokeWidth={pathname === href ? 2.4 : 1.9} />
             {label}

@@ -20,7 +20,7 @@ function Explorar() {
     <div className="max-w-[760px] md:pt-3">
       <h1 className="text-[26px]">Explorar</h1>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar curso" aria-label="Buscar curso" className={`${inputCls} !h-10 !rounded-lg !px-3 !text-[14px] md:max-w-[320px]`} />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar curso" aria-label="Buscar curso" className={`${inputCls} !h-10 !px-3.5 !text-[14px] md:max-w-[320px]`} />
         <ThemeFilter courses={courses} value={theme} onChange={setTheme} />
       </div>
       {shown.length ? (
@@ -30,7 +30,7 @@ function Explorar() {
           ))}
         </ul>
       ) : (
-        <p className="mt-8 text-[16px] text-[#55555D]">{courses.length ? "Nenhum curso encontrado. Tente outra palavra ou outro tema." : "Os primeiros cursos ainda não foram publicados."}</p>
+        <p className="mt-8 text-[16px] text-[#444746]">{courses.length ? "Nenhum curso encontrado. Tente outra palavra ou outro tema." : "Os primeiros cursos ainda não foram publicados."}</p>
       )}
     </div>
   );

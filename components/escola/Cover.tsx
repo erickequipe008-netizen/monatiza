@@ -1,36 +1,23 @@
-import ThemeArt from "@/components/escola/ThemeArt";
-import { themeColor, type SchoolCourse } from "@/lib/school";
+import Image from "next/image";
+import { themePhoto, type SchoolCourse } from "@/lib/school";
 
-type C = Pick<SchoolCourse, "id" | "title" | "cover_url" | "category">;
+type C = Pick<SchoolCourse, "id" | "cover_url" | "category">;
 
-/** Capa do curso: a imagem enviada ou uma arte única, desenhada a partir do tema. */
-export default function Cover({ c, className = "" }: { c: C; className?: string }) {
-  if (c.cover_url)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={c.cover_url} alt="" loading="lazy" className={`aspect-square w-full rounded-2xl object-cover ${className}`} />;
-  const { bg, fg } = themeColor(c.category);
+/** Capa do curso: a imagem enviada no admin ou uma foto do tema. */
+export default function Cover({ c, className = "", sizes = "(min-width: 768px) 300px, 50vw" }: { c: C; className?: string; sizes?: string }) {
   return (
-    <div
-      aria-hidden
-      className={`flex aspect-square w-full flex-col overflow-hidden rounded-2xl ${className}`}
-      style={{ background: bg, color: fg, containerType: "inline-size" }}
-    >
-      <span className="esc-display line-clamp-3 p-[8%] pb-[5%]" style={{ fontSize: "clamp(13px, 11cqi, 48px)" }}>
-        {c.title}
-      </span>
-      <ThemeArt theme={c.category} seed={c.id} className="min-h-0 w-full flex-1" />
-    </div>
+    <span className={`relative block overflow-hidden bg-[#F0F4F9] ${className || "aspect-square w-full rounded-[24px]"}`}>
+      {c.cover_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={c.cover_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <Image src={themePhoto(c.category, c.id)} alt="" fill sizes={sizes} className="object-cover" />
+      )}
+    </span>
   );
 }
 
 /** Capa pequena das listas. */
-export function Thumb({ c, className = "h-14 w-14" }: { c: C; className?: string }) {
-  if (c.cover_url)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={c.cover_url} alt="" loading="lazy" className={`shrink-0 rounded-xl object-cover ${className}`} />;
-  return (
-    <span className={`shrink-0 overflow-hidden rounded-xl ${className}`} style={{ background: themeColor(c.category).bg }}>
-      <ThemeArt theme={c.category} seed={c.id} className="h-full w-full" />
-    </span>
-  );
-}
+export const Thumb = ({ c, className = "h-12 w-12" }: { c: C; className?: string }) => (
+  <Cover c={c} sizes="96px" className={`shrink-0 rounded-xl ${className}`} />
+);

@@ -21,7 +21,7 @@ export default function RecuperarPage() {
   return (
     <AuthCard title="Recuperar senha" footer={<Link href="/aluno/entrar" className="underline underline-offset-4">Voltar para entrar</Link>}>
       {state === "sent" ? (
-        <p className="text-[16px] leading-relaxed text-[#55555D]">Se {email} tiver uma conta, o link para criar uma nova senha chega em alguns minutos.</p>
+        <p className="text-[16px] leading-relaxed text-[#444746]">Se {email} tiver uma conta, o link para criar uma nova senha chega em alguns minutos.</p>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <Field label="E-mail da conta" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

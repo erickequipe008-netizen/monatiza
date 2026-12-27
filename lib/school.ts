@@ -11,15 +11,18 @@ export const SCHOOL_PLANS = {
 
 export const SCHOOL_THEMES = ["Negócios", "Inteligência Artificial", "Tecnologia", "Saúde"] as const;
 
-/** Tons de cada tema: fundo, texto, traço da arte e destaque. */
-export const THEME_COLORS: Record<string, { bg: string; fg: string; ink: string; spot: string }> = {
-  "Negócios": { bg: "#E9E9ED", fg: "#000000", ink: "#000000", spot: "#A5A5AE" },
-  "Inteligência Artificial": { bg: "#000000", fg: "#FFFFFF", ink: "#FFFFFF", spot: "#8B8B95" },
-  "Tecnologia": { bg: "#CFCFD6", fg: "#000000", ink: "#000000", spot: "#FFFFFF" },
-  "Saúde": { bg: "#26262B", fg: "#FFFFFF", ink: "#D7D7DD", spot: "#FFFFFF" },
+/** Fotos de cada tema em /public/escola (nome do arquivo e quantas existem). */
+const THEME_PHOTOS: Record<string, [string, number]> = {
+  "Negócios": ["negocios", 4],
+  "Inteligência Artificial": ["ia", 3],
+  "Tecnologia": ["tecnologia", 3],
+  "Saúde": ["saude", 3],
 };
-export const themeColor = (c?: string | null) =>
-  THEME_COLORS[c || ""] ?? { bg: "#F4F4F6", fg: "#000000", ink: "#26262B", spot: "#A5A5AE" };
+/** Foto do tema. A semente (id do curso) mantém sempre a mesma foto no mesmo curso. */
+export function themePhoto(theme?: string | null, seed = 0): string {
+  const [name, n] = THEME_PHOTOS[theme || ""] ?? ["", 0];
+  return n ? `/escola/${name}-${(seed % n) + 1}.jpg` : "/escola/estudo.jpg";
+}
 
 export const brl = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\u00a0/g, " ");

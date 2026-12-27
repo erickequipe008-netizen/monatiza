@@ -49,7 +49,7 @@ function Assinar() {
           <Cover c={course} />
           <div>
             <h1 className="text-[34px]">{course.title}</h1>
-            <p className="mt-2 text-[16px] text-[#55555D]">Pagamento único, no cartão ou Pix</p>
+            <p className="mt-2 text-[16px] text-[#444746]">Pagamento único, no cartão ou Pix</p>
           </div>
         </div>
         <button disabled={busy} onClick={() => pay({ course_id: course.id })} className={`${primaryBtn} mt-8 w-full`}>
@@ -83,18 +83,18 @@ function Assinar() {
           .map((o) => (
             <label
               key={o.key}
-              className={`flex cursor-pointer gap-4 rounded-2xl border-2 p-5 ${choice === o.key ? "border-[#000000] bg-[#F4F4F6]" : "border-[#E8E8EC]"}`}
+              className={`flex cursor-pointer gap-4 rounded-2xl border-2 p-5 ${choice === o.key ? "border-[#1F1F1F] bg-[#F0F4F9]" : "border-[#E1E3E1]"}`}
             >
-              <input type="radio" name="plano" checked={choice === o.key} onChange={() => setChoice(o.key)} className="mt-1.5 h-4 w-4 accent-black" />
+              <input type="radio" name="plano" checked={choice === o.key} onChange={() => setChoice(o.key)} className="mt-1.5 h-4 w-4 accent-[#0B57D0]" />
               <span>
                 <span className="block text-[17px] font-semibold">{SCHOOL_PLANS[o.key].name}</span>
                 <span className="mt-1 block esc-display text-[21px]">{o.price}</span>
-                <span className="mt-1 block text-[15px] leading-snug text-[#55555D]">{o.note}</span>
+                <span className="mt-1 block text-[15px] leading-snug text-[#444746]">{o.note}</span>
               </span>
             </label>
           ))}
       </div>
-      {plan.active && <p className="mt-4 text-[15px] text-[#55555D]">A cobrança mensal é encerrada assim que o anual for pago.</p>}
+      {plan.active && <p className="mt-4 text-[15px] text-[#444746]">A cobrança mensal é encerrada assim que o anual for pago.</p>}
       <button disabled={busy} onClick={() => pay({ plan: choice })} className={`${primaryBtn} mt-6 w-full`}>
         {busy ? "Abrindo pagamento" : `Pagar ${brl(SCHOOL_PLANS[choice].charge)}`}
       </button>

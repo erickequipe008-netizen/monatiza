@@ -10,13 +10,13 @@ import { leaveSchool, nameOf, schoolApi, StudentPhoto, useStudent } from "@/comp
 import { brl, dateBR, SCHOOL_PLANS } from "@/lib/school";
 
 type Note = { ok: boolean; text: string } | null;
-const Msg = ({ n }: { n: Note }) => (n ? <p role="status" className={`text-[13.5px] ${n.ok ? "text-[#000000]" : "text-[#B3261E]"}`}>{n.text}</p> : null);
-const primaryBtn = `${big} !h-9 !rounded-lg !px-4 !text-[13.5px]`;
+const Msg = ({ n }: { n: Note }) => (n ? <p role="status" className={`text-[13.5px] ${n.ok ? "text-[#1F1F1F]" : "text-[#B3261E]"}`}>{n.text}</p> : null);
+const primaryBtn = `${big} !h-9 !px-4 !text-[13.5px]`;
 const quiet = "text-[13.5px] font-medium underline underline-offset-4 disabled:opacity-50";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid max-w-[760px] gap-3 border-t border-[#EDEDF1] py-6 md:grid-cols-[180px_1fr] md:gap-8">
+    <section className="grid max-w-[760px] gap-3 border-t border-[#E1E3E1] py-6 md:grid-cols-[180px_1fr] md:gap-8">
       <h2 className="text-[17px]">{title}</h2>
       <div className="max-w-[380px]">{children}</div>
     </section>
@@ -208,7 +208,7 @@ function Plano() {
     return (
       <div className="space-y-1.5">
         <p className="text-[15px] font-semibold">Anual</p>
-        <p className="text-[14px] text-[#55555D]">Vale até {until}. Não renova sozinho.</p>
+        <p className="text-[14px] text-[#444746]">Vale até {until}. Não renova sozinho.</p>
       </div>
     );
 
@@ -216,12 +216,12 @@ function Plano() {
     <div className="space-y-5">
       <div className="space-y-1.5">
         <p className="text-[15px] font-semibold">Mensal, {brl(SCHOOL_PLANS.mensal.charge)}</p>
-        <p className="text-[14px] text-[#55555D]">
+        <p className="text-[14px] text-[#444746]">
           {late ? "O último pagamento não foi aprovado. Troque o cartão para voltar às aulas." : plan.canceling ? `Cancelado. Você tem acesso até ${until}.` : `Próxima cobrança em ${until}.`}
         </p>
       </div>
       {asking ? (
-        <div className="rounded-2xl bg-[#F4F4F6] p-5">
+        <div className="rounded-2xl bg-[#F0F4F9] p-5">
           <p className="text-[14px] leading-snug">{late ? "Cancelar o plano agora?" : `Cancelar o plano? Suas aulas continuam abertas até ${until} e não haverá nova cobrança.`}</p>
           <div className="mt-4 flex flex-wrap items-center gap-6">
             <button disabled={busy} onClick={() => act("cancelar")} className={`${primaryBtn} !bg-[#B3261E]`}>{busy ? "Cancelando" : "Cancelar plano"}</button>
@@ -262,11 +262,11 @@ function Pagamentos() {
           <li key={p.id} className="flex items-baseline justify-between gap-6">
             <span>
               {p.description}
-              <span className="block text-[14px] text-[#66666E]">{dateBR(p.created_at)}</span>
+              <span className="block text-[14px] text-[#5F6368]">{dateBR(p.created_at)}</span>
             </span>
             <span className="shrink-0 text-right tabular-nums">
               {brl(p.amount_cents || 0)}
-              {p.refunded_at && <span className="block text-[14px] text-[#66666E]">Devolvido</span>}
+              {p.refunded_at && <span className="block text-[14px] text-[#5F6368]">Devolvido</span>}
             </span>
           </li>
         ))}

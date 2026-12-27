@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AlunoLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${schoolFont} min-h-screen bg-[#F0F0F3] text-[#000000]`}>{children}</div>;
+  return <div className={`${schoolFont} min-h-screen bg-[#FFFFFF] text-[#1F1F1F]`}>{children}</div>;
 }
