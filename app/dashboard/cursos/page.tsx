@@ -192,8 +192,7 @@ export default function CursosPage() {
       ) : courses.length === 0 ? (
         <div className="mx-auto flex h-[60vh] max-w-md flex-col items-center justify-center px-6 text-center">
           <GraduationCap size={40} className="text-white/30" />
-          <p className="mt-4 text-[18px] font-semibold">Os cursos chegam em breve</p>
-          <p className="mt-1 text-[14px] text-white/55">Quando a Redação publicar um material, ele aparece aqui e você recebe um aviso.</p>
+          <p className="mt-4 text-[16px] font-semibold text-white/70">Nenhum curso ainda</p>
         </div>
       ) : (
         <>
@@ -237,9 +236,7 @@ export default function CursosPage() {
                 className="flex items-center gap-3 rounded-md bg-white/[0.08] px-4 py-3 text-[14px] text-white/85 transition hover:bg-white/[0.12]"
               >
                 <Lock size={17} className="shrink-0 text-[#E0263B]" />
-                <span>
-                  Os cursos são liberados para colunistas com plano ativo. <b className="text-white">Escolher um plano →</b>
-                </span>
+                <b className="text-white">Escolher um plano →</b>
               </a>
             </div>
           )}
@@ -325,23 +322,7 @@ export default function CursosPage() {
                 {detail.file_size ? <span>· {formatSize(detail.file_size)}</span> : null}
                 <span>· Publicado em {dateLabel(detail.created_at)}</span>
               </div>
-              <p className="mt-4 text-[15px] leading-relaxed text-white/85">
-                {detail.description ||
-                  (isFull(detail)
-                    ? "Curso completo da Redação Monatiza, com aulas em vídeo e materiais em PDF."
-                    : detail.kind === "pdf"
-                    ? "Material de estudo da Redação Monatiza. Baixe o PDF e consulte sempre que for escrever."
-                    : "Aula em vídeo da Redação Monatiza. Assista quando quiser, quantas vezes precisar.")}
-              </p>
-              <p className="mt-3 text-[13px] text-white/45">
-                {!unlocked
-                  ? "Disponível para colunistas com plano ativo."
-                  : isFull(detail)
-                    ? "As aulas abrem aqui mesmo, na ordem dos módulos. Seu progresso fica salvo."
-                    : detail.kind === "pdf"
-                    ? "O arquivo é baixado no seu aparelho."
-                    : "O vídeo abre aqui mesmo, em tela cheia se preferir."}
-              </p>
+              {detail.description && <p className="mt-4 text-[15px] leading-relaxed text-white/85">{detail.description}</p>}
               <div className="mt-6">
                 {actionButton(detail, true)}
               </div>

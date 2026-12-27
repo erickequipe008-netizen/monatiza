@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, MessageSquareWarning, CheckCircle2, Megaphone } from "lucide-react";
-import { useColumnistMessages, KIND_LABEL, formatMsgDate } from "@/lib/columnistMessages";
-
-const ICON = { rejeicao: MessageSquareWarning, aprovacao: CheckCircle2, comunicado: Megaphone } as const;
+import { Bell, Megaphone, Trash2, X } from "lucide-react";
+import { useColumnistMessages, KIND_LABEL, timeAgoMsg } from "@/lib/columnistMessages";
+import { NOTICE_ICON, NOTICE_TINT } from "@/components/journalist/NoticesBox";
 
 // Links soltos no texto do aviso viram clicáveis.
 function Linkify({ text }: { text: string }) {
@@ -14,7 +13,7 @@ function Linkify({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         /^https?:\/\//.test(p) ? (
-          <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="text-[#E0263B] underline underline-offset-2 break-all">
+          <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 break-all">
             {p}
           </a>
         ) : (
@@ -25,65 +24,83 @@ function Linkify({ text }: { text: string }) {
   );
 }
 
+/** Central de notificações do colunista: histórico compacto, abrir, apagar e limpar tudo. */
 export default function AvisosPage() {
-  const { messages, loading, wasUnread, markAllSeen } = useColumnistMessages(100);
+  const { visible, loading, wasUnread, markAllSeen, remove, clearAll } = useColumnistMessages(100);
+  const [open, setOpen] = useState<number | null>(null);
 
-  // abrir a aba conta como "lido" (o destaque some na próxima visita)
+  // abrir a aba conta como visto; o ponto de "nova" continua nesta visita
   useEffect(() => {
-    if (!loading) markAllSeen();
-  }, [loading, markAllSeen]);
+    if (loading) return;
+    markAllSeen();
+    const id = Number(window.location.hash.replace("#aviso-", ""));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (id) setOpen(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
 
   return (
-    <main className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-10">
-      <div className="mb-6">
+    <main className="max-w-2xl mx-auto px-4 md:px-6 py-8 md:py-10">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <h1 className="text-[26px] md:text-[30px] font-semibold tracking-tight">Avisos</h1>
-        <p className="mt-1 text-[15px] text-[#55565c]">
-          Retorno da Redação sobre suas matérias e comunicados para os colunistas.
-        </p>
+        {visible.length > 0 && (
+          <button
+            onClick={() => confirm("Apagar todas as notificações?") && clearAll()}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-[#55565c] hover:bg-black/[0.05] hover:text-[#1b1b1d]"
+          >
+            <Trash2 size={14} /> Limpar tudo
+          </button>
+        )}
       </div>
 
       {loading ? (
         <p className="text-sm text-[#8a8b91]">Carregando…</p>
-      ) : messages.length === 0 ? (
-        <div className="rounded-3xl bg-white p-10 text-center">
-          <Bell size={32} className="mx-auto mb-3 text-[#c9c9cc]" />
-          <p className="font-semibold">Nenhum aviso por enquanto.</p>
-          <p className="mt-1 text-[14px] text-[#8a8b91]">Quando a Redação responder ou mandar novidades, aparece aqui.</p>
+      ) : visible.length === 0 ? (
+        <div className="py-16 text-center">
+          <Bell size={28} className="mx-auto mb-2 text-[#c9c9cc]" />
+          <p className="text-[15px] text-[#8a8b91]">Nenhuma notificação</p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {messages.map((m) => {
-            const k = KIND_LABEL[m.kind] ?? KIND_LABEL.comunicado;
-            const Icon = ICON[m.kind as keyof typeof ICON] ?? Megaphone;
-            const fresh = wasUnread(m);
+        <ul className="overflow-hidden rounded-2xl bg-white">
+          {visible.map((m) => {
+            const Icon = NOTICE_ICON[m.kind as keyof typeof NOTICE_ICON] ?? Megaphone;
+            const expanded = open === m.id;
             return (
-              <li key={m.id} id={`aviso-${m.id}`} className={`scroll-mt-24 rounded-3xl bg-white p-5 md:p-6 ${fresh ? "ring-2 ring-[#E0263B]/25" : ""}`}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${k.cls}`}>
-                    <Icon size={13} /> {k.label}
+              <li key={m.id} id={`aviso-${m.id}`} className="group relative scroll-mt-24 border-b border-black/[0.05] last:border-0">
+                <button onClick={() => setOpen(expanded ? null : m.id)} className="flex w-full items-start gap-3 px-4 py-3.5 pr-11 text-left">
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${NOTICE_TINT[m.kind] ?? NOTICE_TINT.comunicado}`}>
+                    <Icon size={17} />
                   </span>
-                  {m.user_id === null && (
-                    <span className="rounded-full bg-[#f4f4f2] px-2.5 py-1 text-[12px] text-[#8a8b91]">Para todos</span>
-                  )}
-                  {fresh && <span className="rounded-full bg-[#E0263B] px-2 py-0.5 text-[11px] font-bold text-white">Novo</span>}
-                  <span className="ml-auto text-[12px] text-[#8a8b91]">{formatMsgDate(m.created_at)}</span>
-                </div>
-                <h2 className="mt-3 text-[17px] font-semibold leading-snug">{m.title}</h2>
-                {m.body && (
-                  <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-[#3a3b40]">
-                    <Linkify text={m.body} />
-                  </p>
-                )}
-                {m.kind === "rejeicao" && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Link href="/dashboard/novo" className="inline-flex h-9 items-center rounded-full bg-[#1b1b1d] px-4 text-[13px] font-medium text-white hover:bg-black">
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-[12px] text-[#8a8b91]">
+                      {wasUnread(m) && <span className="h-2 w-2 rounded-full bg-[#E0263B]" />}
+                      {(KIND_LABEL[m.kind] ?? KIND_LABEL.comunicado).label} · {timeAgoMsg(m.created_at)}
+                    </span>
+                    <span className={`block text-[14px] font-semibold text-[#1b1b1d] ${expanded ? "" : "truncate"}`}>{m.title}</span>
+                    {m.body && (
+                      <span className={`block text-[13.5px] leading-relaxed text-[#55565c] ${expanded ? "mt-1 whitespace-pre-line" : "truncate"}`}>
+                        {expanded ? <Linkify text={m.body} /> : m.body}
+                      </span>
+                    )}
+                  </span>
+                </button>
+                {expanded && m.kind === "rejeicao" && (
+                  <div className="flex flex-wrap gap-2 px-4 pb-4 pl-16">
+                    <Link href="/dashboard/novo" className="inline-flex h-8 items-center rounded-full bg-[#1b1b1d] px-3.5 text-[12.5px] font-medium text-white">
                       Escrever nova versão
                     </Link>
-                    <Link href="/dashboard/cursos" className="inline-flex h-9 items-center rounded-full bg-[#f4f4f2] px-4 text-[13px] font-medium text-[#1b1b1d] hover:bg-[#ecebe8]">
+                    <Link href="/dashboard/cursos" className="inline-flex h-8 items-center rounded-full bg-[#f4f4f2] px-3.5 text-[12.5px] font-medium text-[#1b1b1d]">
                       Ver os cursos
                     </Link>
                   </div>
                 )}
+                <button
+                  onClick={() => remove(m.id)}
+                  aria-label="Apagar notificação"
+                  className="absolute right-2.5 top-3 rounded-full p-1.5 text-[#a1a1a7] hover:bg-black/[0.05] hover:text-[#1b1b1d]"
+                >
+                  <X size={15} />
+                </button>
               </li>
             );
           })}

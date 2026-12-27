@@ -13,20 +13,37 @@ export type ColumnistMessage = {
   created_at: string;
 };
 
-const seenKey = (uid: string) => `mz_avisos_vistos_${uid}`;
-const EVENT = "mz-avisos-vistos";
+const seenKey = (uid: string) => `mz_avisos_vistos_${uid}`; // antigo: "lido até" (data)
+const readKey = (uid: string) => `mz_avisos_lidos_${uid}`;
+const goneKey = (uid: string) => `mz_avisos_apagados_${uid}`;
+const EVENT = "mz-avisos-estado";
+
+type State = { seenAt: number; read: number[]; gone: number[] };
+
+function loadState(uid: string): State {
+  const arr = (k: string) => {
+    try {
+      const v = JSON.parse(localStorage.getItem(k) || "[]");
+      return Array.isArray(v) ? (v as number[]) : [];
+    } catch {
+      return [];
+    }
+  };
+  return { seenAt: Number(localStorage.getItem(seenKey(uid)) || 0), read: arr(readKey(uid)), gone: arr(goneKey(uid)) };
+}
 
 /**
- * Avisos do colunista (rejeições com feedback, publicações e comunicados).
- * "Não lido" = mais novo que a última vez que ele abriu a aba Avisos
- * (guardado no aparelho). Sem a tabela no banco, devolve lista vazia.
+ * Avisos do colunista como notificações de celular:
+ *  • "não lida" até ele abrir (ou dispensar) — some da tela inicial;
+ *  • na aba Avisos fica o histórico, e ele pode apagar uma a uma ou limpar tudo.
+ * Lido/apagado fica guardado no aparelho. Sem a tabela no banco, lista vazia.
  */
 export function useColumnistMessages(limit = 50) {
   const [messages, setMessages] = useState<ColumnistMessage[]>([]);
   const [uid, setUid] = useState<string | null>(null);
-  const [seenAt, setSeenAt] = useState(0);
-  // valor de quando a tela abriu: o selo "Novo" continua visível nesta visita
-  const [seenAtOpen, setSeenAtOpen] = useState(0);
+  const [st, setSt] = useState<State>({ seenAt: 0, read: [], gone: [] });
+  // estado de quando a tela abriu: o ponto de "nova" continua nesta visita
+  const [openSt, setOpenSt] = useState<State>({ seenAt: 0, read: [], gone: [] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -42,9 +59,9 @@ export function useColumnistMessages(limit = 50) {
         setLoading(false);
         return;
       }
-      const saved = Number(localStorage.getItem(seenKey(id)) || 0);
-      setSeenAt(saved);
-      setSeenAtOpen(saved);
+      const saved = loadState(id);
+      setSt(saved);
+      setOpenSt(saved);
       // RLS: só volta o que é dele + comunicados gerais (user_id nulo)
       const { data } = await supabase
         .from("columnist_messages")
@@ -55,26 +72,60 @@ export function useColumnistMessages(limit = 50) {
       setMessages((data as ColumnistMessage[]) || []);
       setLoading(false);
     })();
-    const onSeen = (e: Event) => setSeenAt((e as CustomEvent<number>).detail);
-    window.addEventListener(EVENT, onSeen);
+    const onChange = (e: Event) => setSt((e as CustomEvent<State>).detail);
+    window.addEventListener(EVENT, onChange);
     return () => {
       alive = false;
-      window.removeEventListener(EVENT, onSeen);
+      window.removeEventListener(EVENT, onChange);
     };
   }, [limit]);
 
-  const isUnread = useCallback((m: ColumnistMessage) => new Date(m.created_at).getTime() > seenAt, [seenAt]);
-  const wasUnread = useCallback((m: ColumnistMessage) => new Date(m.created_at).getTime() > seenAtOpen, [seenAtOpen]);
-  const unread = messages.filter(isUnread).length;
+  const save = useCallback(
+    (next: State) => {
+      if (!uid) return;
+      localStorage.setItem(readKey(uid), JSON.stringify(next.read.slice(-500)));
+      localStorage.setItem(goneKey(uid), JSON.stringify(next.gone.slice(-500)));
+      localStorage.setItem(seenKey(uid), String(next.seenAt));
+      setSt(next);
+      window.dispatchEvent(new CustomEvent(EVENT, { detail: next }));
+    },
+    [uid]
+  );
 
-  const markAllSeen = useCallback(() => {
-    if (!uid) return;
-    const now = Date.now();
-    localStorage.setItem(seenKey(uid), String(now));
-    window.dispatchEvent(new CustomEvent(EVENT, { detail: now }));
-  }, [uid]);
+  const readIn = (s: State, m: ColumnistMessage) => s.read.includes(m.id) || new Date(m.created_at).getTime() <= s.seenAt;
+  const isUnread = useCallback((m: ColumnistMessage) => !readIn(st, m), [st]);
+  const wasUnread = useCallback((m: ColumnistMessage) => !readIn(openSt, m), [openSt]);
 
-  return { messages, unread, isUnread, wasUnread, markAllSeen, loading };
+  /** Avisos que ele não apagou (histórico da aba Avisos). */
+  const visible = messages.filter((m) => !st.gone.includes(m.id));
+  /** Ainda não vistos (aparecem na tela inicial). */
+  const fresh = visible.filter(isUnread);
+  const unread = fresh.length;
+
+  const markRead = useCallback((id: number) => save({ ...st, read: Array.from(new Set([...st.read, id])) }), [save, st]);
+  const markAllSeen = useCallback(() => save({ ...st, seenAt: Date.now() }), [save, st]);
+  const remove = useCallback(
+    (id: number) => save({ ...st, gone: Array.from(new Set([...st.gone, id])), read: Array.from(new Set([...st.read, id])) }),
+    [save, st]
+  );
+  const clearAll = useCallback(
+    () => save({ ...st, seenAt: Date.now(), gone: Array.from(new Set([...st.gone, ...messages.map((m) => m.id)])) }),
+    [save, st, messages]
+  );
+
+  return { messages, visible, fresh, unread, isUnread, wasUnread, markRead, markAllSeen, remove, clearAll, loading };
+}
+
+/** "agora", "há 5 min", "há 3 h", "ontem", "12/03". */
+export function timeAgoMsg(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "agora";
+  if (min < 60) return `há ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `há ${h} h`;
+  if (h < 48) return "ontem";
+  return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
 }
 
 export const KIND_LABEL: Record<string, { label: string; cls: string }> = {

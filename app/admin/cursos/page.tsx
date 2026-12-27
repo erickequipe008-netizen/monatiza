@@ -150,7 +150,7 @@ export default function AdminCursosPage() {
       const { ok: good, json } = await api("POST", { action: "create", title, description: desc, cover_url, ...payload });
       if (!good) return setErr(json.error || "Não foi possível publicar.");
 
-      setOk("Curso publicado. Já aparece no painel de todos os colunistas, que também receberam um aviso.");
+      setOk("Curso publicado.");
       setTitle("");
       setDesc("");
       setFile(null);
@@ -199,7 +199,7 @@ export default function AdminCursosPage() {
   if (editing)
     return (
       <>
-        <PageHeader title="Cursos" description="Módulos e aulas do curso" />
+        <PageHeader title="Cursos" />
         <CourseEditor
           courseId={editing}
           api={api}
@@ -214,7 +214,7 @@ export default function AdminCursosPage() {
 
   return (
     <>
-      <PageHeader title="Cursos" description="Materiais que aparecem no painel de todos os colunistas" />
+      <PageHeader title="Cursos" />
       <div className="max-w-3xl space-y-5 p-6 md:p-8">
         {setupNeeded && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-[13px] text-amber-800">
@@ -253,14 +253,13 @@ export default function AdminCursosPage() {
                   <X size={12} /> Remover capa
                 </button>
               )}
-              <p className="mt-1.5 text-[11px] leading-snug text-gray-400">Quadrada, 1080×1080 fica perfeita. Sem capa, o site cria uma automática.</p>
               <input ref={coverRef} type="file" accept="image/*" className="hidden" onChange={(e) => pickCover(e.target.files?.[0] ?? null)} />
             </div>
 
             {/* DADOS */}
             <div className="min-w-0">
               <label className="block text-[12px] font-semibold text-gray-500" htmlFor="curso-titulo">Título</label>
-              <input id="curso-titulo" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="Ex.: Manual Editorial — Redação para Jornalistas" className={input} />
+              <input id="curso-titulo" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="Título do curso" className={input} />
 
               <label className="mt-3 block text-[12px] font-semibold text-gray-500" htmlFor="curso-desc">Descrição</label>
               <textarea
@@ -269,35 +268,32 @@ export default function AdminCursosPage() {
                 onChange={(e) => setDesc(e.target.value)}
                 maxLength={600}
                 rows={3}
-                placeholder="O que o colunista vai aprender com este material"
+                placeholder="Descrição"
                 className={`${input} resize-none`}
               />
 
               <span className="mt-3 block text-[12px] font-semibold text-gray-500">Formato</span>
               <div className="mt-1 grid gap-2 sm:grid-cols-2">
                 {([
-                  ["completo", "Curso completo", "Módulos com várias aulas: vídeos, PDFs e links", Layers],
-                  ["unico", "Material único", "Um só PDF, vídeo ou link", FileText],
-                ] as const).map(([k, label, hint, Icon]) => (
+                  ["completo", "Curso completo", Layers],
+                  ["unico", "Material único", FileText],
+                ] as const).map(([k, label, Icon]) => (
                   <button
                     key={k}
                     type="button"
                     onClick={() => setFormat(k)}
-                    className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
+                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
                       format === k ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-400"
                     }`}
                   >
-                    <Icon size={17} className="mt-0.5 shrink-0" />
-                    <span>
-                      <span className="block text-[13px] font-semibold text-black">{label}</span>
-                      <span className="block text-[11.5px] leading-snug text-gray-500">{hint}</span>
-                    </span>
+                    <Icon size={17} className="shrink-0" />
+                    <span className="text-[13px] font-semibold text-black">{label}</span>
                   </button>
                 ))}
               </div>
               {format === "completo" && !modulesReady && (
                 <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-800">
-                  Para usar módulos e aulas, rode antes o script <code>supabase/migrations/0037_cursos_modulos_aulas.sql</code> no SQL Editor do Supabase.
+                  Rode <code>supabase/migrations/0037_cursos_modulos_aulas.sql</code> no Supabase.
                 </p>
               )}
 
@@ -332,7 +328,7 @@ export default function AdminCursosPage() {
                     onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                     className="mt-2 block w-full rounded-xl border border-gray-200 px-3 py-2 text-[13px] file:mr-3 file:rounded-lg file:border-0 file:bg-[#0b0b0c] file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-white"
                   />
-                  <p className="mt-1 text-[11px] text-gray-400">{file ? `${file.name} · ${formatSize(file.size)}` : "PDF ou vídeo (até 50 MB no plano gratuito do Supabase)."}</p>
+                  {file && <p className="mt-1 text-[11px] text-gray-400">{file.name} · {formatSize(file.size)}</p>}
                 </>
               ) : (
                 <>
@@ -343,11 +339,8 @@ export default function AdminCursosPage() {
                     placeholder="Link do YouTube, de um vídeo ou de um PDF"
                     className={`${input} mt-2`}
                   />
-                  {ytId ? (
-                    <p className="mt-1 text-[11px] text-emerald-700">Vídeo do YouTube reconhecido.</p>
-                  ) : (
+                  {ytId ? null : (
                     <div className="mt-2 flex items-center gap-2 text-[12px] text-gray-500">
-                      É um:
                       {(["video", "pdf"] as const).map((k) => (
                         <button
                           key={k}

@@ -180,7 +180,6 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
               {!unlocked ? (
                 <div className="flex aspect-video flex-col items-center justify-center gap-3 px-6 text-center">
                   <Lock size={30} className="text-white/60" />
-                  <p className="text-[15px] font-semibold">Disponível para colunistas com plano ativo</p>
                   <a href="/colunistas#planos" className="rounded-md bg-white px-5 py-2.5 text-[14px] font-semibold text-black">
                     Escolher um plano
                   </a>
@@ -212,7 +211,6 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
               ) : media?.type === "external" ? (
                 <div className="flex aspect-video flex-col items-center justify-center gap-3 px-6 text-center">
                   <ExternalLink size={28} className="text-white/60" />
-                  <p className="text-[14px] text-white/70">Esta aula abre em outra página.</p>
                   <a
                     href={media.src}
                     target="_blank"
@@ -225,7 +223,7 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
                 </div>
               ) : (
                 <div className="flex aspect-video items-center justify-center px-6 text-center text-[14px] text-white/60">
-                  {err || "Escolha uma aula."}
+                  {err}
                 </div>
               )}
             </div>
@@ -340,7 +338,6 @@ export default function CourseViewer({ course, onClose }: { course: CourseRow; o
                 </section>
               );
             })}
-            {modules.length === 0 && !err && <p className="px-5 py-6 text-[14px] text-white/50">As aulas chegam em breve.</p>}
           </aside>
         </div>
       )}

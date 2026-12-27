@@ -13,7 +13,6 @@ import {
   PlayCircle,
   MonitorPlay,
   Loader2,
-  Check,
   AlertCircle,
   Eye,
   EyeOff,
@@ -123,11 +122,11 @@ export default function CourseEditor({
       const job = batch[i];
       const kind = lessonKindOf(f);
       if (!kind) {
-        patchJob(job.key, { state: "erro", msg: "Só PDF ou vídeo" });
+        patchJob(job.key, { state: "erro", msg: "Formato não aceito" });
         continue;
       }
       if (f.size > MAX_FILE) {
-        patchJob(job.key, { state: "erro", msg: "Acima de 50 MB — use um link (ex.: YouTube não listado)" });
+        patchJob(job.key, { state: "erro", msg: "Acima de 50 MB" });
         continue;
       }
       patchJob(job.key, { state: "enviando" });
@@ -208,8 +207,7 @@ export default function CourseEditor({
 
       {setupNeeded && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-[13px] text-amber-800">
-          <b>Falta um passo no Supabase:</b> rode o script <code>supabase/migrations/0037_cursos_modulos_aulas.sql</code> no
-          SQL Editor para ativar módulos e aulas.
+          Rode <code>supabase/migrations/0037_cursos_modulos_aulas.sql</code> no Supabase.
         </div>
       )}
 
@@ -367,9 +365,6 @@ export default function CourseEditor({
                 </li>
               ))}
 
-            {m.lessons.length === 0 && !jobs.some((j) => j.moduleId === m.id && j.state !== "ok") && (
-              <li className="px-4 py-4 text-[13px] text-gray-400">Nenhuma aula neste módulo ainda.</li>
-            )}
           </ul>
 
           {/* Adicionar aulas */}
@@ -379,7 +374,7 @@ export default function CourseEditor({
                 <input
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
-                  placeholder="Link do YouTube, de um vídeo ou de um PDF (https://…)"
+                  placeholder="https://"
                   aria-label="Link da aula"
                   className="w-full rounded-lg border border-gray-200 px-3 py-2 text-[13px] outline-none focus:border-black"
                   autoFocus
@@ -410,7 +405,7 @@ export default function CourseEditor({
                   onClick={() => fileInputs.current[m.id]?.click()}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b0b0c] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#E0263B]"
                 >
-                  <Upload size={13} /> Adicionar aulas (vídeos e PDFs)
+                  <Upload size={13} /> Adicionar aulas
                 </button>
                 <button
                   onClick={() => {
@@ -422,7 +417,6 @@ export default function CourseEditor({
                 >
                   <Link2 size={13} /> Colar link
                 </button>
-                <span className="text-[11px] text-gray-400">Pode escolher vários arquivos de uma vez · até 50 MB cada</span>
                 <input
                   ref={(el) => {
                     fileInputs.current[m.id] = el;
@@ -446,7 +440,7 @@ export default function CourseEditor({
           value={newModule}
           onChange={(e) => setNewModule(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && createModule()}
-          placeholder={`Nome do módulo ${modules.length + 1} (ex.: Apuração e fontes)`}
+          placeholder={`Módulo ${modules.length + 1}`}
           aria-label="Nome do novo módulo"
           className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2 text-[13px] outline-none focus:border-black"
         />
@@ -459,11 +453,6 @@ export default function CourseEditor({
         </button>
       </div>
 
-      {!published && total > 0 && !sending && (
-        <p className="flex items-center gap-1.5 px-1 text-[12px] text-gray-500">
-          <Check size={13} className="text-emerald-600" /> Quando terminar, clique em <b>Publicar curso</b> lá em cima.
-        </p>
-      )}
     </div>
   );
 }
