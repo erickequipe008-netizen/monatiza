@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Check, FileText, PlayCircle } from "lucide-react";
+import { Check, FileText, Lock, PlayCircle } from "lucide-react";
 import { CourseCard } from "@/components/escola/Catalog";
 import Cover from "@/components/escola/Cover";
 import { publicCourse, publicCourses } from "@/lib/schoolServer";
@@ -82,7 +82,12 @@ export default async function CursoPage({ params }: Props) {
             </p>
           </div>
           <div className="space-y-3">
-            {modules.map((m, i) => (
+            {modules.map((m, i) => m.locked ? (
+              <div key={m.id} className="flex items-center justify-between gap-6 rounded-[24px] bg-[#F0F4F9] px-5 py-5 text-[#5F6368] md:px-7">
+                <span className="text-[18px] font-semibold">{m.title}</span>
+                <Lock size={18} className="shrink-0" aria-label="Disponível para alunos" />
+              </div>
+            ) : (
               <details key={m.id} open={i === 0} className="group rounded-[24px] bg-[#F0F4F9] px-5 md:px-7">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
                   <span className="text-[18px] font-semibold">{m.title}</span>

@@ -124,19 +124,21 @@ export async function publicCourse(slug: string) {
   if (!c || c.published === false || audienceOf(c) === "colunistas") return null;
   const { treeOf, visible } = await import("@/lib/lms");
   const t = visible(await treeOf(c.id as number));
-  // só títulos e resumos: nada de vídeo, texto ou arquivo da aula
-  const modules = t.modules.map((x) => ({
+  // página pública: só o primeiro módulo mostra as aulas. Dos outros vai apenas o nome,
+  // nem o resumo nem os títulos das aulas chegam ao navegador.
+  const modules = t.modules.map((x, i) => ({
     id: x.id,
     title: x.title,
-    description: x.description || null,
-    lessons: x.lessons.map((y) => ({ id: y.id, title: y.title, kind: y.kind, minutes: y.duration_minutes || null })),
+    locked: i > 0,
+    description: i > 0 ? null : x.description || null,
+    lessons: (i > 0 ? [] : x.lessons).map((y) => ({ id: y.id, title: y.title, kind: y.kind, minutes: y.duration_minutes || null })),
   }));
   const { data: ins } = c.instructor_id
     ? await supabaseAdmin.from("course_instructors").select("name, role, bio, photo_url").eq("id", c.instructor_id).maybeSingle()
     : { data: null };
   const s = (k: string) => (c[k] as string) || null;
   return {
-    course: toPublic(c, modules.reduce((n, x) => n + x.lessons.length, 0)),
+    course: toPublic(c, t.modules.reduce((n, x) => n + x.lessons.length, 0)),
     modules,
     info: {
       presentation: s("presentation"),
