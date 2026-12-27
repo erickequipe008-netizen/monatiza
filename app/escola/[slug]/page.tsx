@@ -44,15 +44,19 @@ export default async function CursoPage({ params }: Props) {
   return (
     <main className="bg-white">
       <section className="relative isolate flex min-h-[520px] items-end overflow-hidden text-white md:min-h-[620px]">
-        <Cover c={c} sizes="100vw" className="!absolute inset-0 -z-10" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
-        <div className={`${wrap} w-full pb-12 pt-32 md:pb-20`}>
-          <h1 className="max-w-[16ch] text-[44px] text-balance md:text-[80px]">{c.title}</h1>
+        {/* capa enviada (1080 x 1080) aparece inteira ao lado; o fundo é ela mesma, desfocada */}
+        <Cover c={c} sizes="100vw" className={`!absolute -z-10 ${c.cover_url ? "-inset-16 blur-3xl" : "inset-0"}`} />
+        <div className={`absolute inset-0 -z-10 ${c.cover_url ? "bg-black/70" : "bg-gradient-to-t from-black/85 via-black/35 to-black/15"}`} />
+        <div className={`${wrap} w-full ${c.cover_url ? "grid items-center gap-9 py-12 md:grid-cols-[1.25fr_1fr] md:gap-16 md:py-20" : "pb-12 pt-32 md:pb-20"}`}>
+          {c.cover_url && <Cover c={c} className="aspect-square w-full max-w-[340px] rounded-[24px] md:order-last md:max-w-none" />}
+          <div>
+          <h1 className={`max-w-[16ch] text-[44px] text-balance ${c.cover_url ? "md:text-[64px]" : "md:text-[80px]"}`}>{c.title}</h1>
           {c.description && <p className="mt-5 max-w-[54ch] text-[17px] leading-[1.55] text-white/90 md:text-[20px]">{c.description}</p>}
           <ul className="mt-6 flex flex-wrap gap-2 text-[14px]">{facts.map((x) => <li key={x} className="rounded-full bg-white/20 px-3.5 py-1.5 backdrop-blur">{x}</li>)}</ul>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <a href={modules.length ? "#conteudo" : "#comecar"} className={`${btn} bg-white text-[#1F1F1F] hover:bg-[#E1E3E1]`}>{modules.length ? "Ver o conteúdo" : "Quero este curso"}</a>
             <Link href={`/aluno/curso/${c.id}`} className="text-[16px] font-medium underline underline-offset-4">Já tenho acesso</Link>
+          </div>
           </div>
         </div>
       </section>

@@ -303,9 +303,17 @@ export default function CursosPage() {
             className="relative w-full max-w-2xl overflow-hidden rounded-t-2xl bg-[#1b1b1e] text-white sm:rounded-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-[16/8] w-full">
-              <Poster c={detail} big />
-              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#1b1b1e] to-transparent" />
+            <div className={`relative w-full ${detail.cover_url ? "bg-black" : "aspect-[16/8]"}`}>
+              {detail.cover_url ? (
+                // capa 1080 x 1080 inteira, sem corte
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={detail.cover_url} alt="" className="mx-auto aspect-square w-full max-w-[min(100%,42vh)] object-cover" />
+              ) : (
+                <>
+                  <Poster c={detail} big />
+                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#1b1b1e] to-transparent" />
+                </>
+              )}
               <button
                 onClick={() => setDetail(null)}
                 aria-label="Fechar"
@@ -313,9 +321,10 @@ export default function CursosPage() {
               >
                 <X size={18} />
               </button>
-              <h3 className="absolute inset-x-0 bottom-0 px-6 pb-2 text-[24px] font-bold leading-tight md:text-[30px]">{detail.title}</h3>
+              <h3 className={`${detail.cover_url ? "hidden" : "absolute"} inset-x-0 bottom-0 px-6 pb-2 text-[24px] font-bold leading-tight md:text-[30px]`}>{detail.title}</h3>
             </div>
             <div className="px-6 pb-7 pt-3">
+              {detail.cover_url && <h3 className="mb-2 mt-2 text-[24px] font-bold leading-tight">{detail.title}</h3>}
               <div className="flex flex-wrap items-center gap-2 text-[13px] text-white/65">
                 {isNew(detail.created_at) && <span className="rounded bg-[#E0263B] px-1.5 py-0.5 text-[11px] font-bold text-white">NOVO</span>}
                 <span>{typeLabel(detail)}</span>

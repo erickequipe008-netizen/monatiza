@@ -25,7 +25,7 @@ export default function Catalog({ courses }: { courses: SchoolCourse[] }) {
 export function CourseCard({ c }: { c: SchoolCourse }) {
   return (
     <Link href={`/escola/${c.slug}`} className="group block">
-      <Cover c={c} className="aspect-[4/5] w-full rounded-[24px] [&>img]:transition-transform [&>img]:duration-500 group-hover:[&>img]:scale-[1.04] motion-reduce:[&>img]:transition-none" />
+      <Cover c={c} className="aspect-square w-full rounded-[24px] [&>img]:transition-transform [&>img]:duration-500 group-hover:[&>img]:scale-[1.04] motion-reduce:[&>img]:transition-none" />
       <h3 className="mt-4 text-[17px] font-medium leading-snug">{c.title}</h3>
       <p className="mt-1 text-[14px] text-[#5F6368]">{plural(c.lessons, "aula", "aulas")}</p>
     </Link>
