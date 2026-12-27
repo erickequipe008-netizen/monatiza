@@ -7,8 +7,46 @@ export type CourseRow = {
   file_size: number | null;
   youtube_id: string | null;
   cover_url?: string | null;
+  /** false = rascunho (só o admin vê) */
+  published?: boolean | null;
+  /** quantas aulas o curso tem (0 = curso antigo, de um arquivo só) */
+  lessons_count?: number;
   created_at: string;
 };
+
+export type LessonKind = "video" | "pdf" | "youtube";
+
+export type LessonRow = {
+  id: number;
+  course_id: number;
+  module_id: number;
+  title: string;
+  description?: string | null;
+  kind: LessonKind | string;
+  file_path?: string | null;
+  file_size?: number | null;
+  youtube_id?: string | null;
+  position: number;
+};
+
+export type ModuleRow = {
+  id: number;
+  course_id: number;
+  title: string;
+  position: number;
+  lessons: LessonRow[];
+};
+
+/** Tipo da aula a partir do arquivo escolhido (PDF ou vídeo); null = não aceito. */
+export function lessonKindOf(file: File): "pdf" | "video" | null {
+  if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) return "pdf";
+  if (file.type.startsWith("video/") || /\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(file.name)) return "video";
+  return null;
+}
+
+/** Título da aula a partir do nome do arquivo ("01-introducao_ao-tema.mp4" → "01 introducao ao tema"). */
+export const titleFromFile = (name: string) =>
+  name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) || "Aula";
 
 /** Curso cujo conteúdo é um link externo (PDF ou vídeo hospedado em outro lugar). */
 export const isExternal = (c: Pick<CourseRow, "file_path">) => /^https?:\/\//i.test(c.file_path || "");

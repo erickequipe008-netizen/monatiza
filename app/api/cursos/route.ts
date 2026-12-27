@@ -16,8 +16,16 @@ export async function GET(req: Request) {
   const { data, error } = await supabaseAdmin.from("courses").select("*").order("created_at", { ascending: false });
   if (error) return NextResponse.json({ courses: [], unlocked, status });
 
-  const courses = (data || []).map((c: Record<string, unknown>) =>
-    unlocked ? c : { ...c, file_path: c.file_path ? "locked" : null, youtube_id: null }
-  );
+  // aulas por curso (cursos completos); rascunhos não aparecem
+  const counts = new Map<number, number>();
+  const { data: ls } = await supabaseAdmin.from("course_lessons").select("course_id");
+  for (const r of (ls || []) as { course_id: number }[]) counts.set(r.course_id, (counts.get(r.course_id) || 0) + 1);
+
+  const courses = (data || [])
+    .filter((c: Record<string, unknown>) => c.published !== false)
+    .map((c: Record<string, unknown>) => {
+      const row = { ...c, lessons_count: counts.get(c.id as number) ?? 0 };
+      return unlocked ? row : { ...row, file_path: c.file_path ? "locked" : null, youtube_id: null };
+    });
   return NextResponse.json({ courses, unlocked, status });
 }

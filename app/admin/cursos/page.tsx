@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileText, PlayCircle, Loader2, Trash2, Upload, Link2, ImagePlus, X } from "lucide-react";
+import { FileText, PlayCircle, Loader2, Trash2, Upload, Link2, ImagePlus, X, Layers, Pencil } from "lucide-react";
+import CourseEditor from "@/components/admin/CourseEditor";
 import { supabase } from "@/lib/supabase/client";
 import PageHeader from "@/components/layout/PageHeader";
 import { parseYouTubeId, youtubeThumb } from "@/lib/youtube";
@@ -30,8 +31,15 @@ async function uploadFile(file: File, target: "file" | "cover") {
   return { path: up.json.path as string, publicUrl: up.json.publicUrl as string | null };
 }
 
+/** Curso completo = montado com módulos e aulas (não é um arquivo único). */
+const isFull = (c: CourseRow) => (c.lessons_count ?? 0) > 0 || (!c.file_path && !c.youtube_id);
+
 const TYPE_TEXT = (c: CourseRow) =>
-  c.kind === "youtube" ? "YouTube" : `${c.kind === "pdf" ? "PDF" : "Vídeo"}${isExternal(c) ? " (link)" : ""}`;
+  isFull(c)
+    ? `Curso completo · ${c.lessons_count ?? 0} aula${c.lessons_count === 1 ? "" : "s"}`
+    : c.kind === "youtube"
+      ? "YouTube"
+      : `${c.kind === "pdf" ? "PDF" : "Vídeo"}${isExternal(c) ? " (link)" : ""}`;
 
 const input =
   "mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-[14px] outline-none focus:border-black";
@@ -45,6 +53,9 @@ export default function AdminCursosPage() {
   const [desc, setDesc] = useState("");
   const [cover, setCover] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [format, setFormat] = useState<"completo" | "unico">("completo");
+  const [editing, setEditing] = useState<number | null>(null);
+  const [modulesReady, setModulesReady] = useState(true);
   const [mode, setMode] = useState<"arquivo" | "link">("arquivo");
   const [file, setFile] = useState<File | null>(null);
   const [link, setLink] = useState("");
@@ -64,6 +75,7 @@ export default function AdminCursosPage() {
     const { json } = await api("GET");
     setCourses(json.courses || []);
     setSetupNeeded(!!json.setupNeeded);
+    setModulesReady(json.modulesReady !== false);
     setLoading(false);
   }
 
@@ -92,6 +104,24 @@ export default function AdminCursosPage() {
     if (cover && !cover.type.startsWith("image/")) return setErr("A capa precisa ser uma imagem (JPG, PNG ou WEBP).");
 
     try {
+      // curso completo: cria o rascunho e abre o editor de módulos e aulas
+      if (format === "completo") {
+        let cover_url: string | undefined;
+        if (cover) {
+          setStep("Enviando capa…");
+          cover_url = (await uploadFile(cover, "cover")).publicUrl || undefined;
+        }
+        setStep("Criando curso…");
+        const { ok: good, json } = await api("POST", { action: "create-draft", title, description: desc, cover_url });
+        if (!good) return setErr(json.error || "Não foi possível criar o curso.");
+        setTitle("");
+        setDesc("");
+        pickCover(null);
+        if (coverRef.current) coverRef.current.value = "";
+        setEditing(json.id as number);
+        return;
+      }
+
       // conteúdo
       let payload: Record<string, unknown>;
       if (mode === "link") {
@@ -166,6 +196,22 @@ export default function AdminCursosPage() {
   const busy = !!step;
   const thumbOf = (c: CourseRow) => c.cover_url || (c.youtube_id ? youtubeThumb(c.youtube_id) : null);
 
+  if (editing)
+    return (
+      <>
+        <PageHeader title="Cursos" description="Módulos e aulas do curso" />
+        <CourseEditor
+          courseId={editing}
+          api={api}
+          uploadFile={uploadFile}
+          onClose={() => {
+            setEditing(null);
+            reload();
+          }}
+        />
+      </>
+    );
+
   return (
     <>
       <PageHeader title="Cursos" description="Materiais que aparecem no painel de todos os colunistas" />
@@ -227,6 +273,36 @@ export default function AdminCursosPage() {
                 className={`${input} resize-none`}
               />
 
+              <span className="mt-3 block text-[12px] font-semibold text-gray-500">Formato</span>
+              <div className="mt-1 grid gap-2 sm:grid-cols-2">
+                {([
+                  ["completo", "Curso completo", "Módulos com várias aulas: vídeos, PDFs e links", Layers],
+                  ["unico", "Material único", "Um só PDF, vídeo ou link", FileText],
+                ] as const).map(([k, label, hint, Icon]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setFormat(k)}
+                    className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
+                      format === k ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-400"
+                    }`}
+                  >
+                    <Icon size={17} className="mt-0.5 shrink-0" />
+                    <span>
+                      <span className="block text-[13px] font-semibold text-black">{label}</span>
+                      <span className="block text-[11.5px] leading-snug text-gray-500">{hint}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {format === "completo" && !modulesReady && (
+                <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-800">
+                  Para usar módulos e aulas, rode antes o script <code>supabase/migrations/0037_cursos_modulos_aulas.sql</code> no SQL Editor do Supabase.
+                </p>
+              )}
+
+              {format === "unico" && (
+              <>
               <span className="mt-3 block text-[12px] font-semibold text-gray-500">Conteúdo</span>
               <div className="mt-1 inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1">
                 {([
@@ -286,6 +362,8 @@ export default function AdminCursosPage() {
                   )}
                 </>
               )}
+              </>
+              )}
             </div>
           </div>
 
@@ -295,7 +373,8 @@ export default function AdminCursosPage() {
           <div className="mt-4 flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
             {step && <span className="text-[12px] text-gray-400">{step}</span>}
             <button disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-[#0b0b0c] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#E0263B] disabled:opacity-50">
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Publicar curso
+              {busy ? <Loader2 size={14} className="animate-spin" /> : format === "completo" ? <Layers size={14} /> : <Upload size={14} />}{" "}
+              {format === "completo" ? "Criar curso e adicionar aulas" : "Publicar curso"}
             </button>
           </div>
         </form>
@@ -310,7 +389,7 @@ export default function AdminCursosPage() {
           ) : (
             <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white">
               {courses.map((c) => {
-                const Icon = c.kind === "pdf" ? FileText : PlayCircle;
+                const Icon = isFull(c) ? Layers : c.kind === "pdf" ? FileText : PlayCircle;
                 const thumb = thumbOf(c);
                 return (
                   <li key={c.id} className="flex items-center gap-3 px-4 py-3">
@@ -328,11 +407,24 @@ export default function AdminCursosPage() {
                       )}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-semibold text-black">{c.title}</p>
+                      <p className="flex items-center gap-2 truncate text-[14px] font-semibold text-black">
+                        <span className="truncate">{c.title}</span>
+                        {c.published === false && (
+                          <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700">Rascunho</span>
+                        )}
+                      </p>
                       <p className="text-[12px] text-gray-400">
                         {[TYPE_TEXT(c), formatSize(c.file_size), new Date(c.created_at).toLocaleDateString("pt-BR")].filter(Boolean).join(" · ")}
                       </p>
                     </div>
+                    {isFull(c) && (
+                      <button
+                        onClick={() => setEditing(c.id)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#0b0b0c] px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#E0263B]"
+                      >
+                        <Pencil size={13} /> <span className="hidden sm:inline">Conteúdo</span>
+                      </button>
+                    )}
                     <button
                       onClick={() => {
                         setSwapId(c.id);

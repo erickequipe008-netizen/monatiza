@@ -5,6 +5,7 @@ import { Download, FileText, Play, PlayCircle, Loader2, X, Info, Check, Graduati
 import { supabase } from "@/lib/supabase/client";
 import { youtubeEmbedUrl, youtubeThumb } from "@/lib/youtube";
 import { formatSize, isDirectVideo, type CourseRow } from "@/lib/coursesClient";
+import CourseViewer from "@/components/journalist/CourseViewer";
 
 /* Capas geradas (sem precisar enviar imagem): degradê + título */
 const PALETTES = [
@@ -18,8 +19,17 @@ const PALETTES = [
 const palette = (id: number) => PALETTES[id % PALETTES.length];
 
 const isNew = (iso: string) => Date.now() - new Date(iso).getTime() < 1000 * 60 * 60 * 24 * 14;
-const typeLabel = (c: CourseRow) => (c.kind === "pdf" ? "Apostila em PDF" : c.kind === "youtube" ? "Videoaula" : "Vídeo");
-const actionLabel = (c: CourseRow) => (c.kind === "pdf" ? "Baixar" : "Assistir");
+/** Curso completo (módulos e aulas). */
+const isFull = (c: CourseRow) => (c.lessons_count ?? 0) > 0;
+const typeLabel = (c: CourseRow) =>
+  isFull(c)
+    ? `Curso · ${c.lessons_count} aula${c.lessons_count === 1 ? "" : "s"}`
+    : c.kind === "pdf"
+      ? "Apostila em PDF"
+      : c.kind === "youtube"
+        ? "Videoaula"
+        : "Vídeo";
+const actionLabel = (c: CourseRow) => (isFull(c) ? "Começar curso" : c.kind === "pdf" ? "Baixar" : "Assistir");
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
 const seenKey = "mz_cursos_abertos";
 
@@ -64,6 +74,7 @@ export default function CursosPage() {
   const [detail, setDetail] = useState<CourseRow | null>(null);
   const [player, setPlayer] = useState<{ title: string; src: string; youtube: boolean } | null>(null);
   const [opened, setOpened] = useState<number[]>([]);
+  const [viewer, setViewer] = useState<CourseRow | null>(null);
   // cursos liberados só com plano de colunista ativo (o servidor decide)
   const [unlocked, setUnlocked] = useState(false);
 
@@ -89,8 +100,9 @@ export default function CursosPage() {
     () =>
       [
         { title: "Novidades", items: courses },
-        { title: "Para ler", items: courses.filter((c) => c.kind === "pdf") },
-        { title: "Para assistir", items: courses.filter((c) => c.kind !== "pdf") },
+        { title: "Cursos completos", items: courses.filter(isFull) },
+        { title: "Para ler", items: courses.filter((c) => !isFull(c) && c.kind === "pdf") },
+        { title: "Para assistir", items: courses.filter((c) => !isFull(c) && c.kind !== "pdf") },
       ].filter((r) => r.items.length > 0 && !(r.title !== "Novidades" && r.items.length === courses.length)),
     [courses]
   );
@@ -103,6 +115,13 @@ export default function CursosPage() {
 
   async function open(c: CourseRow) {
     setError("");
+    // curso completo: abre a página do curso (sem plano, mostra as aulas travadas)
+    if (isFull(c)) {
+      setDetail(null);
+      if (unlocked) markOpened(c.id);
+      setViewer(c);
+      return;
+    }
     if (!unlocked) {
       window.location.assign("/colunistas#planos");
       return;
@@ -143,7 +162,7 @@ export default function CursosPage() {
           wide ? "w-full sm:w-auto" : ""
         }`}
       >
-        <Lock size={17} /> Assine um plano para liberar
+        <Lock size={17} /> {isFull(c) ? "Ver aulas" : "Assine um plano para liberar"}
       </button>
     ) : (
     <button
@@ -155,7 +174,7 @@ export default function CursosPage() {
     >
       {busy === c.id ? (
         <Loader2 size={18} className="animate-spin" />
-      ) : c.kind === "pdf" ? (
+      ) : c.kind === "pdf" && !isFull(c) ? (
         <Download size={18} />
       ) : (
         <Play size={18} fill="currentColor" />
@@ -263,7 +282,7 @@ export default function CursosPage() {
                         </span>
                         {unlocked ? (
                           <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-black opacity-0 transition group-hover:opacity-100">
-                            {c.kind === "pdf" ? <Download size={15} /> : <Play size={15} fill="currentColor" />}
+                            {c.kind === "pdf" && !isFull(c) ? <Download size={15} /> : <Play size={15} fill="currentColor" />}
                           </span>
                         ) : (
                           <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white">
@@ -308,14 +327,18 @@ export default function CursosPage() {
               </div>
               <p className="mt-4 text-[15px] leading-relaxed text-white/85">
                 {detail.description ||
-                  (detail.kind === "pdf"
+                  (isFull(detail)
+                    ? "Curso completo da Redação Monatiza, com aulas em vídeo e materiais em PDF."
+                    : detail.kind === "pdf"
                     ? "Material de estudo da Redação Monatiza. Baixe o PDF e consulte sempre que for escrever."
                     : "Aula em vídeo da Redação Monatiza. Assista quando quiser, quantas vezes precisar.")}
               </p>
               <p className="mt-3 text-[13px] text-white/45">
                 {!unlocked
                   ? "Disponível para colunistas com plano ativo."
-                  : detail.kind === "pdf"
+                  : isFull(detail)
+                    ? "As aulas abrem aqui mesmo, na ordem dos módulos. Seu progresso fica salvo."
+                    : detail.kind === "pdf"
                     ? "O arquivo é baixado no seu aparelho."
                     : "O vídeo abre aqui mesmo, em tela cheia se preferir."}
               </p>
@@ -326,6 +349,9 @@ export default function CursosPage() {
           </div>
         </div>
       )}
+
+      {/* CURSO COMPLETO */}
+      {viewer && <CourseViewer course={viewer} onClose={() => setViewer(null)} />}
 
       {/* PLAYER */}
       {player && (
