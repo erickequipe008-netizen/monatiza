@@ -9,7 +9,7 @@ export const SCHOOL_PLANS = {
   anual: { key: "anual", name: "Anual", perMonth: 2990, charge: 2990 * 12 },
 } as const;
 
-/** Dias grátis do plano mensal: pede cartão e a Stripe cobra sozinha no fim. Uma vez por conta. */
+/** Dias grátis do plano mensal: pede cartão ou Pix Automático e a Stripe cobra sozinha no fim. Uma vez por conta. */
 export const TRIAL_DAYS = 7;
 
 export const SCHOOL_THEMES = ["Negócios", "Inteligência Artificial", "Tecnologia", "Saúde"] as const;

@@ -71,7 +71,7 @@ function Assinar() {
 
   const options: { key: PlanKey; price: string; note: string; total?: string }[] = [
     { key: "anual", price: `${brl(SCHOOL_PLANS.anual.perMonth)} por mês`, note: "12 meses de acesso, no cartão ou Pix.", total: `Pagamento único de ${brl(SCHOOL_PLANS.anual.charge)}` },
-    { key: "mensal", price: `${brl(SCHOOL_PLANS.mensal.perMonth)} por mês`, note: plan.canTrial ? `${TRIAL_DAYS} dias grátis. Depois, a mensalidade é cobrada no cartão. Cancele quando quiser.` : "Cobrado no cartão todo mês. Cancele quando quiser." },
+    { key: "mensal", price: `${brl(SCHOOL_PLANS.mensal.perMonth)} por mês`, note: plan.canTrial ? `${TRIAL_DAYS} dias grátis. Depois, a mensalidade é cobrada no cartão ou por Pix Automático. Cancele quando quiser.` : "Cobrado todo mês, no cartão ou por Pix Automático. Cancele quando quiser." },
   ];
 
   return (

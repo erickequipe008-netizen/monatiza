@@ -114,7 +114,7 @@ function PagamentoInner() {
           {/* formas de pagamento */}
           <div className="flex items-center gap-2 text-[12px] text-zinc-400">
             <CreditCard size={15} className="text-zinc-500" />
-            Cartão de crédito · Apple Pay · Google Pay
+            Cartão · Pix · Apple Pay · Google Pay
           </div>
 
           {error && (

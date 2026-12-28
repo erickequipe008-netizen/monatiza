@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getStripe } from "@/lib/stripe";
+import { createSubscriptionCheckout } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     const amount = tier === "silver" ? 2990 : 4990; // Prata R$29,90 · Ouro R$49,90
     const name = tier === "silver" ? "Selo Prata — Monatiza" : "Selo Ouro — Monatiza";
 
-    const session = await getStripe().checkout.sessions.create({
+    const session = await createSubscriptionCheckout({
       mode: "subscription",
       line_items: [
         {
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
       locale: "pt-BR",
       success_url: `${origin}/app/verificacao?pago=1`,
       cancel_url: `${origin}/app/verificacao`,
-    });
+    }, amount, "monthly");
 
     return NextResponse.json({ url: session.url });
   } catch (e) {

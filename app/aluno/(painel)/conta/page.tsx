@@ -225,7 +225,7 @@ function Plano() {
       <div className="space-y-1.5">
         <p className="text-[15px] font-semibold">Mensal, {brl(SCHOOL_PLANS.mensal.charge)}</p>
         <p className="text-[14px] text-[#444746]">
-          {late ? "O último pagamento não foi aprovado. Troque o cartão para voltar às aulas." : plan.canceling ? `Cancelado. Você tem acesso até ${until}.` : plan.trial ? `Dias grátis. A primeira cobrança é em ${until}.` : `Próxima cobrança em ${until}.`}
+          {late ? "O último pagamento não foi aprovado. Cadastre um cartão para voltar às aulas." : plan.canceling ? `Cancelado. Você tem acesso até ${until}.` : plan.trial ? `Dias grátis. A primeira cobrança é em ${until}.` : `Próxima cobrança em ${until}.`}
         </p>
       </div>
       {asking ? (
@@ -243,11 +243,11 @@ function Plano() {
           ) : (
             <>
               {late ? (
-                <button disabled={busy} onClick={() => act("cartao")} className={primaryBtn}>Trocar cartão</button>
+                <button disabled={busy} onClick={() => act("cartao")} className={primaryBtn}>Pagar com outro cartão</button>
               ) : (
                 <>
                   <Link href="/aluno/assinar?plano=anual" className={quiet}>Mudar para o anual</Link>
-                  <button disabled={busy} onClick={() => act("cartao")} className={quiet}>Trocar cartão</button>
+                  <button disabled={busy} onClick={() => act("cartao")} className={quiet}>Pagar com outro cartão</button>
                 </>
               )}
               <button disabled={busy} onClick={() => setAsking(true)} className={quiet}>Cancelar plano</button>

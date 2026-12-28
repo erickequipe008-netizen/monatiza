@@ -20,7 +20,7 @@ export default function InicioPage() {
       {plan.status === "past_due" && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md bg-[#0F0F0F] px-5 py-4 text-[15px] text-white">
           <p>O pagamento do seu plano não foi aprovado.</p>
-          <Link href="/aluno/conta" className="font-semibold underline underline-offset-4">Trocar cartão</Link>
+          <Link href="/aluno/conta" className="font-semibold underline underline-offset-4">Resolver pagamento</Link>
         </div>
       )}
       {(plan.trial || (plan.canTrial && others.length > 0)) && (

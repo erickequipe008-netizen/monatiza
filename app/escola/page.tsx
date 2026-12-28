@@ -27,8 +27,8 @@ const { mensal, anual } = SCHOOL_PLANS;
 
 /** Cada resposta precisa bater com o que o código faz. Mudou uma regra? Revise aqui. */
 const FAQ = [
-  { q: "Como funciona o período gratuito?", a: `Você assina o plano mensal com um cartão e tem ${TRIAL_DAYS} dias de acesso sem cobrança. Depois, são ${brl(mensal.charge)} por mês. Se cancelar antes do fim do período, nada é cobrado.` },
-  { q: "Qual é a diferença entre os planos?", a: `O catálogo é o mesmo. O mensal é cobrado todo mês no cartão. O anual é um pagamento único de ${brl(anual.charge)}, no cartão ou Pix, com acesso por 12 meses.` },
+  { q: "Como funciona o período gratuito?", a: `Você assina o plano mensal com cartão ou Pix Automático e tem ${TRIAL_DAYS} dias de acesso sem cobrança. Depois, são ${brl(mensal.charge)} por mês. Se cancelar antes do fim do período, nada é cobrado.` },
+  { q: "Qual é a diferença entre os planos?", a: `O catálogo é o mesmo. O mensal é cobrado todo mês, no cartão ou por Pix Automático. O anual é um pagamento único de ${brl(anual.charge)}, no cartão ou Pix, com acesso por 12 meses.` },
   { q: "Como cancelar a assinatura mensal?", a: "No painel do aluno, em Minha conta. O acesso continua até o fim do período já pago." },
   { q: "O plano anual tem renovação automática?", a: "Não. O acesso termina ao fim dos 12 meses, sem nova cobrança." },
   { q: "É possível comprar apenas um curso?", a: "Alguns cursos também são vendidos separadamente. O preço aparece na página do curso, dentro do painel." },

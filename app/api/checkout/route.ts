@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getStripe } from "@/lib/stripe";
+import { createSubscriptionCheckout } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -41,9 +41,9 @@ export async function POST(req: Request) {
 
     const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "https://www.monatiza.com";
 
-    // Checkout hospedado pela Stripe (página segura): cartão + Apple/Google Pay,
+    // Checkout hospedado pela Stripe (página segura): cartão, Pix Automático e Apple/Google Pay,
     // sempre carrega (sem depender do Stripe.js no nosso domínio). Volta para /painel.
-    const session = await getStripe().checkout.sessions.create({
+    const session = await createSubscriptionCheckout({
       mode: "subscription",
       line_items: [
         {
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       billing_address_collection: "auto",
       success_url: `${origin}/painel?sucesso=1`,
       cancel_url: `${origin}/assinantes`,
-    });
+    }, price.unit_amount, planKey === "anual" ? "yearly" : "monthly");
 
     return NextResponse.json({ url: session.url });
   } catch (e) {

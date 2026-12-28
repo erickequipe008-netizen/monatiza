@@ -14,7 +14,7 @@ const DETAILS: Record<PlanKey, { note: string; lines: string[] }> = {
     note: `Pagamento único de ${brl(anual.charge)}`,
     lines: ["12 meses de acesso, sem renovação automática", "Pague com cartão ou Pix"],
   },
-  mensal: { note: "Cobrado no cartão todo mês.", lines: ["Cancele quando quiser, no seu painel", "Acesso até o fim do período pago"] },
+  mensal: { note: "Cobrado todo mês, no cartão ou por Pix Automático.", lines: ["Cancele quando quiser, no seu painel", "Acesso até o fim do período pago"] },
 };
 
 /** Planos, dentro do painel. Um cartão só: a pessoa alterna entre anual e mensal. */
@@ -41,7 +41,7 @@ export default function Plans() {
           <span className="esc-display text-[44px] md:text-[52px]">{brl(SCHOOL_PLANS[plan].perMonth)}</span>
           <span className="text-[17px]">por mês</span>
         </p>
-        <p className="mt-2 text-[14px] text-[#5B6065]">{free ? `Depois de ${TRIAL_DAYS} dias grátis, no cartão` : d.note}</p>
+        <p className="mt-2 text-[14px] text-[#5B6065]">{free ? `Depois de ${TRIAL_DAYS} dias grátis, no cartão ou por Pix Automático` : d.note}</p>
         <ul className="mb-8 mt-6 space-y-3 text-[16px]">
           {[...COMMON, ...d.lines].map((l) => (
             <li key={l} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0 text-[#0F0F0F]" /> {l}</li>

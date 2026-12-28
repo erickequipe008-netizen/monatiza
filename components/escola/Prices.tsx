@@ -9,7 +9,7 @@ const CARDS = [
   {
     name: "Mensal", tag: `${TRIAL_DAYS} dias grátis`, price: brl(mensal.charge), main: true,
     about: "Acesso ao catálogo incluído, novos cursos, materiais e avaliações disponíveis.",
-    note: "Cartão obrigatório. A cobrança começa após o período gratuito, caso não haja cancelamento.",
+    note: "Exige cartão ou Pix Automático. A cobrança começa após o período gratuito, salvo cancelamento.",
     href: signup("/aluno/assinar?plano=mensal"), cta: `Começar ${TRIAL_DAYS} dias grátis`,
   },
   {

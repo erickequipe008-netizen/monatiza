@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { getStripe } from "@/lib/stripe";
+import { createSubscriptionCheckout, getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/adminServer";
 import { audienceOf, canOpen, getAccess, planOf, subIsActive } from "@/lib/schoolServer";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 
 const no = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
-// Abre o pagamento: plano mensal (cartão, renova; dias grátis na primeira vez), anual ou curso avulso (cartão ou Pix, uma vez).
+// Abre o pagamento: plano mensal (cartão ou Pix Automático, renova; dias grátis na primeira vez), anual ou curso avulso (cartão ou Pix, uma vez).
 export async function POST(req: Request) {
   const user = await requireUser(req);
   if (!user) return no("Entre na sua conta para continuar.", 401);
@@ -37,13 +37,13 @@ export async function POST(req: Request) {
 
     if (b.plan === "mensal") {
       if (subIsActive(sub)) return no("Você já tem um plano ativo.", 409);
-      if (sub?.status === "past_due") return no("Seu plano está com pagamento pendente. Troque o cartão em Conta.", 409);
+      if (sub?.status === "past_due") return no("Seu plano está com pagamento pendente. Cadastre um cartão em Minha conta.", 409);
       const metadata = { type: "escola_mensal", user_id: user.id };
-      const s = await stripe.checkout.sessions.create({
+      const s = await createSubscriptionCheckout({
         ...who,
         mode: "subscription",
         locale: "pt-BR",
-        payment_method_types: ["card"],
+        payment_method_types: ["card", "pix"],
         line_items: [
           {
             quantity: 1,
@@ -57,12 +57,12 @@ export async function POST(req: Request) {
         ],
         client_reference_id: user.id,
         metadata,
-        // cartão obrigatório mesmo nos dias grátis: a cobrança sai sozinha quando eles acabam
+        // cartão ou autorização do Pix obrigatória mesmo nos dias grátis: a cobrança sai sozinha quando eles acabam
         payment_method_collection: "always",
         subscription_data: { metadata, ...(planOf(sub).canTrial ? { trial_period_days: TRIAL_DAYS } : {}) },
         success_url: `${origin}/aluno?pagamento={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/aluno/assinar?plano=mensal`,
-      });
+      }, SCHOOL_PLANS.mensal.charge, "monthly");
       return NextResponse.json({ url: s.url });
     }
 
