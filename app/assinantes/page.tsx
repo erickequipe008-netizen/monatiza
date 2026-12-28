@@ -41,7 +41,7 @@ const COMPARE: { what: string; free: boolean | string; plus: boolean | string }[
   { what: "Comentários e comunidade no app", free: true, plus: true },
   { what: "Matérias exclusivas", free: false, plus: true },
   { what: "Leitura sem anúncios", free: false, plus: true },
-  { what: "Revistas digitais em PDF", free: "Compra avulsa", plus: "Todas incluídas" },
+  { what: "Revistas digitais", free: "Compra avulsa", plus: "Todas incluídas" },
   { what: "Newsletter no e-mail", free: false, plus: true },
   { what: "Notícias diárias no WhatsApp", free: false, plus: true },
 ];
@@ -136,7 +136,7 @@ export default async function AssinantesPage() {
               <BookOpen size={24} strokeWidth={1.7} color="#7b4fb0" aria-hidden />
               <h3 className="mt-3 text-[17px] font-medium">Revistas digitais</h3>
               <p className="mt-1 text-[#444746]">
-                {mags.length > 4 ? `As ${mags.length} edições publicadas` : "Todas as edições publicadas"} e as próximas, para ler ou baixar em PDF sem pagar por unidade.
+                {mags.length > 4 ? `As ${mags.length} edições publicadas` : "Todas as edições publicadas"} e as próximas, para ler ou baixar sem pagar por unidade.
               </p>
               {covers.length >= 3 && (
                 <ul className="mt-auto flex gap-3 pt-6">

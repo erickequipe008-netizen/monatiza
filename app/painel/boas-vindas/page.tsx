@@ -12,6 +12,7 @@ import {
   Loader2,
   ChevronDown,
 } from "lucide-react";
+import { appFont } from "@/components/premium/appFont";
 import { safeNext } from "@/lib/school";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -36,7 +37,7 @@ const YEARS = Array.from({ length: 100 }, (_, i) => NOW.getFullYear() - 13 - i);
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 const selectCls =
-  "peer h-13 w-full appearance-none rounded-2xl border border-white/10 bg-white/[0.03] px-4 pr-9 text-sm font-medium text-white outline-none transition focus:border-[#1d9bf0]/60 focus:bg-white/[0.05]";
+  "peer h-13 w-full appearance-none rounded-2xl border border-white/10 bg-white/[0.03] px-4 pr-9 text-sm font-medium text-white outline-none transition focus:border-[#1d9bf0] focus:bg-white/[0.05]";
 
 function Select({
   label,
@@ -157,7 +158,7 @@ export default function BoasVindasPage() {
 
   if (!ready) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#08080b] text-zinc-500">
+      <main className="app-shell flex min-h-screen items-center justify-center bg-[#0a0a0c] text-zinc-500">
         <Loader2 size={24} className="animate-spin text-[#1d9bf0]" />
       </main>
     );
@@ -167,9 +168,7 @@ export default function BoasVindasPage() {
   const canSkip = step > 0 && step < TOTAL - 1;
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#08080b] px-4 py-8 text-white">
-      <div className="pointer-events-none absolute left-1/2 top-[-10%] h-[520px] w-[720px] -translate-x-1/2 rounded-full bg-[#1d9bf0]/12 blur-[140px]" />
-
+    <main className={`${appFont.className} app-shell relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0a0a0c] px-4 py-8 text-white`}>
       <div className="relative w-full max-w-[440px]">
         {/* topo: progresso */}
         <div className="mb-8 flex items-center gap-4">
@@ -198,7 +197,7 @@ export default function BoasVindasPage() {
               <span className="pro-gradient mb-6 flex h-14 w-14 items-center justify-center rounded-2xl text-[26px] font-black text-white shadow-[0_10px_30px_-8px_rgba(29,155,240,0.6)]">
                 m
               </span>
-              <h1 className="text-[27px] font-black leading-[1.1] tracking-tight">
+              <h1 className="text-[27px] font-bold leading-[1.1] tracking-tight">
                 {firstName ? `Bem-vindo, ${firstName}` : "Bem-vindo à Monatiza"}
               </h1>
               <p className="mt-3 max-w-[19rem] text-[14.5px] leading-relaxed text-zinc-400">
@@ -211,7 +210,7 @@ export default function BoasVindasPage() {
                   { icon: BookOpen, t: "Revistas e exclusivos", d: "Edições especiais para assinantes." },
                 ].map((f) => (
                   <div key={f.t} className="flex items-center gap-4 text-left">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#1d9bf0]/12 text-[#1d9bf0]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#1d9bf0]/10 text-[#1d9bf0]">
                       <f.icon size={19} />
                     </span>
                     <div className="min-w-0">
@@ -227,7 +226,7 @@ export default function BoasVindasPage() {
           {/* 1 — Data de nascimento */}
           {step === 1 && (
             <div className="flex flex-1 flex-col">
-              <h2 className="text-[24px] font-black tracking-tight">Sua data de nascimento</h2>
+              <h2 className="text-[24px] font-bold tracking-tight">Sua data de nascimento</h2>
               <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
                 Não será exibida publicamente. Usamos para personalizar sua experiência.
               </p>
@@ -257,7 +256,7 @@ export default function BoasVindasPage() {
           {/* 2 — Perfis sugeridos */}
           {step === 2 && (
             <div className="flex flex-1 flex-col">
-              <h2 className="text-[24px] font-black tracking-tight">Siga alguns perfis</h2>
+              <h2 className="text-[24px] font-bold tracking-tight">Siga alguns perfis</h2>
               <p className="mt-2 text-[14px] text-zinc-400">Escolha quem acompanhar para começar seu feed.</p>
               <div className="pro-scroll mt-6 flex-1 space-y-1 overflow-y-auto pr-1">
                 {people.length === 0 && (
@@ -293,15 +292,15 @@ export default function BoasVindasPage() {
           {/* 3 — Foto de perfil */}
           {step === 3 && (
             <div className="flex flex-1 flex-col items-center text-center">
-              <h2 className="text-[24px] font-black tracking-tight">Adicione uma foto</h2>
+              <h2 className="text-[24px] font-bold tracking-tight">Adicione uma foto</h2>
               <p className="mt-2 max-w-[17rem] text-[14px] text-zinc-400">Ajuda a comunidade a te reconhecer.</p>
               <button onClick={() => fileRef.current?.click()} className="group relative mt-10" aria-label="Enviar foto de perfil">
                 <span className="pro-ring block rounded-full p-[3px]">
-                  <span className="block overflow-hidden rounded-full border-4 border-[#08080b]">
+                  <span className="block overflow-hidden rounded-full border-4 border-[#0a0a0c]">
                     <Avatar name={name || me?.handle || "?"} url={avatarUrl} size={132} />
                   </span>
                 </span>
-                <span className="pro-gradient absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-[#08080b]">
+                <span className="pro-gradient absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-[#0a0a0c]">
                   {uploading ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} />}
                 </span>
               </button>
@@ -327,7 +326,7 @@ export default function BoasVindasPage() {
           {/* 4 — Nome e descrição */}
           {step === 4 && (
             <div className="flex flex-1 flex-col">
-              <h2 className="text-[24px] font-black tracking-tight">Conte quem você é</h2>
+              <h2 className="text-[24px] font-bold tracking-tight">Conte quem você é</h2>
               <p className="mt-2 text-[14px] text-zinc-400">Seu nome e uma breve descrição.</p>
               <div className="mt-8 space-y-5">
                 <label className="block">
@@ -336,7 +335,7 @@ export default function BoasVindasPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value.slice(0, 50))}
                     placeholder="Seu nome"
-                    className="h-13 w-full rounded-2xl border border-white/10 bg-white/[0.03] px-4 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-[#1d9bf0]/60 focus:bg-white/[0.05]"
+                    className="h-13 w-full rounded-2xl border border-white/10 bg-white/[0.03] px-4 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-[#1d9bf0] focus:bg-white/[0.05]"
                   />
                 </label>
                 <label className="block">
@@ -346,7 +345,7 @@ export default function BoasVindasPage() {
                     onChange={(e) => setBio(e.target.value.slice(0, 160))}
                     placeholder="Fale um pouco sobre você…"
                     rows={4}
-                    className="w-full resize-none rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-[#1d9bf0]/60 focus:bg-white/[0.05]"
+                    className="w-full resize-none rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-[#1d9bf0] focus:bg-white/[0.05]"
                   />
                   <p className="mt-1 text-right text-[11px] text-zinc-600">{bio.length}/160</p>
                 </label>
@@ -360,7 +359,7 @@ export default function BoasVindasPage() {
               <span className="pro-gradient mb-6 flex h-20 w-20 items-center justify-center rounded-full text-white shadow-[0_16px_40px_-10px_rgba(29,155,240,0.7)]">
                 <Check size={40} strokeWidth={3} />
               </span>
-              <h2 className="text-[26px] font-black tracking-tight">Tudo pronto</h2>
+              <h2 className="text-[26px] font-bold tracking-tight">Tudo pronto</h2>
               <p className="mt-3 max-w-[18rem] text-[14.5px] leading-relaxed text-zinc-400">
                 Seu perfil está no ar. Aproveite as notícias, a comunidade e os conteúdos da Monatiza.
               </p>
@@ -373,7 +372,7 @@ export default function BoasVindasPage() {
           {step > 0 && step < TOTAL - 1 && (
             <button
               onClick={() => setStep((s) => Math.max(0, s - 1))}
-              className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border border-white/12 text-white transition hover:bg-white/5"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/12 text-white transition hover:bg-white/5"
               aria-label="Voltar"
             >
               <ArrowLeft size={18} />
@@ -382,7 +381,7 @@ export default function BoasVindasPage() {
           <button
             onClick={goNext}
             disabled={saving}
-            className="pro-gradient pro-glow flex h-13 flex-1 items-center justify-center gap-2 rounded-2xl text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-60"
+            className="pro-gradient pro-glow flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-60"
           >
             {saving && <Loader2 size={17} className="animate-spin" />}
             {step === 0 && "Começar"}

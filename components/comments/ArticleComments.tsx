@@ -51,7 +51,7 @@ const APP: typeof SITE = {
   soft: "text-zinc-400",
   main: "bg-[var(--mz-accent)] text-[var(--mz-on-accent)] hover:opacity-90",
   quiet: "text-zinc-400 hover:text-zinc-200",
-  field: "border-white/15 bg-white/[0.04] text-zinc-100 placeholder:text-zinc-400 focus:border-[var(--mz-accent)]",
+  field: "border-white/15 bg-white/[0.04] text-zinc-100 placeholder:opacity-60 focus:border-[var(--mz-accent)]",
   photo: "pro-avatar",
   more: "border-white/15 text-zinc-100 hover:border-white/30",
   red: "!text-[#f0566a]",

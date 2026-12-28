@@ -42,10 +42,10 @@ export default function GoogleAuthButton({
       type="button"
       onClick={go}
       disabled={busy}
-      className="flex h-13 w-full items-center justify-center gap-3 rounded-2xl border border-white/12 bg-white/[0.05] text-sm font-bold text-white transition hover:bg-white/[0.09] disabled:opacity-60"
+      className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-white/15 bg-white/[0.05] text-[15px] font-semibold text-zinc-100 transition-colors hover:bg-white/[0.09] disabled:opacity-60"
     >
       {busy ? <Loader2 size={18} className="animate-spin" /> : <GoogleMark />}
-      {busy ? "Conectando…" : label}
+      {busy ? "Conectando" : label}
     </button>
   );
 }
