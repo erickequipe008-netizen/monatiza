@@ -13,6 +13,7 @@ import {
   recordView,
   addReadingTime,
 } from "@/lib/premium/library";
+import ArticleComments from "@/components/comments/ArticleComments";
 import { timeAgo } from "@/components/premium/PremiumCards";
 import { logEvent } from "@/lib/premium/events";
 
@@ -284,6 +285,8 @@ export default function Reader() {
           Não foi possível carregar o conteúdo desta matéria.
         </p>
       )}
+
+      <ArticleComments key={article.id} articleId={article.id} app />
 
       {/* ── Continue lendo — recomendações em rolagem infinita ── */}
       <section className="mt-14 border-t border-white/10 pt-8">

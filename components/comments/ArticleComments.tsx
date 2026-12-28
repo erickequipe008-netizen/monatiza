@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { timeAgo } from "@/lib/timeAgo";
 import { COMMENT_MAX, type ArticleComment, type CommentsPage } from "@/lib/comments";
+import { ensureProfile } from "@/lib/premium/community";
 import VerifiedBadge from "@/components/premium/VerifiedBadge";
 
 async function call<T>(method: string, query: string, body?: object): Promise<T & { error?: string }> {
@@ -23,23 +24,51 @@ async function call<T>(method: string, query: string, body?: object): Promise<T 
   }
 }
 
-const main = "inline-flex h-11 items-center justify-center rounded-full bg-[#1b1b1b] px-6 text-[14px] font-semibold text-white transition hover:bg-black disabled:opacity-50";
-const quiet = "py-1.5 text-[13px] font-medium text-zinc-500 transition hover:text-zinc-900 disabled:opacity-50";
+/** Cores do portal (fundo claro) e do app (acompanha o tema claro ou escuro). */
+const SITE = {
+  title: "text-zinc-950",
+  strong: "text-zinc-900",
+  body: "text-zinc-800",
+  soft: "text-zinc-500",
+  main: "bg-[#1b1b1b] text-white hover:bg-black",
+  quiet: "text-zinc-500 hover:text-zinc-900",
+  field: "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-500 focus:border-zinc-900",
+  photo: "bg-zinc-200 text-zinc-600",
+  more: "border-zinc-300 text-zinc-900 hover:border-zinc-900",
+  red: "!text-[#b91c1c]",
+};
+const APP: typeof SITE = {
+  title: "text-zinc-100",
+  strong: "text-zinc-100",
+  body: "text-zinc-200",
+  soft: "text-zinc-400",
+  main: "bg-[var(--mz-accent)] text-[var(--mz-on-accent)] hover:opacity-90",
+  quiet: "text-zinc-400 hover:text-zinc-200",
+  field: "border-white/15 bg-white/[0.04] text-zinc-100 placeholder:text-zinc-400 focus:border-[var(--mz-accent)]",
+  photo: "pro-avatar",
+  more: "border-white/15 text-zinc-100 hover:border-white/30",
+  red: "!text-[#f0566a]",
+};
+const Skin = createContext(SITE);
+const mainCls = "inline-flex h-11 items-center justify-center rounded-full px-6 text-[14px] font-semibold transition disabled:opacity-50";
+const quietCls = "py-1.5 text-[13px] font-medium transition disabled:opacity-50";
 
 function Photo({ c, size }: { c: ArticleComment; size: number }) {
+  const k = useContext(Skin);
   return c.author.avatar ? (
-    <span className="block shrink-0 overflow-hidden rounded-full bg-zinc-100" style={{ width: size, height: size }}>
+    <span className="block shrink-0 overflow-hidden rounded-full" style={{ width: size, height: size }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={c.author.avatar} alt="" loading="lazy" referrerPolicy="no-referrer" className="block !h-full !w-full !max-w-none object-cover" />
     </span>
   ) : (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-full bg-zinc-200 font-semibold text-zinc-600" style={{ width: size, height: size, fontSize: size * 0.4 }}>
+    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${k.photo}`} style={{ width: size, height: size, fontSize: size * 0.4 }}>
       {c.author.name.charAt(0).toUpperCase()}
     </span>
   );
 }
 
 function Form({ label, onSend, onCancel, autoFocus }: { label: string; onSend: (t: string) => Promise<string | null>; onCancel?: () => void; autoFocus?: boolean }) {
+  const k = useContext(Skin);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -63,20 +92,26 @@ function Form({ label, onSend, onCancel, autoFocus }: { label: string; onSend: (
         autoFocus={autoFocus}
         aria-label={label}
         placeholder={label}
-        className="block w-full resize-y rounded-xl border border-zinc-300 bg-white px-4 py-3 text-[16px] leading-relaxed text-zinc-900 outline-none placeholder:text-zinc-500 focus:border-zinc-900"
+        className={`block w-full resize-y rounded-xl border px-4 py-3 text-[16px] leading-relaxed outline-none ${k.field}`}
       />
-      {err && <p role="alert" className="mt-2 text-[14px] text-[#b91c1c]">{err}</p>}
+      {err && <p role="alert" className={`mt-2 text-[14px] ${k.red}`}>{err}</p>}
       <div className="mt-3 flex items-center justify-end gap-5">
-        {text.length > COMMENT_MAX - 200 && <span className="mr-auto text-[13px] text-zinc-500">{COMMENT_MAX - text.length} caracteres restantes</span>}
-        {onCancel && <button type="button" onClick={onCancel} className={quiet}>Cancelar</button>}
-        <button disabled={busy || !text.trim()} className={main}>{busy ? "Publicando" : "Publicar"}</button>
+        {text.length > COMMENT_MAX - 200 && <span className={`mr-auto text-[13px] ${k.soft}`}>{COMMENT_MAX - text.length} caracteres restantes</span>}
+        {onCancel && <button type="button" onClick={onCancel} className={`${quietCls} ${k.quiet}`}>Cancelar</button>}
+        <button disabled={busy || !text.trim()} className={`${mainCls} ${k.main}`}>{busy ? "Publicando" : "Publicar"}</button>
       </div>
     </form>
   );
 }
 
-/** Comentários no fim da matéria. Todos leem; comenta quem tem perfil no app. */
-export default function ArticleComments({ articleId }: { articleId: number }) {
+/**
+ * Comentários no fim da matéria, no portal e no app: a lista é a mesma nos dois.
+ * Todos leem; comenta quem tem perfil no app.
+ */
+export default function ArticleComments({ articleId, app = false }: { articleId: number; app?: boolean }) {
+  const k = app ? APP : SITE;
+  const main = `${mainCls} ${k.main}`;
+  const quiet = `${quietCls} ${k.quiet}`;
   const pathname = usePathname();
   const back = encodeURIComponent(`${pathname}#comentarios`);
   const box = useRef<HTMLElement>(null);
@@ -86,7 +121,12 @@ export default function ArticleComments({ articleId }: { articleId: number }) {
   const [note, setNote] = useState<{ id: number; text: string } | null>(null);
   const [more, setMore] = useState(false);
 
-  const load = useCallback(() => call<CommentsPage>("GET", `?artigo=${articleId}`).then((p) => !p.error && setPage(p)), [articleId]);
+  const load = useCallback(async () => {
+    // no app a pessoa já está logada: garante o perfil antes de abrir
+    if (app) await ensureProfile().catch(() => null);
+    const p = await call<CommentsPage>("GET", `?artigo=${articleId}`);
+    if (!p.error) setPage(p);
+  }, [articleId, app]);
 
   // só busca quando o leitor se aproxima do fim da matéria
   useEffect(() => {
@@ -149,31 +189,31 @@ export default function ArticleComments({ articleId }: { articleId: number }) {
         <Photo c={c} size={c.parent_id ? 32 : 40} />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-1.5 text-[14px] leading-snug">
-            <span className="font-semibold text-zinc-900">{c.author.name}</span>
+            <span className={`font-semibold ${k.strong}`}>{c.author.name}</span>
             {c.author.verified && <VerifiedBadge tier={c.author.tier} />}
-            <time dateTime={c.created_at} className="text-[13px] text-zinc-500">{timeAgo(c.created_at)}</time>
+            <time dateTime={c.created_at} className={`text-[13px] ${k.soft}`}>{timeAgo(c.created_at)}</time>
           </p>
-          <p className="mt-1 whitespace-pre-line break-words text-[16px] leading-relaxed text-zinc-800">{c.content}</p>
+          <p className={`mt-1 whitespace-pre-line break-words text-[16px] leading-relaxed ${k.body}`}>{c.content}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-5">
             {asking === c.id ? (
               <>
-                <span className="text-[13px] text-zinc-700">{canDelete ? "Excluir este comentário?" : "Denunciar este comentário?"}</span>
-                <button onClick={() => (canDelete ? remove(c) : report(c))} className={`${quiet} !text-[#b91c1c]`}>{canDelete ? "Excluir" : "Denunciar"}</button>
+                <span className={`text-[13px] ${k.body}`}>{canDelete ? "Excluir este comentário?" : "Denunciar este comentário?"}</span>
+                <button onClick={() => (canDelete ? remove(c) : report(c))} className={`${quiet} ${k.red}`}>{canDelete ? "Excluir" : "Denunciar"}</button>
                 <button onClick={() => setAsking(null)} className={quiet}>Cancelar</button>
               </>
             ) : (
               <>
                 {can ? (
-                  <button onClick={() => like(c)} aria-pressed={c.liked} className={`${quiet} ${c.liked ? "!text-[#dc2626]" : ""}`}>{c.liked ? "Curtido" : "Curtir"}{c.likes > 0 && ` (${c.likes})`}</button>
+                  <button onClick={() => like(c)} aria-pressed={c.liked} className={`${quiet} ${c.liked ? k.red : ""}`}>{c.liked ? "Curtido" : "Curtir"}{c.likes > 0 && ` (${c.likes})`}</button>
                 ) : (
-                  c.likes > 0 && <span className="py-1.5 text-[13px] text-zinc-500">{c.likes} {c.likes === 1 ? "curtida" : "curtidas"}</span>
+                  c.likes > 0 && <span className={`py-1.5 text-[13px] ${k.soft}`}>{c.likes} {c.likes === 1 ? "curtida" : "curtidas"}</span>
                 )}
                 {can && <button onClick={() => setReplyTo(replyTo === c.id ? null : c.id)} className={quiet}>Responder</button>}
                 {(canDelete || can) && <button onClick={() => setAsking(c.id)} className={quiet}>{canDelete ? "Excluir" : "Denunciar"}</button>}
               </>
             )}
           </div>
-          {note?.id === c.id && <p role="status" className="mt-1 text-[13px] text-zinc-700">{note.text}</p>}
+          {note?.id === c.id && <p role="status" className={`mt-1 text-[13px] ${k.body}`}>{note.text}</p>}
           {replyTo === c.id && (
             <div className="mt-3">
               <Form label={`Responder a ${c.author.name}`} autoFocus onCancel={() => setReplyTo(null)} onSend={(t) => send(t, c.id)} />
@@ -185,30 +225,26 @@ export default function ArticleComments({ articleId }: { articleId: number }) {
   };
 
   return (
+    <Skin.Provider value={k}>
     <section ref={box} id="comentarios" aria-labelledby="comentarios-titulo" className="mt-12 min-h-[180px] scroll-mt-[150px] font-sans">
-      <h2 id="comentarios-titulo" className="mb-5 flex items-center gap-2.5 text-[20px] font-black tracking-tight text-zinc-950">
-        <span aria-hidden className="h-[18px] w-1 rounded-full bg-[#dc2626]" />
-        Comentários{!!page?.total && <span className="text-[15px] font-medium text-zinc-500">({page.total})</span>}
+      <h2 id="comentarios-titulo" className={`mb-5 flex items-center gap-2.5 text-[20px] font-black tracking-tight ${k.title}`}>
+        {!app && <span aria-hidden className="h-[18px] w-1 rounded-full bg-[#dc2626]" />}
+        Comentários{!!page?.total && <span className={`text-[15px] font-medium ${k.soft}`}>({page.total})</span>}
       </h2>
       {page && (
         <>
           {can ? (
             <Form label="Escreva um comentário" onSend={(t) => send(t)} />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-zinc-100 p-5">
-              <p className="text-[15px] text-zinc-800">{page.me === "visitante" ? "Entre com sua conta do app para comentar." : "Complete seu perfil no app para comentar."}</p>
-              {page.me === "visitante" ? (
-                <div className="flex items-center gap-5">
-                  <Link href={`/painel/login?next=${back}`} className={main}>Entrar</Link>
-                  <Link href={`/painel/cadastro?next=${back}`} className={`${quiet} !text-[14px] !text-zinc-900 underline underline-offset-4`}>Criar conta</Link>
-                </div>
-              ) : (
-                <Link href={`/painel/boas-vindas?next=${back}`} className={main}>Completar perfil</Link>
-              )}
+            <div className="flex items-center justify-between gap-5">
+              <p className={`text-[16px] ${k.body}`}>{page.me === "visitante" ? "Faça login para comentar e interagir." : "Complete seu perfil para comentar."}</p>
+              <Link href={`/painel/${page.me === "visitante" ? "login" : "boas-vindas"}?next=${back}`} className={`${main} shrink-0`}>
+                {page.me === "visitante" ? "Entrar" : "Completar"}
+              </Link>
             </div>
           )}
           {page.comments.length === 0 ? (
-            <p className="mt-6 text-[15px] text-zinc-500">Ainda não há comentários nesta matéria.</p>
+            <p className={`mt-6 text-[15px] ${k.soft}`}>Nenhum comentário ainda.</p>
           ) : (
             <ul className="mt-8 space-y-7">
               {page.comments.filter((c) => !c.parent_id).map((c) => {
@@ -227,12 +263,13 @@ export default function ArticleComments({ articleId }: { articleId: number }) {
             </ul>
           )}
           {page.next && (
-            <button onClick={loadMore} disabled={more} className="mt-8 h-11 w-full rounded-full border border-zinc-300 text-[14px] font-semibold text-zinc-900 transition hover:border-zinc-900 disabled:opacity-50">
+            <button onClick={loadMore} disabled={more} className={`mt-8 h-11 w-full rounded-full border text-[14px] font-semibold transition disabled:opacity-50 ${k.more}`}>
               {more ? "Carregando" : "Ver mais comentários"}
             </button>
           )}
         </>
       )}
     </section>
+    </Skin.Provider>
   );
 }
