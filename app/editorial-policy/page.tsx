@@ -3,7 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Política Editorial | Monatiza",
+  title: "Política Editorial",
   description: "Política Editorial da Monatiza.",
   alternates: { canonical: `${SITE_URL}/editorial-policy` },
 };

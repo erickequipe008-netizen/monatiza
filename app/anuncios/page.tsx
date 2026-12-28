@@ -3,7 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Informações sobre anúncios | Monatiza",
+  title: "Informações sobre anúncios",
   description: "Como funcionam os anúncios e o conteúdo patrocinado na Monatiza.",
   alternates: { canonical: `${SITE_URL}/anuncios` },
 };

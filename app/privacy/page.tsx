@@ -3,7 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidade | Monatiza",
+  title: "Política de Privacidade",
   description: "Política de Privacidade da Monatiza.",
   alternates: { canonical: `${SITE_URL}/privacy` },
 };

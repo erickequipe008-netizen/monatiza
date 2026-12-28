@@ -114,7 +114,7 @@ export async function generateMetadata({
   const article = await getArticle(slug);
 
   if (!article) {
-    return { title: "Matéria não encontrada | Monatiza" };
+    return { title: "Matéria não encontrada" };
   }
 
   // description própria: não pode repetir o título (cai para o resumo e,

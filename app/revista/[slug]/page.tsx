@@ -19,12 +19,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
  const { slug } = await params;
  const m = await getPublicMagazineBySlug(slug);
- if (!m) return { title: "Revista — Monatiza" };
+ if (!m) return { title: "Revista" };
  const url = `${SITE_URL}/revista/${m.slug}`;
  const description = plainText(m.description || m.subtitle, 180) || `${m.title} — edição digital da Monatiza.`;
  const image = m.cover_url || SITE_LOGO;
  return {
- title: `${m.title} — Revista Monatiza`,
+ title: `${m.title} — Revista`,
  description,
  alternates: { canonical: url },
  openGraph: {

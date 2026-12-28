@@ -4,7 +4,7 @@ import { fulfillMagazineSession } from "@/lib/magazine-fulfill";
 import { formatPrice } from "@/types/magazine";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Download da revista — Monatiza", robots: { index: false } };
+export const metadata = { title: "Download da revista", robots: { index: false } };
 
 export default async function DownloadPage({ params }: { params: Promise<{ pedido: string }> }) {
  const { pedido } = await params;

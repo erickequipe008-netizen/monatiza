@@ -3,7 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Política de Cookies | Monatiza",
+  title: "Política de Cookies",
   description: "Política de Cookies da Monatiza.",
   alternates: { canonical: `${SITE_URL}/cookies` },
 };

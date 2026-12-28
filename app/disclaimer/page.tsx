@@ -3,7 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Disclaimer | Monatiza",
+  title: "Disclaimer",
   description: "Aviso legal (Disclaimer) da Monatiza.",
   alternates: { canonical: `${SITE_URL}/disclaimer` },
 };

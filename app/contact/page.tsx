@@ -3,7 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contato | Monatiza",
+  title: "Contato",
   description: "Entre em contato com a equipe da Monatiza.",
   alternates: { canonical: `${SITE_URL}/contact` },
 };

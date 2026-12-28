@@ -3,7 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Acessibilidade | Monatiza",
+  title: "Acessibilidade",
   description: "Compromisso da Monatiza com a acessibilidade digital.",
   alternates: { canonical: `${SITE_URL}/acessibilidade` },
 };

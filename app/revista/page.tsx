@@ -8,7 +8,7 @@ import { sectionCrumb } from "@/lib/breadcrumbs";
 export const revalidate = 120;
 
 export const metadata: Metadata = {
-  title: "Revistas Digitais — Monatiza",
+  title: "Revistas Digitais",
   description:
     "Loja de revistas digitais da Monatiza: edições em PDF com reportagens especiais, negócios, tecnologia e IA. Compre e receba por e-mail.",
   alternates: { canonical: `${SITE_URL}/revista` },

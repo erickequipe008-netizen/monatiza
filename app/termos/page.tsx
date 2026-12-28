@@ -3,7 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Termos de Uso | Monatiza",
+  title: "Termos de Uso",
   description: "Termos de Uso da Monatiza.",
   alternates: { canonical: `${SITE_URL}/termos` },
 };
