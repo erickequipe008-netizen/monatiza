@@ -130,11 +130,19 @@ export async function POST(req: Request) {
       if (userId && session.metadata?.type === "credits") {
         // compra de créditos BrandVoice
         const credits = parseInt(session.metadata.credits || "0", 10);
-        if (credits > 0) {
+        const paymentRef = typeof session.payment_intent === "string" ? session.payment_intent : session.id;
+        // o Stripe reenvia eventos: a mesma compra só soma créditos uma vez
+        const { data: done, error: doneErr } = await supabaseAdmin
+          .from("credit_transactions")
+          .select("id")
+          .eq("stripe_payment_id", paymentRef)
+          .limit(1);
+        if (doneErr) throw new Error(doneErr.message);
+        if (credits > 0 && !done?.length) {
           await supabaseAdmin.rpc("add_journalist_credits", { p_journalist: userId, p_credits: credits });
           await supabaseAdmin.from("credit_transactions").insert({
             journalist_id: userId,
-            stripe_payment_id: typeof session.payment_intent === "string" ? session.payment_intent : session.id,
+            stripe_payment_id: paymentRef,
             amount_paid: (session.amount_total ?? 0) / 100,
             credits_added: credits,
             status: "concluido",
