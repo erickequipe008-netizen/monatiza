@@ -3,14 +3,15 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { PLUS } from "@/lib/plus";
 import { supabase } from "@/lib/supabase/client";
 import { X, Eye, EyeOff, Check, Loader2 } from "lucide-react";
 
 const RED = "#E0263B";
 
 const PLAN_LABEL: Record<string, string> = {
-  mensal: "MonatizaPlus Mensal · R$ 19,90/mês · teste grátis",
-  anual: "MonatizaPlus Anual · R$ 199/ano · economize 2 meses",
+  mensal: `MonatizaPlus Mensal, ${PLUS.mensal.price}/mês. 7 dias grátis`,
+  anual: `MonatizaPlus Anual, ${PLUS.anual.price}/ano`,
 };
 
 function GoogleG() {

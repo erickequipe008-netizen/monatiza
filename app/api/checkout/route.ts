@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSubscriptionCheckout } from "@/lib/stripe";
+import { PLUS } from "@/lib/plus";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -22,11 +23,8 @@ export async function POST(req: Request) {
 
     // Preço recorrente criado na hora — evita depender de price IDs avulsos
     // (one-time) mal configurados, que quebram o modo "subscription".
-    const PRICE = {
-      mensal: { unit_amount: 1990, interval: "month" as const, label: "MonatizaPlus · Mensal" },
-      anual: { unit_amount: 19900, interval: "year" as const, label: "MonatizaPlus · Anual" },
-    };
-    const price = PRICE[planKey];
+    const plus = PLUS[planKey];
+    const price = { unit_amount: plus.cents, interval: plus.interval, label: planKey === "anual" ? "MonatizaPlus · Anual" : "MonatizaPlus · Mensal" };
 
     // garante a linha do assinante; status fica 'inactive' até o webhook confirmar o pagamento
     await supabaseAdmin.from("subscribers").upsert(

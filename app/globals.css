@@ -354,3 +354,15 @@ body {
 /* recorte da foto de perfil dentro do painel do aluno */
 .escola .pro-gradient { background: #ffffff !important; color: #0f0f0f !important; box-shadow: none !important; }
 .escola input[type="range"] { accent-color: #ffffff; }
+
+/* nome do MonatizaPlus em degradê, com movimento lento */
+.plus-gradiente {
+  background: linear-gradient(90deg, #4285f4, #9b72cb 35%, #d96570 65%, #4285f4) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: plus-gradiente 9s ease-in-out infinite alternate;
+}
+@keyframes plus-gradiente { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .plus-gradiente { animation: none; } }
+@media (forced-colors: active) { .plus-gradiente { color: CanvasText; } }

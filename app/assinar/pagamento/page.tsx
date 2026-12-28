@@ -3,12 +3,13 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { PLUS } from "@/lib/plus";
 import { supabase } from "@/lib/supabase/client";
 import { Check, Lock, ShieldCheck, CreditCard, ArrowRight, Crown } from "lucide-react";
 
 const PLAN: Record<string, { label: string; price: string; period: string; note: string }> = {
-  mensal: { label: "MonatizaPlus Mensal", price: "R$ 19,90", period: "/mês", note: "Teste grátis, depois cobrança mensal. Cancele quando quiser." },
-  anual: { label: "MonatizaPlus Anual", price: "R$ 199", period: "/ano", note: "Cobrança anual (2 meses grátis), renovada automaticamente." },
+  mensal: { label: "MonatizaPlus Mensal", price: PLUS.mensal.price, period: "/mês", note: "7 dias grátis, depois cobrança mensal. Cancele quando quiser." },
+  anual: { label: "MonatizaPlus Anual", price: PLUS.anual.price, period: "/ano", note: "Cobrança anual, renovada automaticamente. Cancele quando quiser." },
 };
 
 function PagamentoInner() {

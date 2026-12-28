@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLUS, PLUS_SAVING } from "@/lib/plus";
 import { Check, Crown, Sparkles, BookOpen, Ban, Zap, FileText, Download, Mail, ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL } from "@/lib/seo";
@@ -15,7 +16,7 @@ const PLANS = [
   {
     name: "Plus Mensal",
     plano: "mensal",
-    price: "R$ 19,90",
+    price: PLUS.mensal.price,
     period: "/mês",
     highlight: false,
     badge: "Teste grátis",
@@ -31,14 +32,14 @@ const PLANS = [
   {
     name: "Plus Anual",
     plano: "anual",
-    price: "R$ 199",
+    price: PLUS.anual.price,
     period: "/ano",
     highlight: true,
-    badge: "Economize 2 meses",
+    badge: PLUS_SAVING,
     cta: "Assinar anual",
     features: [
       "Tudo do MonatizaPlus Mensal",
-      "2 meses grátis no plano anual",
+      "Um pagamento por ano",
       "Conteúdo e séries exclusivas",
       "Acesso antecipado às grandes reportagens",
       "Suporte prioritário",
