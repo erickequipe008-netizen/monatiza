@@ -272,6 +272,13 @@ export default function Reader() {
               .map((p, i) => <p key={i}>{p.trim()}</p>)
           )}
         </div>
+      ) : article.is_premium ? (
+        <div className="my-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center">
+          <p className="text-[16px] font-bold">Matéria exclusiva para assinantes do MonatizaPlus</p>
+          <Link href="/assinantes" className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-[14px] font-bold text-black hover:bg-zinc-200">
+            Ver planos
+          </Link>
+        </div>
       ) : (
         <p className="py-10 text-center text-sm text-zinc-400">
           Não foi possível carregar o conteúdo desta matéria.

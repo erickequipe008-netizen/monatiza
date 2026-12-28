@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Flag, Trash2, Check, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
+import CommentsModeration from "@/components/admin/CommentsModeration";
 
 interface ReportRow {
   id: number;
@@ -76,7 +77,7 @@ export default function DenunciasPage() {
   return (
     <div className="mx-auto max-w-[860px] px-4 py-8">
       <h1 className="mb-1 flex items-center gap-2 text-2xl font-black">
-        <Flag size={20} className="text-[#E0263B]" /> Denúncias
+        <Flag size={20} className="text-[#E0263B]" /> Denúncias e comentários
       </h1>
       <p className="mb-8 text-sm text-zinc-500">
         Publicações denunciadas pela comunidade. Remova o conteúdo ou ignore a denúncia.
@@ -139,6 +140,7 @@ export default function DenunciasPage() {
           ))}
         </div>
       )}
+      <CommentsModeration />
     </div>
   );
 }

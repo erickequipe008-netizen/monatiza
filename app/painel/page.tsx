@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { isPaidSub } from "@/lib/premium/access";
 import { supabase } from "@/lib/supabase/client";
 import { Crown, LogOut, CreditCard, Lock, Clock3 } from "lucide-react";
 
@@ -11,6 +12,7 @@ interface Subscriber {
   status: string;
   plan: string | null;
   current_period_end: string | null;
+  stripe_subscription_id?: string | null;
   name: string | null;
 }
 
@@ -57,7 +59,7 @@ export default function PainelPage() {
 
       const { data: subData } = await supabase
         .from("subscribers")
-        .select("status, plan, current_period_end, name")
+        .select("status, plan, current_period_end, stripe_subscription_id, name")
         .eq("id", session.user.id)
         .maybeSingle();
       if (cancelled) return;
@@ -125,8 +127,9 @@ export default function PainelPage() {
   }
 
   const status = sub?.status ?? "inactive";
-  const active = status === "active";
-  const statusInfo = STATUS_LABEL[status] ?? STATUS_LABEL.inactive;
+  const active = isPaidSub(sub);
+  // conta gratuita do app: tem registro ativo, mas não é assinatura
+  const statusInfo = status === "active" && !active ? { label: "Sem assinatura", tone: "bg-zinc-100 text-zinc-700" } : (STATUS_LABEL[status] ?? STATUS_LABEL.inactive);
 
   return (
     <div className="bg-[#f5f5f5] min-h-screen text-black">
@@ -160,7 +163,7 @@ export default function PainelPage() {
                 <span className={`text-xs font-bold px-3 py-1 rounded-full ${statusInfo.tone}`}>
                   {statusInfo.label}
                 </span>
-                {sub?.plan && (
+                {sub?.plan && sub.plan !== "free" && (
                   <span className="text-sm text-zinc-500 capitalize">Plano {sub.plan}</span>
                 )}
               </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { safeNext } from "@/lib/school";
 import { supabase } from "@/lib/supabase/client";
 import GoogleAuthButton from "@/components/premium/GoogleAuthButton";
 import { Mail, Lock, Eye, EyeOff, Check } from "lucide-react";
@@ -19,7 +20,7 @@ export default function PainelLoginPage() {
 
   useEffect(() => {
     const n = new URLSearchParams(window.location.search).get("next");
-    if (n) setNext(n);
+    setNext(safeNext(n, "/app"));
   }, []);
 
   async function handleLogin(e: React.FormEvent) {
@@ -34,7 +35,7 @@ export default function PainelLoginPage() {
       return;
     }
     const next = new URLSearchParams(window.location.search).get("next");
-    router.push(next || "/app");
+    router.push(safeNext(next, "/app"));
   }
 
   const inputCls =
@@ -137,7 +138,7 @@ export default function PainelLoginPage() {
 
           <p className="text-center text-sm text-zinc-400">
             Não tem conta?{" "}
-            <Link href="/painel/cadastro" className="pro-gradient-text font-bold">
+            <Link href={`/painel/cadastro?next=${encodeURIComponent(next)}`} className="pro-gradient-text font-bold">
               Criar conta
             </Link>
           </p>

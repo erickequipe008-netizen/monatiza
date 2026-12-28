@@ -96,14 +96,13 @@ function ConviteInner() {
 
       <div className="pro-pop relative w-full max-w-[460px] rounded-3xl border border-white/10 bg-white/[0.03] p-7 sm:p-8">
         <span className="pro-gradient inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-black uppercase tracking-widest text-white">
-          <Gift size={14} /> Acesso gratuito
+          <Gift size={14} /> Conta gratuita
         </span>
         <h1 className="mt-4 text-[26px] font-black leading-tight tracking-tight">
-          Você foi convidado para o <span className="pro-gradient-text">MonatizaPlus</span>
+          Você foi convidado para o <span className="pro-gradient-text">app da Monatiza</span>
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
-          Crie sua conta e entre <b className="text-zinc-200">sem pagar</b>: sem anúncios, comunidade,
-          mensagens e conteúdo exclusivo.
+          Crie sua conta gratuita para usar a comunidade, trocar mensagens e comentar nas matérias.
         </p>
 
         {invalidLink ? (

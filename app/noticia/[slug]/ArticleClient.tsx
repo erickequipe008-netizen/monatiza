@@ -11,6 +11,7 @@ import { extractMeta, youtubeEmbedUrl } from "@/lib/youtube";
 import { toISO } from "@/lib/seo";
 import { authorHref, bylineName } from "@/lib/authors";
 import type { ArticleExtras } from "./page";
+import ArticleComments from "@/components/comments/ArticleComments";
 import Paywall from "@/components/premium/Paywall";
 import SubscribeCTA from "@/components/premium/SubscribeCTA";
 import ContinueReading from "@/components/premium/ContinueReading";
@@ -451,6 +452,8 @@ export default function ArticleClient({
             </span>
             <ShareRow links={shareLinks} copied={copied} onCopy={copyLink} size={40} />
           </div>
+
+          <ArticleComments key={article.id} articleId={article.id} />
         </article>
 
         {/* ── LATERAL DIREITA ── */}

@@ -165,8 +165,8 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
     };
   }, [user?.id]);
 
-  // App PÚBLICO: qualquer usuário logado entra. Se ainda não é assinante ativo,
-  // liberamos acesso grátis (linha de assinante ativa) para o RLS funcionar.
+  // App gratuito: qualquer usuário logado entra. Quem não assina fica registrado
+  // com o plano "free", que não libera conteúdo pago.
   const [access, setAccess] = useState(false);
   useEffect(() => {
     if (loading) return;

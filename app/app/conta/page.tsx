@@ -259,7 +259,7 @@ export default function ContaPage() {
               <h2 className="mb-4 flex items-center gap-2 text-[16px] font-extrabold text-white"><Crown size={17} className="text-zinc-400" /> Assinaturas e contas</h2>
               <div className="flex flex-wrap items-center gap-3">
                 <span className={`rounded-full px-3 py-1 text-[12px] font-bold ${info.tone}`}>{info.label}</span>
-                <span className="text-[13px] capitalize text-zinc-400">Plano {plan || "grátis"}</span>
+                <span className="text-[13px] capitalize text-zinc-400">Plano {!plan || plan === "free" ? "grátis" : plan}</span>
                 {profile?.verified && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#1d9bf0]/15 px-3 py-1 text-[12px] font-bold text-[#1d9bf0]">
                     <ShieldCheck size={13} /> Verificado{profile.verified_tier === "silver" ? " · Prata" : profile.verified_tier === "gold" ? " · Ouro" : ""}

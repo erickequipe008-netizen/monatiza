@@ -26,7 +26,7 @@ const NAV = [
   { label: "Aprovação", href: "/admin/aprovacao", icon: ClipboardCheck },
   { label: "Auditoria", href: "/admin/auditoria", icon: ListChecks },
   { label: "Verificações", href: "/admin/verificacoes", icon: BadgeCheck },
-  { label: "Denúncias", href: "/admin/denuncias", icon: Flag },
+  { label: "Comentários", href: "/admin/denuncias", icon: Flag },
   { label: "Artigos", href: "/admin/articles", icon: FileText },
   { label: "Revistas", href: "/admin/revistas", icon: BookOpen },
   { label: "Cursos", href: "/admin/cursos", icon: GraduationCap },

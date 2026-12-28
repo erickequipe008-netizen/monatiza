@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getMagazineById, signedPdfUrl } from "@/lib/magazines";
-import { isActiveSub } from "@/lib/premium/access";
+import { isPaidSub } from "@/lib/premium/access";
 
 export const dynamic = "force-dynamic";
 
@@ -29,11 +29,11 @@ export async function POST(req: Request) {
   // Confirma assinatura ativa (service role, mesma regra do is_active_subscriber).
   const { data: sub } = await supabaseAdmin
     .from("subscribers")
-    .select("status, current_period_end")
+    .select("status, plan, current_period_end, stripe_subscription_id")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!isActiveSub(sub?.status, sub?.current_period_end)) {
+  if (!isPaidSub(sub)) {
     return NextResponse.json({ error: "Assinatura ativa necessária." }, { status: 403 });
   }
 

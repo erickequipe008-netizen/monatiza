@@ -6,8 +6,7 @@ export const runtime = "nodejs";
 // Código do convite. Pode ser trocado sem deploy pela env FREE_INVITE_CODE.
 const CODE = process.env.FREE_INVITE_CODE || "monatiza-vip-2026";
 
-// Libera acesso grátis (assinante ativo, plano "free") para quem chegou pelo
-// link de convite e está autenticado. Não rebaixa quem já paga.
+// Convite: registra a conta gratuita do app. Não libera conteúdo pago.
 export async function POST(req: Request) {
   try {
     const { code } = (await req.json()) as { code?: string };
@@ -21,28 +20,11 @@ export async function POST(req: Request) {
     if (userErr || !userData.user) return NextResponse.json({ error: "Sessão inválida" }, { status: 401 });
     const user = userData.user;
 
-    const { data: existing } = await supabaseAdmin
-      .from("subscribers")
-      .select("status, plan")
-      .eq("id", user.id)
-      .maybeSingle();
-    // já é assinante pagante → mantém
-    if (existing?.status === "active" && existing.plan && existing.plan !== "free") {
-      return NextResponse.json({ ok: true, already: true });
-    }
-
-    await supabaseAdmin.from("subscribers").upsert(
-      {
-        id: user.id,
-        email: user.email,
-        name: (user.user_metadata?.name as string | undefined) ?? null,
-        plan: "free",
-        status: "active",
-        current_period_end: null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" }
+    const { error } = await supabaseAdmin.from("subscribers").upsert(
+      { id: user.id, email: user.email, name: (user.user_metadata?.name as string | undefined) ?? null, plan: "free", status: "active" },
+      { onConflict: "id", ignoreDuplicates: true }
     );
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
     return NextResponse.json({ ok: true });
   } catch (e) {

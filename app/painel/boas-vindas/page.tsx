@@ -12,6 +12,7 @@ import {
   Loader2,
   ChevronDown,
 } from "lucide-react";
+import { safeNext } from "@/lib/school";
 import { supabase } from "@/lib/supabase/client";
 import {
   ensureProfile,
@@ -83,7 +84,7 @@ export default function BoasVindasPage() {
 
   useEffect(() => {
     const n = new URLSearchParams(window.location.search).get("next");
-    if (n) setNext(n);
+    setNext(safeNext(n, "/app"));
     (async () => {
       const { data } = await supabase.auth.getSession();
       if (!data.session) {

@@ -13,7 +13,7 @@ import { useSubscriber } from "@/components/premium/SubscriberProvider";
 
 export default function Header() {
   const pathname = usePathname();
-  const { isSubscriber } = useSubscriber();
+  const { user } = useSubscriber();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -44,8 +44,9 @@ export default function Header() {
   }, []);
   const navItems = NAV_ITEMS.filter((i) => !hiddenNav.includes(i.href));
 
-  const accountHref = isSubscriber ? "/app" : "/assinantes";
-  const accountLabel = isSubscriber ? "Minha conta" : "Assinar";
+  // conta do leitor = perfil do app
+  const accountHref = user ? "/app/perfil" : "/painel/login";
+  const accountLabel = user ? "Meu perfil" : "Entrar ou criar conta";
 
   return (
     <>

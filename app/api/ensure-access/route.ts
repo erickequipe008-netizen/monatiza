@@ -3,9 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
-// App público: garante que todo usuário autenticado tenha uma linha de assinante
-// ATIVA (plano "free") — necessário para o RLS da comunidade/mensagens funcionar.
-// Não rebaixa quem já é pagante.
+// App gratuito: registra a conta com o plano "free". Não mexe em quem já tem
+// registro (pagante, em atraso ou cancelado) e não libera nada pago.
 export async function POST(req: Request) {
   try {
     const token = (req.headers.get("authorization") || "").replace("Bearer ", "").trim();
@@ -14,27 +13,11 @@ export async function POST(req: Request) {
     if (userErr || !userData.user) return NextResponse.json({ error: "Sessão inválida" }, { status: 401 });
     const user = userData.user;
 
-    const { data: existing } = await supabaseAdmin
-      .from("subscribers")
-      .select("status, plan")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (existing?.status === "active") {
-      return NextResponse.json({ ok: true, already: true });
-    }
-
-    await supabaseAdmin.from("subscribers").upsert(
-      {
-        id: user.id,
-        email: user.email,
-        name: (user.user_metadata?.name as string | undefined) ?? null,
-        plan: existing?.plan || "free",
-        status: "active",
-        current_period_end: null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" }
+    const { error } = await supabaseAdmin.from("subscribers").upsert(
+      { id: user.id, email: user.email, name: (user.user_metadata?.name as string | undefined) ?? null, plan: "free", status: "active" },
+      { onConflict: "id", ignoreDuplicates: true }
     );
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
     return NextResponse.json({ ok: true });
   } catch (e) {

@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
+import { safeNext } from "@/lib/school";
 import { supabase } from "@/lib/supabase/client";
 import { isAdminUser, ADMIN_HOME, rememberAdminAccess } from "@/lib/admin";
 
@@ -16,7 +17,7 @@ function CallbackInner() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const next = params.get("next") || "/app";
+    const next = safeNext(params.get("next"), "/app");
 
     async function resolve() {
       if (done.current) return;

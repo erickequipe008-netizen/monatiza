@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { safeNext } from "@/lib/school";
 import { supabase } from "@/lib/supabase/client";
 import GoogleAuthButton from "@/components/premium/GoogleAuthButton";
 import { User, AtSign, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
@@ -12,7 +13,7 @@ const inputCls =
 
 function CadastroForm() {
   const params = useSearchParams();
-  const next = params.get("next") || "/app";
+  const next = safeNext(params.get("next"), "/app");
 
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
@@ -118,7 +119,7 @@ function CadastroForm() {
 
         <p className="text-center text-[13px] text-zinc-500">
           Já tem conta?{" "}
-          <Link href="/painel/login" className="pro-gradient-text font-bold">
+          <Link href={`/painel/login?next=${encodeURIComponent(next)}`} className="pro-gradient-text font-bold">
             Entrar
           </Link>
         </p>

@@ -31,12 +31,14 @@ export const EMPTY_SUBSCRIPTION: SubscriptionState = {
   periodEnd: null,
 };
 
-// Mesma regra do banco (is_active_subscriber): ativo se status='active'
-// e ainda dentro do período (ou sem período definido logo após o checkout).
-export function isActiveSub(status?: string | null, periodEnd?: string | null): boolean {
-  if (status !== "active") return false;
-  if (!periodEnd) return true;
-  return new Date(periodEnd).getTime() > Date.now();
+export type SubscriberRow = { status?: string | null; plan?: string | null; current_period_end?: string | null; stripe_subscription_id?: string | null };
+
+// Mesma regra do banco (is_active_subscriber): assinatura paga na Stripe e em dia,
+// ou cortesia dada pela Redação. Ter conta grátis no app (plano "free") não conta.
+export function isPaidSub(r?: SubscriberRow | null): boolean {
+  if (r?.status !== "active" || !r.plan || r.plan === "free") return false;
+  if (r.plan !== "cortesia" && !r.stripe_subscription_id) return false;
+  return !r.current_period_end || new Date(r.current_period_end).getTime() > Date.now();
 }
 
 // Busca a sessão + a linha em `subscribers` e devolve o estado pronto.
@@ -56,7 +58,7 @@ export async function fetchSubscription(supabase: SupabaseClient): Promise<Subsc
 
   const { data } = await supabase
     .from("subscribers")
-    .select("status, plan, current_period_end")
+    .select("status, plan, current_period_end, stripe_subscription_id")
     .eq("id", u.id)
     .maybeSingle();
 
@@ -66,7 +68,7 @@ export async function fetchSubscription(supabase: SupabaseClient): Promise<Subsc
   return {
     loading: false,
     user,
-    isSubscriber: isActiveSub(status, periodEnd),
+    isSubscriber: isPaidSub(data),
     status,
     plan: (data?.plan as string | null) ?? null,
     periodEnd,
