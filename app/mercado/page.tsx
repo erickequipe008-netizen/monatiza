@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 import MercadoClient from "./MercadoClient";
 import { SITE_URL } from "@/lib/seo";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { sectionCrumb } from "@/lib/breadcrumbs";
 
 export const revalidate = 300;
 
@@ -29,5 +31,10 @@ async function getArticles() {
 
 export default async function MercadoPage() {
   const initialArticles = await getArticles();
-  return <MercadoClient initialArticles={initialArticles} />;
+  return (
+    <>
+      <Breadcrumbs items={[sectionCrumb("mercado")]} />
+      <MercadoClient initialArticles={initialArticles} />
+    </>
+  );
 }

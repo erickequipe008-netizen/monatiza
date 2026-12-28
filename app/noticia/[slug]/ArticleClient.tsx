@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
-import { Clock3, ChevronRight, Share2, Crown, Link2, Check } from "lucide-react";
+import { Clock3, Share2, Crown, Link2, Check } from "lucide-react";
 import { HomeAdBox } from "@/components/home/HomeAdBand";
 import SocialFollow from "@/components/home/SocialFollow";
 import { BRAND_ICONS } from "@/components/icons/brandIcons";
@@ -256,21 +256,6 @@ export default function ArticleClient({
 
   return (
     <div className="bg-white text-black min-h-screen">
-
-      {/* ── BREADCRUMB ── */}
-      <nav aria-label="Você está em" className="border-b border-zinc-100">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-1.5 px-4 py-3 text-[12px]">
-          <Link href="/" className="font-medium text-zinc-400 transition-colors hover:text-zinc-900">
-            Início
-          </Link>
-          {article.category && (
-            <>
-              <ChevronRight size={12} className="text-zinc-300" />
-              <span className="font-semibold text-[#dc2626]">{article.category}</span>
-            </>
-          )}
-        </div>
-      </nav>
 
       {/* ── LAYOUT: [anúncio esquerdo] [matéria] [lateral] ── */}
       <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-start gap-10 px-4 py-8 md:py-10 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[160px_minmax(0,1fr)_300px] xl:gap-8">

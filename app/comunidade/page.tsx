@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ComunidadeLanding from "@/components/ComunidadeLanding";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Comunidade Monatiza — onde notícias viram conexões",
@@ -9,5 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function ComunidadePage() {
-  return <ComunidadeLanding />;
+  return (
+    <>
+      <Breadcrumbs dark items={[{ name: "Comunidade", path: "/comunidade" }]} />
+      <ComunidadeLanding />
+    </>
+  );
 }

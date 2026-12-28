@@ -9,6 +9,8 @@ import { SITE_URL, SITE_NAME, SITE_LOGO, plainText } from "@/lib/seo";
 import { AUTHOR_BIOS, AUTHOR_LINKS, NEWSROOM, aliasSlugTarget, authorFromSlug, authorNames, slugify } from "@/lib/authors";
 import { BRAND_ICONS } from "@/components/icons/brandIcons";
 import { SUPPORT_EMAIL } from "@/lib/support";
+import JsonLd from "@/components/JsonLd";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const revalidate = 600;
 
@@ -120,7 +122,8 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
 
   return (
     <main className="bg-white">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
+      <Breadcrumbs items={[{ name, path: `/autor/${slug}` }]} />
 
       <section className="border-b border-zinc-100">
         <div className="mx-auto flex max-w-[1000px] flex-col items-start gap-6 px-4 py-10 sm:flex-row sm:items-center md:py-14">

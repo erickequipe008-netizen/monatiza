@@ -1,6 +1,8 @@
 import CategoryFeed from "@/components/CategoryFeed";
 import { getCategoryArticles } from "@/lib/feed";
 import { SITE_URL } from "@/lib/seo";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { sectionCrumb } from "@/lib/breadcrumbs";
 
 export const revalidate = 300;
 
@@ -13,5 +15,10 @@ export const metadata = {
 
 export default async function StartupsPage() {
   const initialArticles = await getCategoryArticles("startups");
-  return <CategoryFeed slug="startups" initialArticles={initialArticles} />;
+  return (
+    <>
+      <Breadcrumbs items={[sectionCrumb("startups")]} />
+      <CategoryFeed slug="startups" initialArticles={initialArticles} />
+    </>
+  );
 }

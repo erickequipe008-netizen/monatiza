@@ -6,6 +6,9 @@ import { getPublicMagazineBySlug } from "@/lib/magazines";
 import { SITE_URL, SITE_NAME, SITE_LOGO, plainText, toISO } from "@/lib/seo";
 import { formatPrice } from "@/types/magazine";
 import MagazineAction from "@/components/revista/MagazineAction";
+import JsonLd from "@/components/JsonLd";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { sectionCrumb } from "@/lib/breadcrumbs";
 
 export const revalidate = 120;
 
@@ -72,8 +75,10 @@ export default async function MagazineDetail({ params }: { params: Promise<{ slu
  });
 
  return (
+ <>
+ <JsonLd data={jsonLd} />
+ <Breadcrumbs items={[sectionCrumb("revista"), { name: m.title, path: `/revista/${m.slug}` }]} />
  <div className="mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
- <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
  <Link
  href="/revista"
@@ -135,5 +140,6 @@ export default async function MagazineDetail({ params }: { params: Promise<{ slu
  </div>
  </div>
  </div>
+ </>
  );
 }

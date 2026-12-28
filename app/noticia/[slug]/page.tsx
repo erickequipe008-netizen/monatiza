@@ -3,9 +3,12 @@ import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ArticleClient from "./ArticleClient";
-import { SITE_URL, absoluteUrl, articleBreadcrumbJsonLd, newsArticleJsonLd, plainText, toISO } from "@/lib/seo";
+import { SITE_URL, absoluteUrl, newsArticleJsonLd, plainText, toISO } from "@/lib/seo";
 import { authorHref, bylineName } from "@/lib/authors";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
+import { categoryCrumb } from "@/lib/breadcrumbs";
 
 // ISR: a página é gerada no servidor e revalidada a cada 5 min.
 export const revalidate = 300;
@@ -207,14 +210,8 @@ export default async function Page({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleBreadcrumbJsonLd(article)) }}
-      />
+      <JsonLd data={jsonLd} />
+      <Breadcrumbs items={[categoryCrumb(article.category), { name: plainText(article.title, 300), path: `/noticia/${article.slug}` }]} />
       <ArticleClient article={article} related={related} moreToRead={moreToRead} body={body} locked={locked} preview={preview} extras={extras} />
     </>
   );

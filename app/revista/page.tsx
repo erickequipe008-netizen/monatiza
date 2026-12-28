@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { listPublishedMagazines } from "@/lib/magazines";
 import { SITE_URL } from "@/lib/seo";
 import MagazineStore from "@/components/revista/MagazineStore";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { sectionCrumb } from "@/lib/breadcrumbs";
 
 export const revalidate = 120;
 
@@ -20,5 +22,10 @@ export const metadata: Metadata = {
 
 export default async function RevistaStorePage() {
   const magazines = await listPublishedMagazines();
-  return <MagazineStore magazines={magazines} />;
+  return (
+    <>
+      <Breadcrumbs items={[sectionCrumb("revista")]} />
+      <MagazineStore magazines={magazines} />
+    </>
+  );
 }

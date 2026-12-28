@@ -5,6 +5,7 @@ import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 import { hiddenEditorias } from "@/lib/editorias";
 import type { MagazinePublic } from "@/types/magazine";
 import type { CommercialAdData } from "@/components/home/CommercialAd";
+import JsonLd from "@/components/JsonLd";
 
 export const revalidate = 300;
 
@@ -190,12 +191,7 @@ export default async function Home() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd),
-        }}
-      />
+      <JsonLd data={jsonLd} />
 
       <HomeClient
         initialArticles={articles}

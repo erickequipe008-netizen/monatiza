@@ -1,6 +1,8 @@
 import CategoryFeed from "@/components/CategoryFeed";
 import { getCategoryArticles } from "@/lib/feed";
 import { SITE_URL } from "@/lib/seo";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { sectionCrumb } from "@/lib/breadcrumbs";
 
 export const revalidate = 300;
 
@@ -12,5 +14,10 @@ export const metadata = {
 
 export default async function PoliticaPage() {
   const initialArticles = await getCategoryArticles("politica");
-  return <CategoryFeed slug="politica" initialArticles={initialArticles} />;
+  return (
+    <>
+      <Breadcrumbs items={[sectionCrumb("politica")]} />
+      <CategoryFeed slug="politica" initialArticles={initialArticles} />
+    </>
+  );
 }

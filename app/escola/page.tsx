@@ -8,6 +8,7 @@ import { schoolCategories } from "@/lib/schoolServer";
 import { brl, SCHOOL_PLANS, themePhoto, TRIAL_DAYS } from "@/lib/school";
 import { SITE_URL } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/support";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const revalidate = 300;
 
@@ -60,8 +61,9 @@ export default async function EscolaPage() {
   const themes = await schoolCategories();
   return (
     <main className="bg-white">
+      <Breadcrumbs items={[{ name: "Escola de Negócios", path: "/escola" }]} />
       {/* abertura: foto em tela cheia */}
-      <section className="relative isolate bg-[#173A4A] h-[calc(100svh-108px)] min-h-[700px] overflow-hidden md:min-h-[640px] text-white md:h-[calc(100vh-128px)] md:max-h-[920px]">
+      <section className="relative isolate bg-[#173A4A] h-[calc(100svh-150px)] min-h-[700px] overflow-hidden md:min-h-[640px] text-white md:h-[calc(100vh-170px)] md:max-h-[920px]">
         <div className="absolute inset-0 -z-10 md:left-[34%] md:[mask-image:linear-gradient(to_right,transparent,#000_42%)]">
           <Image src="/escola/abertura.jpg" alt="Mulher de perfil, de olhos fechados, com a cidade ao entardecer ao fundo" fill priority sizes="(min-width: 768px) 66vw, 100vw" className="object-cover object-[62%_30%] max-md:!top-[42%] max-md:!h-[58%] max-md:[mask-image:linear-gradient(to_bottom,transparent,#000_30%)] md:object-[50%_33%]" />
         </div>

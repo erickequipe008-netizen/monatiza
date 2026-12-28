@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 import NegociosClient from "./NegociosClient";
 import { SITE_URL } from "@/lib/seo";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { sectionCrumb } from "@/lib/breadcrumbs";
 
 export const revalidate = 300;
 
@@ -29,5 +31,10 @@ async function getArticles() {
 
 export default async function NegociosPage() {
   const initialArticles = await getArticles();
-  return <NegociosClient initialArticles={initialArticles} />;
+  return (
+    <>
+      <Breadcrumbs items={[sectionCrumb("negocios")]} />
+      <NegociosClient initialArticles={initialArticles} />
+    </>
+  );
 }
