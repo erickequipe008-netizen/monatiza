@@ -5,21 +5,23 @@ import { brl, SCHOOL_PLANS, TRIAL_DAYS } from "@/lib/school";
 const { mensal, anual } = SCHOOL_PLANS;
 /** Escolheu o plano: cria a conta (ou só entra, se já tiver) e segue dali. */
 const signup = (next: string) => `/aluno/cadastro?next=${encodeURIComponent(next)}`;
-const LINES = ["Todos os cursos do plano", "Cursos novos assim que são publicados", "Materiais de apoio e avaliações"];
+const LINES = ["Acesso a todos os cursos incluídos", "Novos conteúdos publicados", "Materiais e avaliações disponíveis"];
 
 const CARDS = [
   {
-    name: "Mensal", tag: `${TRIAL_DAYS} dias grátis`, price: brl(mensal.charge), main: true,
-    note: `Cartão obrigatório. A cobrança começa depois dos ${TRIAL_DAYS} dias; cancele antes e não pague nada.`,
-    lines: [...LINES, "Cancele quando quiser, pelo painel"],
+    name: "Mensal", tag: `${TRIAL_DAYS} dias para experimentar`, price: brl(mensal.charge), main: true,
+    about: "Para quem prefere flexibilidade e liberdade de escolha.",
+    note: "Cartão obrigatório. A primeira cobrança ocorre após os sete dias, salvo cancelamento anterior.",
+    lines: [...LINES, "Cancelamento pelo painel"],
     href: signup("/aluno/assinar?plano=mensal"), cta: "Começar gratuitamente",
   },
   {
     // o total é cobrado de uma vez: a nota pequena precisa continuar dizendo isso
-    name: "Anual", tag: `Economize ${Math.round((1 - anual.perMonth / mensal.perMonth) * 100)}%`, price: brl(anual.perMonth), main: false,
-    note: `Pagamento único de ${brl(anual.charge)}, no cartão ou Pix.`,
-    lines: [...LINES, "12 meses de acesso, sem renovação automática"],
-    href: signup("/aluno/assinar?plano=anual"), cta: "Assinar plano anual",
+    name: "Anual", tag: "Melhor custo-benefício", price: brl(anual.perMonth), main: false,
+    about: "Aprenda durante o ano inteiro pagando menos.",
+    note: `Pagamento único de ${brl(anual.charge)}. Sem renovação automática.`,
+    lines: [...LINES, "12 meses de acesso"],
+    href: signup("/aluno/assinar?plano=anual"), cta: "Escolher plano anual",
   },
 ];
 
@@ -37,6 +39,7 @@ export default function Prices() {
             <span className="esc-display text-[48px] md:text-[64px]">{c.price}</span>
             <span className="text-[18px]">/mês</span>
           </p>
+          <p className="mt-4 text-[17px] leading-snug text-balance md:min-h-[47px]">{c.about}</p>
           <ul className="mb-8 mt-7 space-y-3 text-[16.5px] leading-snug">
             {c.lines.map((l) => <li key={l} className="flex gap-3"><Check size={20} className={`mt-px shrink-0 ${c.main ? "text-[#0B57D0]" : "text-[#A8C7FA]"}`} /> {l}</li>)}
           </ul>
