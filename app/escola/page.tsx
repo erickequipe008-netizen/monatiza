@@ -12,7 +12,7 @@ import { SUPPORT_EMAIL } from "@/lib/support";
 export const revalidate = 300;
 
 const TITLE = "Escola de Negócios: cursos online de negócios, IA e tecnologia";
-const DESCRIPTION = "Cursos online de negócios, inteligência artificial, tecnologia e saúde da Monatiza, para usar no trabalho e na sua empresa.";
+const DESCRIPTION = "Cursos online de negócios, inteligência artificial, tecnologia e saúde, para o seu desenvolvimento profissional. Comece com 7 dias grátis.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -22,55 +22,34 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [`${SITE_URL}/escola/compartilhar.jpg`] },
 };
 
+const { mensal, anual } = SCHOOL_PLANS;
+
+/** Cada resposta segue o que o código faz hoje. Mudou uma regra? Revise aqui. */
 const FAQ = [
-  {
-    q: `Como funcionam os ${TRIAL_DAYS} dias grátis?`,
-    a: `Você escolhe o plano mensal, cria a conta e cadastra seu cartão. As aulas do plano ficam liberadas por ${TRIAL_DAYS} dias. Depois, a mensalidade de ${brl(SCHOOL_PLANS.mensal.charge)} é cobrada no cartão. Se cancelar antes, no painel, nada é cobrado.`,
-  },
-  {
-    q: "Preciso ter experiência ou empresa aberta?",
-    a: "Não. Cada curso explica do que trata, para você escolher por onde começar.",
-  },
-  {
-    q: "Como assisto às aulas?",
-    a: "Pelo navegador, no celular ou no computador. Você entra com e-mail e senha e continua de onde parou em qualquer aparelho.",
-  },
-  {
-    q: "Qual a diferença entre o mensal e o anual?",
-    a: `As aulas são as mesmas. O mensal cobra ${brl(SCHOOL_PLANS.mensal.charge)} no cartão todo mês. O anual sai por ${brl(SCHOOL_PLANS.anual.perMonth)} por mês, pago de uma vez (${brl(SCHOOL_PLANS.anual.charge)}) no cartão ou no Pix. Vale 12 meses e não renova sozinho.`,
-  },
-  {
-    q: "Posso comprar só um curso?",
-    a: "Alguns cursos também são vendidos separados, com pagamento único. O preço aparece na página do curso, dentro do painel.",
-  },
-  {
-    q: "Como cancelo o plano mensal?",
-    a: "No painel, em Minha conta. Você continua com acesso até o fim do período que já pagou e não é cobrado de novo.",
-  },
-  {
-    q: "E se eu me arrepender da compra?",
-    a: `Você tem 7 dias após o pagamento para desistir e receber o valor de volta. Escreva para ${SUPPORT_EMAIL} com o e-mail da sua conta.`,
-  },
-  {
-    q: "Já tenho conta na Monatiza. Preciso de outra?",
-    a: "Não. Entre com o mesmo e-mail e senha.",
-  },
+  { q: "Como funciona o período gratuito?", a: `Você assina o plano mensal com um cartão e estuda por ${TRIAL_DAYS} dias sem pagar. Depois, são ${brl(mensal.charge)} por mês. Se cancelar antes, nada é cobrado.` },
+  { q: "Qual é a diferença entre os planos?", a: `Os cursos são os mesmos. O mensal é cobrado todo mês no cartão. O anual é um pagamento único de ${brl(anual.charge)}, no cartão ou Pix, e vale 12 meses.` },
+  { q: "Como cancelo o plano mensal?", a: "No painel, em Minha conta. O acesso continua até o fim do período já pago." },
+  { q: "O plano anual renova sozinho?", a: "Não. Ao fim dos 12 meses, você decide se quer continuar." },
+  { q: "Posso comprar apenas um curso?", a: "Alguns cursos também são vendidos separadamente. O preço aparece na página do curso, dentro do painel." },
+  { q: "Como acesso as aulas?", a: "Pelo navegador, no computador ou no celular. Se você já tem conta na Monatiza, use o mesmo e-mail e senha." },
+  { q: "Os cursos têm certificado?", a: "Alguns têm, e isso aparece na página do curso. Você emite o certificado no painel depois de concluir as aulas e avaliações obrigatórias." },
+  { q: "E se eu me arrepender da compra?", a: `Você tem 7 dias após o pagamento para pedir o valor de volta. Basta escrever para ${SUPPORT_EMAIL}.` },
 ];
 
-/** Texto do cartão de cada tema enquanto a categoria não tem descrição própria no admin. */
+/** Chamada e descrição de cada tema. A descrição cadastrada no admin, se houver, tem preferência. */
 const TOPICS: Record<string, [string, string]> = {
-  "Negócios": ["Vendas e finanças", "Gestão, marketing e atendimento"],
-  "Inteligência Artificial": ["IA no dia a dia", "Textos, pesquisa e automação"],
-  "Tecnologia": ["Ferramentas digitais", "Dados, segurança e tendências"],
-  "Saúde": ["Hábitos e rotina", "Bem-estar e mercado do setor"],
+  "Negócios": ["Negócios que evoluem.", "Vendas, gestão, marketing e finanças para quem faz acontecer."],
+  "Inteligência Artificial": ["A inteligência do futuro, na prática.", "Ferramentas, produtividade e automação para trabalhar melhor."],
+  "Tecnologia": ["O mundo está mudando. Aprenda a acompanhar.", "Tecnologia, ferramentas digitais e novas tendências."],
+  "Saúde": ["Conhecimento para viver melhor.", "Bem-estar, hábitos e conhecimento sobre o setor de saúde."],
 };
 
 /** O que existe dentro dos cursos (nada aqui é promessa: são recursos do painel). */
 const INSIDE = [
-  { photo: "negocios-3", title: "Aulas em módulos", text: "Do básico ao avançado, na ordem certa, com seu progresso marcado em cada aula." },
-  { photo: "tecnologia-2", title: "Materiais para baixar", text: "Conteúdo de apoio para consultar depois e usar na rotina." },
-  { photo: "ia-3", title: "Avaliações", text: "Perguntas ao longo do curso para conferir o que você aprendeu." },
-  { photo: "empresa", title: "Certificado", text: "Nos cursos com certificado, você emite o seu no painel, com código de validação." },
+  { photo: "negocios-3", title: "Aulas organizadas", text: "Conteúdos divididos em módulos para aprender no seu ritmo." },
+  { photo: "tecnologia-2", title: "Materiais complementares", text: "Recursos de apoio para levar o aprendizado além das aulas." },
+  { photo: "ia-3", title: "Avaliações", text: "Acompanhe o que aprendeu ao longo dos cursos." },
+  { photo: "empresa", title: "Certificados", text: "Comprove sua participação nos cursos que oferecem certificação." },
 ];
 
 const cta = "inline-flex h-14 items-center justify-center gap-2.5 rounded-full px-8 text-[17px] font-medium transition-colors";
@@ -78,12 +57,11 @@ const blue = `${cta} bg-[#0B57D0] text-white hover:bg-[#0842A0]`;
 const white = `${cta} bg-white text-[#1F1F1F] hover:bg-[#E1E3E1]`;
 /** Leva à escolha do plano; o cadastro vem depois. */
 const Start = ({ className = blue }: { className?: string }) => (
-  <a href="#planos" className={className}>Começar {TRIAL_DAYS} dias grátis <ArrowRight size={19} /></a>
+  <a href="#planos" className={className}>Começar gratuitamente <ArrowRight size={19} /></a>
 );
 
 const h2 = "text-[38px] text-balance md:text-[60px]";
 const wrap = "mx-auto max-w-[1240px] px-5 md:px-8";
-const lead = "text-[17px] leading-relaxed text-[#444746] md:text-[20px]";
 
 export default async function EscolaPage() {
   const themes = await schoolCategories();
@@ -96,24 +74,23 @@ export default async function EscolaPage() {
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/40 via-black/25 to-transparent md:hidden" />
         <div className={`${wrap} flex h-full flex-col pb-7 pt-10 md:justify-center md:pb-16 md:pt-0`}>
-          <h1 className="max-w-[12ch] text-[48px] !leading-[0.98] md:text-[84px]">Leia, aprenda e evolua</h1>
-          <p className="mt-5 max-w-[36ch] text-[17px] leading-[1.45] md:mt-7 md:text-[21px]">Acesse a Escola de Negócios da Monatiza, para usar no trabalho e na sua empresa.</p>
+          <h1 className="text-[48px] !leading-[0.98] md:text-[84px]">Aprenda mais.<br />Vá mais longe.</h1>
+          <p className="mt-5 max-w-[40ch] text-[17px] leading-[1.45] text-balance md:mt-7 md:text-[21px]">Conhecimento em negócios, inteligência artificial, tecnologia e desenvolvimento profissional, em um só lugar.</p>
           <div className="mt-7 flex flex-wrap items-center gap-3 md:mt-9">
-            <Start className={white} />
-            <Link href="/aluno/entrar" className={`${cta} border border-white/70 hover:border-white hover:bg-white/10`}>Já sou aluno</Link>
+            <a href="#temas" className={`${white} max-sm:flex-1 max-sm:whitespace-nowrap max-sm:!px-4`}>Conhecer a Escola</a>
+            <Link href="/aluno/entrar" className={`${cta} max-sm:flex-1 max-sm:whitespace-nowrap max-sm:!px-4 border border-white/70 hover:border-white hover:bg-white/10`}>Já sou aluno</Link>
           </div>
         </div>
       </section>
 
       {/* temas */}
-      <section id="temas" className="scroll-mt-[110px] py-20 md:py-32">
+      <section id="temas" className="scroll-mt-[110px] py-16 md:py-28">
         <div className={wrap}>
-          <h2 className={`${h2} text-center`}>Escolha o que quer aprender</h2>
-          <p className={`${lead} mx-auto mt-4 max-w-[52ch] text-center`}>Vender, organizar, usar a tecnologia a favor e cuidar de si. O que faz diferença na vida de quem trabalha.</p>
+          <h2 className={`${h2} text-center`}>Escolha por onde começar.</h2>
         </div>
         <ul className="mx-auto mt-10 flex max-w-[1240px] snap-x snap-mandatory gap-4 overflow-x-auto px-5 [scrollbar-width:none] md:mt-14 md:grid md:grid-cols-4 md:gap-5 md:px-8 [&::-webkit-scrollbar]:hidden">
           {themes.map((t) => (
-            <li key={t.name} className="aspect-[3/4.6] w-[74vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none">
+            <li key={t.name} className="aspect-[3/5.1] w-[74vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none">
               <a href="#planos" className="group relative block h-full overflow-hidden rounded-[28px]">
               {t.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -124,10 +101,10 @@ export default async function EscolaPage() {
               <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/5 to-black/20" />
               <h3 className="esc-display absolute inset-x-0 top-0 p-6 text-[30px] text-white">{t.name}</h3>
               {(t.description || TOPICS[t.name]) && (
-                <div className="absolute inset-x-3 bottom-3 rounded-[18px] bg-white px-4 py-3.5">
-                  {!t.description && <p className="text-[15px] font-medium">{TOPICS[t.name][0]}</p>}
-                  <p className="mt-0.5 line-clamp-4 text-[13.5px] leading-snug text-[#5F6368]">{t.description || TOPICS[t.name][1]}</p>
-                  <p className="mt-3 flex items-center justify-between text-[15px] font-medium text-[#0B57D0]">Começar <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></p>
+                <div className="absolute inset-x-3 bottom-3 flex min-h-[160px] flex-col rounded-[18px] bg-white p-4">
+                  {TOPICS[t.name] && <p className="text-[17px] font-medium leading-snug text-balance">{TOPICS[t.name][0]}</p>}
+                  <p className="mt-1.5 line-clamp-4 text-[14px] leading-snug text-[#5F6368]">{t.description || TOPICS[t.name][1]}</p>
+                  <p className="mt-auto flex items-center justify-between pt-3 text-[15px] font-medium text-[#0B57D0]">Ver planos <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></p>
                 </div>
               )}
               </a>
@@ -140,15 +117,15 @@ export default async function EscolaPage() {
       </section>
 
       {/* o que tem dentro */}
-      <section className="py-20 md:py-32">
+      <section className="py-16 md:py-28">
         <div className={wrap}>
-          <h2 className={`${h2} text-center`}>O que você encontra nos cursos</h2>
+          <h2 className={`${h2} text-center`}>O que você encontra nos cursos.</h2>
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-14">
             {INSIDE.map((x) => (
               <li key={x.title} className="relative isolate flex min-h-[300px] items-end overflow-hidden rounded-[28px] text-white md:min-h-[380px]">
                 <Image src={`/escola/${x.photo}.jpg`} alt="" fill sizes="(min-width: 640px) 610px, 100vw" className="-z-10 object-cover" />
                 <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/50 to-black/5" />
-                <span className="p-7 md:p-9"><h3 className="esc-display text-[28px] md:text-[34px]">{x.title}</h3><p className="mt-2 max-w-[40ch] text-[16px] leading-relaxed text-white/90">{x.text}</p></span>
+                <span className="p-7 md:p-9"><h3 className="esc-display text-[28px] md:text-[34px]">{x.title}</h3><p className="mt-2 max-w-[40ch] text-[16px] leading-relaxed text-balance text-white/90">{x.text}</p></span>
               </li>
             ))}
           </ul>
@@ -156,7 +133,35 @@ export default async function EscolaPage() {
         </div>
       </section>
 
-      <section className="bg-white py-20 md:py-32">
+      {/* computador e celular */}
+      <section className="relative isolate overflow-hidden bg-black pt-16 text-center text-white md:pt-28">
+        <div className={wrap}>
+          <h2 className={h2}>Seu aprendizado acompanha você.</h2>
+          <p className="mx-auto mt-4 max-w-[46ch] text-[17px] leading-relaxed text-balance text-white/75 md:text-[20px]">Estude de onde estiver. Seu progresso fica salvo na sua conta para continuar quando quiser.</p>
+          <Start className={`${white} mt-8`} />
+        </div>
+        <div className="esc-luz absolute inset-x-0 bottom-0 -z-10 mx-auto h-[70%] max-w-[1100px] opacity-55 blur-[90px]" />
+        <div aria-hidden className="esc-celular mx-auto mt-10 w-[82%] max-w-[400px] md:mt-14">
+          <div className="-mb-24 rounded-[54px] border-[3px] border-white/25 bg-[#0E0E0F] p-3 text-left">
+            <div className="overflow-hidden rounded-[42px] bg-white px-5 pb-28 pt-7 text-[#0F0F0F]">
+              <p className="font-serif text-[24px] font-black leading-none tracking-tight">monatiza</p>
+              <p className="mt-1 text-[12px] font-medium text-[#5B6065]">Escola de Negócios</p>
+              <p className="mb-4 mt-6 text-[21px] font-semibold tracking-tight">Explorar cursos</p>
+              <div className="grid grid-cols-2 gap-3">
+                {themes.slice(0, 4).map((t) => (
+                  <div key={t.name} className="overflow-hidden rounded-xl border border-[#D5D8DB]">
+                    <div className="relative aspect-square"><Image src={themePhoto(t.name, 1)} alt="" fill sizes="180px" className="object-cover" /></div>
+                    <p className="flex min-h-[54px] items-center px-3 text-[14px] font-semibold leading-tight">{t.name}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* para quem é */}
+      <section className="bg-white py-16 md:py-28">
         <div className={wrap}>
           <Audience />
           <div className="mt-10 flex flex-wrap justify-center gap-3 md:mt-16"><Start /></div>
@@ -164,15 +169,15 @@ export default async function EscolaPage() {
       </section>
 
       {/* planos */}
-      <section id="planos" className="relative isolate scroll-mt-[108px] overflow-hidden bg-black py-12 text-white md:py-20">
-        <div className="esc-luz absolute inset-x-0 top-1/4 -z-10 mx-auto h-[60%] max-w-[1200px] opacity-45 blur-[100px]" />
+      <section id="planos" className="scroll-mt-[108px] bg-black py-14 text-white md:py-24">
         <div className={wrap}>
-          <h2 className={`${h2} mb-7 text-center md:mb-10`}>Escolha seu plano</h2>
+          <h2 className={`${h2} text-center`}>Escolha como quer aprender.</h2>
+          <p className="mx-auto mb-8 mt-4 max-w-[50ch] text-center text-[17px] leading-relaxed text-balance text-white/75 md:mb-12 md:text-[20px]">Tenha acesso aos cursos da Escola e desenvolva novos conhecimentos no seu ritmo.</p>
           <Prices />
         </div>
       </section>
 
-      <section className="py-20 md:py-32">
+      <section className="py-16 md:py-28">
         <div className={`${wrap} !max-w-[860px]`}>
           <h2 className={`${h2} mb-8 text-center md:mb-12`}>Perguntas frequentes</h2>
           {FAQ.map((f, i) => (
@@ -181,7 +186,7 @@ export default async function EscolaPage() {
                 {f.q}
                 <ChevronDown size={20} className="shrink-0 transition-transform group-open:rotate-180" />
               </summary>
-              <p className="max-w-[66ch] pb-6 text-[16px] leading-relaxed text-[#444746]">{f.a}</p>
+              <p className="max-w-[66ch] pb-6 text-[16px] leading-relaxed text-[#444746]">{f.a.replace(/R\$ /g, "R$\u00a0")}</p>
             </details>
           ))}
         </div>
@@ -192,8 +197,8 @@ export default async function EscolaPage() {
         <Image src="/escola/grupo.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover object-[50%_35%]" />
         <span aria-hidden className="absolute inset-0 -z-10 bg-black/60" />
         <div className={wrap}>
-          <h2 className={h2}>Sua próxima aula começa agora</h2>
-          <p className="mx-auto mt-4 max-w-[44ch] text-[17px] leading-relaxed text-white/90 md:text-[20px]">Negócios, inteligência artificial, tecnologia e saúde, no seu ritmo.</p>
+          <h2 className={h2}>Seu próximo passo começa aqui.</h2>
+          <p className="mx-auto mt-4 max-w-[44ch] text-[17px] leading-relaxed text-white/90 md:text-[20px]">Experimente o plano mensal por {TRIAL_DAYS} dias grátis.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Start className={white} />
             <Link href="/aluno/entrar" className={`${cta} border border-white/70 hover:border-white hover:bg-white/10`}>Já sou aluno</Link>
@@ -203,7 +208,7 @@ export default async function EscolaPage() {
 
       {/* celular: botão sempre à mão, até o rodapé */}
       <div className="sticky bottom-0 z-30 flex gap-2.5 border-t border-[#E1E3E1] bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden">
-        <a href="#planos" className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#0B57D0] text-[16px] font-medium text-white">Começar {TRIAL_DAYS} dias grátis</a>
+        <a href="#planos" className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#0B57D0] text-[16px] font-medium text-white">Começar gratuitamente</a>
         <Link href="/aluno/entrar" className="flex h-12 items-center justify-center rounded-full bg-[#F0F4F9] px-6 text-[16px] font-medium">Entrar</Link>
       </div>
     </main>
