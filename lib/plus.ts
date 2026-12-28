@@ -8,5 +8,5 @@ export const PLUS = {
 
 export type PlusPlan = keyof typeof PLUS;
 
-/** Economia do anual em relação a 12 meses do mensal. */
-export const PLUS_SAVING = `Economize ${Math.round((1 - PLUS.anual.cents / (PLUS.mensal.cents * 12)) * 100)}%`;
+/** O que a assinatura inclui, em poucas palavras (telas de pagamento e bloqueio). */
+export const PLUS_INCLUDES = ["Portal completo, sem anúncios", "Revistas digitais", "Newsletter no e-mail", "Notícias diárias no WhatsApp"];

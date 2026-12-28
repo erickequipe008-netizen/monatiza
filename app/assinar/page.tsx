@@ -10,7 +10,7 @@ import { X, Eye, EyeOff, Check, Loader2 } from "lucide-react";
 const RED = "#E0263B";
 
 const PLAN_LABEL: Record<string, string> = {
-  mensal: `MonatizaPlus Mensal, ${PLUS.mensal.price}/mês. 7 dias grátis`,
+  mensal: `MonatizaPlus Mensal, ${PLUS.mensal.price}/mês`,
   anual: `MonatizaPlus Anual, ${PLUS.anual.price}/ano`,
 };
 

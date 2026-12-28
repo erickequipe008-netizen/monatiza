@@ -3,12 +3,12 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { PLUS } from "@/lib/plus";
+import { PLUS, PLUS_INCLUDES } from "@/lib/plus";
 import { supabase } from "@/lib/supabase/client";
 import { Check, Lock, ShieldCheck, CreditCard, ArrowRight, Crown } from "lucide-react";
 
 const PLAN: Record<string, { label: string; price: string; period: string; note: string }> = {
-  mensal: { label: "MonatizaPlus Mensal", price: PLUS.mensal.price, period: "/mês", note: "7 dias grátis, depois cobrança mensal. Cancele quando quiser." },
+  mensal: { label: "MonatizaPlus Mensal", price: PLUS.mensal.price, period: "/mês", note: "Cobrança mensal, renovada automaticamente. Cancele quando quiser." },
   anual: { label: "MonatizaPlus Anual", price: PLUS.anual.price, period: "/ano", note: "Cobrança anual, renovada automaticamente. Cancele quando quiser." },
 };
 
@@ -75,7 +75,7 @@ function PagamentoInner() {
           <h1 className="mt-8 max-w-sm text-5xl font-black leading-[1.1] tracking-tight">Quase lá.</h1>
           <p className="mt-4 max-w-xs text-sm text-zinc-400">{info.label}</p>
           <ul className="mt-8 max-w-xs space-y-3 text-sm text-zinc-300">
-            {["Acesso ilimitado e sem anúncios", "Newsletter premium", "Revista Monatiza", "Comunidade e mensagens"].map((b) => (
+            {PLUS_INCLUDES.map((b) => (
               <li key={b} className="flex items-start gap-3">
                 <span className="pro-gradient mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full">
                   <Check size={12} strokeWidth={3} className="text-white" />

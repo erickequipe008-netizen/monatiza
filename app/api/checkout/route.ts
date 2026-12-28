@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSubscriptionCheckout } from "@/lib/stripe";
-import { PLUS } from "@/lib/plus";
+import { PLUS, PLUS_INCLUDES } from "@/lib/plus";
+import { SITE_URL } from "@/lib/seo";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -50,7 +51,11 @@ export async function POST(req: Request) {
             currency: "brl",
             unit_amount: price.unit_amount,
             recurring: { interval: price.interval },
-            product_data: { name: price.label },
+            product_data: {
+              name: price.label,
+              description: PLUS_INCLUDES.join(". ") + ".",
+              images: [`${SITE_URL}/apple-icon.png`],
+            },
           },
         },
       ],
@@ -59,9 +64,10 @@ export async function POST(req: Request) {
       metadata: { user_id: user.id, plano: planKey },
       subscription_data: {
         metadata: { user_id: user.id, plano: planKey },
-        // Plano mensal começa com 7 dias grátis (só cobra depois do teste).
-        ...(planKey === "mensal" ? { trial_period_days: 7 } : {}),
       },
+      // número para o envio das notícias; fica no cadastro do cliente na Stripe
+      phone_number_collection: { enabled: true },
+      custom_text: { submit: { message: "Informe o telefone que você usa no WhatsApp: é para ele que enviamos as notícias diárias." } },
       allow_promotion_codes: true,
       locale: "pt-BR",
       billing_address_collection: "auto",

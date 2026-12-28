@@ -1,176 +1,109 @@
 import Link from "next/link";
-import { PLUS, PLUS_SAVING } from "@/lib/plus";
-import { Check, Crown, Sparkles, BookOpen, Ban, Zap, FileText, Download, Mail, ArrowRight } from "lucide-react";
+import { BookOpen, ChevronDown, Mail, Newspaper } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { BRAND_ICONS } from "@/components/icons/brandIcons";
+import PlanPicker from "@/components/premium/PlanPicker";
+import { plusFont } from "@/components/premium/plusFont";
+import { listPublishedMagazines } from "@/lib/magazines";
 import { SITE_URL } from "@/lib/seo";
 
+export const revalidate = 600;
+
 export const metadata = {
-  title: "MonatizaPlus — assine e leia sem limites",
-  description:
-    "Assine o MonatizaPlus: todas as matérias completas, portal sem anúncios e as revistas digitais de graça. A rede social da Monatiza é gratuita e separada.",
+  title: "MonatizaPlus: assinatura do portal",
+  description: "Assine o MonatizaPlus: portal completo sem anúncios, revistas digitais, newsletter por e-mail e notícias diárias no WhatsApp.",
   alternates: { canonical: `${SITE_URL}/assinantes` },
 };
 
-// ── Ajuste preços e benefícios dos planos aqui ──────────────
-const PLANS = [
-  {
-    name: "Plus Mensal",
-    plano: "mensal",
-    price: PLUS.mensal.price,
-    period: "/mês",
-    highlight: false,
-    badge: "Teste grátis",
-    cta: "Começar grátis",
-    features: [
-      "Todas as matérias completas, sem paywall",
-      "Portal sem anúncios",
-      "Revistas digitais grátis (ler e baixar)",
-      "Newsletter premium",
-      "Cancele quando quiser",
-    ],
-  },
-  {
-    name: "Plus Anual",
-    plano: "anual",
-    price: PLUS.anual.price,
-    period: "/ano",
-    highlight: true,
-    badge: PLUS_SAVING,
-    cta: "Assinar anual",
-    features: [
-      "Tudo do MonatizaPlus Mensal",
-      "Um pagamento por ano",
-      "Conteúdo e séries exclusivas",
-      "Acesso antecipado às grandes reportagens",
-      "Suporte prioritário",
-    ],
-  },
-];
-
+const icon = "h-7 w-7";
 const BENEFITS = [
-  { icon: FileText, title: "Matérias completas", desc: "Leia todas as reportagens do início ao fim, sem paywall." },
-  { icon: Ban, title: "Sem anúncios", desc: "Navegue no portal com leitura limpa, sem banners no caminho." },
-  { icon: Download, title: "Revistas grátis", desc: "Baixe todas as revistas digitais publicadas sem pagar por edição." },
-  { icon: Sparkles, title: "Conteúdo exclusivo", desc: "Análises, séries e bastidores só para assinantes." },
-  { icon: Zap, title: "Acesso antecipado", desc: "Prioridade nas grandes reportagens antes de todo mundo." },
-  { icon: Mail, title: "Newsletter premium", desc: "A curadoria da Monatiza direto no seu e-mail, sem ruído." },
+  { icon: <Newspaper className={icon} strokeWidth={1.6} color="#4285f4" aria-hidden />, title: "Portal completo", text: "Todas as matérias abertas, inclusive as exclusivas, e nenhum anúncio na leitura." },
+  { icon: <BookOpen className={icon} strokeWidth={1.6} color="#9b72cb" aria-hidden />, title: "Revistas digitais", text: "Leia ou baixe em PDF todas as edições publicadas, sem pagar por unidade." },
+  { icon: <Mail className={icon} strokeWidth={1.6} color="#d96570" aria-hidden />, title: "Newsletter no e-mail", text: "As principais notícias reunidas na sua caixa de entrada." },
+  {
+    icon: <svg viewBox={BRAND_ICONS.whatsapp.viewBox} className={icon} fill="#25D366" aria-hidden><path d={BRAND_ICONS.whatsapp.path} /></svg>,
+    title: "Notícias no WhatsApp",
+    text: "O resumo do dia enviado todos os dias para o seu número.",
+  },
 ];
 
-export default function AssinantesPage() {
+/** Cada resposta precisa bater com o que o site faz. Mudou uma regra? Revise aqui. */
+const FAQ = [
+  { q: "Como recebo as notícias no WhatsApp?", a: "Informe na tela de pagamento o telefone que você usa no WhatsApp. É para ele que as notícias são enviadas." },
+  { q: "Como leio as revistas?", a: "Entre com a sua conta e abra a página Revista. Cada edição mostra o botão para ler ou baixar." },
+  { q: "Como cancelo?", a: "No seu painel, pelo botão Gerenciar assinatura. O acesso continua até o fim do período pago." },
+  { q: "A Escola de Negócios está incluída?", a: "Não. Os cursos têm planos próprios, na página da Escola." },
+];
+
+export default async function AssinantesPage() {
+  const covers = (await listPublishedMagazines()).filter((m) => m.cover_url).slice(0, 5);
   return (
     <>
       <Breadcrumbs items={[{ name: "Assinantes", path: "/assinantes" }]} />
-      <div className="min-h-screen bg-white text-black">
-        {/* ── HERO minimalista (sem caixa forçada) ── */}
-        <section className="mx-auto max-w-[900px] px-4 pb-10 pt-16 text-center md:pt-24">
-          <span className="text-[#E0263B] inline-flex items-center gap-2 text-[12px] font-black uppercase tracking-[0.25em]">
-            <Crown size={14} /> MonatizaPlus
-          </span>
-          <h1 className="mt-4 font-serif text-[40px] font-black leading-[1.03] tracking-tight md:text-[58px]">
-            Leia sem limites.
-            <br className="hidden md:block" /> <span className="text-[#E0263B]">Sem anúncios.</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-500 md:text-[17px]">
-            Assine o MonatizaPlus: todas as matérias completas, o portal sem anúncios e as revistas
-            digitais de graça.
+      <main className={`${plusFont.className} bg-white text-[#1f1f1f]`}>
+        {/* abertura e planos */}
+        <section className="mx-auto max-w-[760px] px-5 pb-16 pt-14 text-center md:pb-24 md:pt-24">
+          <p className="font-serif text-[24px] font-black leading-none tracking-tight">monatiza</p>
+          <h1 className="plus-gradiente mx-auto mt-5 w-fit pb-2 text-[52px] font-medium leading-[1.05] tracking-[-0.035em] md:text-[88px]">MonatizaPlus</h1>
+          <p className="mx-auto mb-9 mt-3 max-w-[42ch] text-[17px] leading-relaxed text-balance text-[#444746] md:text-[20px]">
+            Uma assinatura para o portal completo, as revistas e as notícias do dia no seu e-mail e no WhatsApp.
           </p>
-          <a
-            href="#planos"
-            className="bg-[#E0263B] mt-7 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold text-white transition hover:opacity-90"
-          >
-            Ver planos <ArrowRight size={16} />
-          </a>
-        </section>
-
-        {/* ── BENEFÍCIOS ── */}
-        <section className="mx-auto max-w-[1100px] px-4 pb-4 md:px-5">
-          <div className="mb-9 flex items-center gap-3">
-            <h2 className="text-[22px] font-black tracking-tight md:text-[28px]">O que você recebe ao assinar</h2>
-            <div className="h-px flex-1 bg-zinc-200" />
-          </div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 md:gap-6">
-            {BENEFITS.map((b) => (
-              <div
-                key={b.title}
-                className="rounded-2xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <span className="bg-[#E0263B] inline-flex h-11 w-11 items-center justify-center rounded-xl text-white">
-                  <b.icon size={22} strokeWidth={2.2} />
-                </span>
-                <h3 className="mt-4 text-[17px] font-black">{b.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-500">{b.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── PLANOS ── */}
-        <section id="planos" className="mx-auto max-w-[860px] px-4 py-16 md:px-5 md:py-20">
-          <div className="mb-9 flex items-center gap-3">
-            <h2 className="text-[22px] font-black tracking-tight md:text-[28px]">Escolha seu plano</h2>
-            <div className="h-px flex-1 bg-zinc-200" />
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                className={`relative rounded-2xl bg-white p-8 ${
-                  plan.highlight
-                    ? "border-2 border-[#E0263B] shadow-xl"
-                    : "border border-zinc-200"
-                }`}
-              >
-                {plan.badge && (
-                  <span className="bg-[#E0263B] absolute -top-3 left-8 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider text-white">
-                    {plan.badge}
-                  </span>
-                )}
-                <h3 className="text-[13px] font-black uppercase tracking-widest text-zinc-500">{plan.name}</h3>
-                <div className="mt-3 flex items-end gap-1">
-                  <span className="text-[40px] font-black leading-none tracking-tight">{plan.price}</span>
-                  <span className="mb-1 text-sm text-zinc-500">{plan.period}</span>
-                </div>
-
-                <ul className="mt-6 space-y-3">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-3 text-[14px] text-zinc-700">
-                      <Check size={18} className="mt-[1px] shrink-0 text-[#E0263B]" strokeWidth={3} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href={`/assinar?plano=${plan.plano}`}
-                  className={`mt-8 block rounded-full py-4 text-center text-sm font-bold transition ${
-                    plan.highlight
-                      ? "bg-[#E0263B] text-white hover:opacity-90"
-                      : "border border-black text-black hover:bg-black hover:text-white"
-                  }`}
-                >
-                  {plan.cta}
-                </Link>
-              </div>
-            ))}
-          </div>
-
-          <p className="mt-8 text-center text-sm text-zinc-500">
-            Já é assinante?{" "}
-            <Link href="/painel/login" className="text-[#E0263B] font-bold">
-              Entrar
-            </Link>
+          <PlanPicker />
+          <p className="mt-5 text-[14px] text-[#444746]">
+            Já é assinante? <Link href="/painel/login?next=/painel" className="font-medium text-[#0b57d0] hover:underline">Entrar</Link>
           </p>
         </section>
 
-        {/* ── RODAPÉ ── */}
-        <div className="border-t border-zinc-200 py-8 text-center text-xs text-zinc-400">
-          <Link href="/" className="font-bold text-zinc-700 transition hover:text-black">
-            monatiza
-          </Link>
-          {" · "}Apoie o jornalismo independente
-        </div>
-      </div>
+        {/* o que vem na assinatura */}
+        <section aria-labelledby="inclui" className="bg-[#f0f4f9] py-16 md:py-24">
+          <div className="mx-auto max-w-[1080px] px-5">
+            <h2 id="inclui" className="text-center text-[30px] font-medium leading-tight tracking-[-0.025em] text-balance md:text-[42px]">O que vem na assinatura</h2>
+            <ul className="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
+              {BENEFITS.map((b) => (
+                <li key={b.title}>
+                  {b.icon}
+                  <h3 className="mt-4 text-[19px] font-medium">{b.title}</h3>
+                  <p className="mt-1.5 text-[16px] leading-relaxed text-[#444746]">{b.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* capas reais das edições incluídas */}
+        {covers.length >= 3 && (
+          <section aria-labelledby="revistas" className="py-16 md:py-24">
+            <div className="mx-auto max-w-[1080px] px-5">
+              <h2 id="revistas" className="text-center text-[30px] font-medium leading-tight tracking-[-0.025em] md:text-[42px]">Revistas incluídas</h2>
+              <ul className="mt-9 flex snap-x gap-4 overflow-x-auto [scrollbar-width:none] md:mt-12 md:justify-center md:gap-6 [&::-webkit-scrollbar]:hidden">
+                {covers.map((m) => (
+                  <li key={m.id} className="w-[150px] shrink-0 snap-start md:w-[180px]">
+                    <Link href={`/revista/${m.slug}`} className="block overflow-hidden rounded-xl bg-[#f0f4f9]" style={{ aspectRatio: "3/4" }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.cover_url!} alt={m.title} loading="lazy" className="block !h-full !w-full !max-w-none object-cover" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {/* dúvidas */}
+        <section aria-labelledby="duvidas" className={`mx-auto max-w-[720px] px-5 pb-20 md:pb-28 ${covers.length >= 3 ? "" : "pt-16 md:pt-24"}`}>
+          <h2 id="duvidas" className="mb-6 text-center text-[30px] font-medium leading-tight tracking-[-0.025em] md:mb-9 md:text-[42px]">Perguntas frequentes</h2>
+          {FAQ.map((f) => (
+            <details key={f.q} className="group border-b border-[#e1e3e1]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <ChevronDown size={20} strokeWidth={1.75} aria-hidden className="shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="max-w-[60ch] pb-5 text-[16px] leading-relaxed text-[#444746]">{f.a}</p>
+            </details>
+          ))}
+          <p className="mt-8 text-center text-[13px]"><Link href="/termos" className="text-[#444746] underline underline-offset-4 hover:text-[#1f1f1f]">Regulamento</Link></p>
+        </section>
+      </main>
     </>
   );
 }

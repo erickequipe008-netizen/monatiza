@@ -1,14 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { PLUS_INCLUDES } from "@/lib/plus";
 import { Crown, Check, Lock } from "lucide-react";
-
-const BENEFITS = [
-  "Acesso ilimitado e sem anúncios",
-  "Conteúdo e séries exclusivas",
-  "Mais alcance e reconhecimento na comunidade",
-  "Revista Monatiza e newsletter premium",
-];
 
 /**
  * Bloqueio elegante para conteúdo premium (visitante).
@@ -34,12 +28,11 @@ export default function Paywall({ floating = true }: { floating?: boolean }) {
         </h2>
 
         <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-zinc-500">
-          Jornalismo com profundidade, sem anúncios — e mais alcance e
-          reconhecimento para o seu perfil na comunidade.
+          Esta matéria é exclusiva para assinantes.
         </p>
 
         <ul className="mx-auto mt-7 flex max-w-md flex-col gap-2.5 text-left">
-          {BENEFITS.map((b) => (
+          {PLUS_INCLUDES.map((b) => (
             <li key={b} className="flex items-start gap-3 text-[14px] text-zinc-700">
               <Check size={18} strokeWidth={3} className="mt-[1px] shrink-0 text-[#E0263B]" />
               {b}
