@@ -351,16 +351,6 @@ body {
 /* conta do aluno: campos menores que os do login */
 .escola .esc-panel input:not([type="radio"]):not([type="checkbox"]) { height: 40px; font-size: 14px; }
 @media (max-width: 767px) { .escola .esc-panel input:not([type="radio"]):not([type="checkbox"]) { font-size: 16px; } }
-/* luz colorida da seção escura */
-.esc-luz { background: radial-gradient(60% 70% at 28% 40%, #2f6bff 0%, transparent 70%), radial-gradient(55% 65% at 72% 35%, #a567e8 0%, transparent 70%), radial-gradient(60% 60% at 55% 85%, #f0728f 0%, transparent 70%); }
-/* o celular levanta conforme a rolagem */
-@keyframes esc-levanta { from { transform: perspective(1200px) translateY(60px) rotateX(42deg); } to { transform: perspective(1200px) rotateX(8deg); } }
-.esc-celular { transform: perspective(1200px) rotateX(8deg); transform-origin: 50% 100%; }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .esc-celular { animation: esc-levanta linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
-  }
-}
 /* recorte da foto de perfil dentro do painel do aluno */
 .escola .pro-gradient { background: #ffffff !important; color: #0f0f0f !important; box-shadow: none !important; }
 .escola input[type="range"] { accent-color: #ffffff; }

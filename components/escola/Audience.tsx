@@ -4,10 +4,10 @@ import { useState } from "react";
 import Image from "next/image";
 
 const ITEMS = [
-  { photo: "dono", title: "Quem empreende", text: "Venda melhor, organize a gestão e faça o negócio avançar." },
-  { photo: "comeco", title: "Quem está começando", text: "Construa uma base sólida antes de dar o primeiro passo." },
-  { photo: "empresa", title: "Quem trabalha em empresa", text: "Ganhe produtividade e se prepare para novas responsabilidades." },
-  { photo: "grupo", title: "Quem busca novos conhecimentos", text: "Descubra assuntos que ampliam sua forma de ver o mercado." },
+  { photo: "dono", title: "Quem empreende", text: "Vendas, finanças e gestão para organizar a empresa e decidir com mais segurança." },
+  { photo: "comeco", title: "Quem está começando", text: "Os fundamentos explicados em ordem, sem exigir experiência nem empresa aberta." },
+  { photo: "empresa", title: "Quem trabalha em empresa", text: "Inteligência artificial e ferramentas digitais para ganhar tempo e assumir novas funções." },
+  { photo: "grupo", title: "Quem busca novos conhecimentos", text: "Assuntos atuais de negócios, tecnologia e saúde, explicados com calma." },
 ];
 
 /** Para quem é: a foto acompanha a opção escolhida. */
@@ -16,7 +16,7 @@ export default function Audience() {
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_1.25fr] md:items-center md:gap-16">
       <div>
-        <h2 className="mb-7 text-[38px] text-balance md:mb-10 md:text-[60px]">Conhecimento para diferentes caminhos.</h2>
+        <h2 className="mb-7 text-[34px] text-balance md:mb-10 md:text-[52px]">Conhecimento para diferentes caminhos</h2>
         {ITEMS.map((x, i) => (
           <button key={x.title} onClick={() => setOn(i)} onMouseEnter={() => setOn(i)} aria-pressed={on === i} className="block w-full border-t border-[#E1E3E1] py-4 text-left">
             <span className={`text-[20px] font-medium transition-colors ${on === i ? "" : "text-[#5F6368]"}`}>{x.title}</span>
