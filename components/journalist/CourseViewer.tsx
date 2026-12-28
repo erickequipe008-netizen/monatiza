@@ -240,7 +240,7 @@ export default function CourseViewer({
           {t && (
             <div className="mt-1.5 flex items-center gap-2.5">
               <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do curso" className="h-1 w-28 overflow-hidden rounded-full bg-white/15 md:w-48">
-                <div className="h-full rounded-full bg-[var(--curso-ok,#7fd8c4)] transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-[var(--curso-ok,#fff)] transition-all" style={{ width: `${pct}%` }} />
               </div>
               <span className="text-[12px] text-white/60">{pct}%</span>
             </div>
@@ -298,7 +298,7 @@ export default function CourseViewer({
                     {err && <p role="alert" className="mt-3 text-[15px] text-red-300">{err}</p>}
                     <div className="mt-5 flex flex-wrap gap-2.5">
                       {!preview && (
-                        <button onClick={() => mark(lesson.id, !isDone)} aria-pressed={isDone} className={`${pill} ${isDone ? "bg-[var(--curso-ok,#7fd8c4)] text-black" : "bg-white/10 hover:bg-white/20"}`}>
+                        <button onClick={() => mark(lesson.id, !isDone)} aria-pressed={isDone} className={`${pill} ${isDone ? "bg-[var(--curso-ok,#fff)] text-[var(--curso-ok-on,#000)]" : "bg-white/10 hover:bg-white/20"}`}>
                           <CheckCircle2 size={17} /> {isDone ? "Concluída" : "Marcar como concluída"}
                         </button>
                       )}
@@ -391,7 +391,7 @@ function Item({ active, state, Icon, title, sub, onClick }: { active: boolean; s
   return (
     <div>
       <button onClick={onClick} aria-current={active || undefined} className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors md:px-5 ${active ? "bg-white/10" : "hover:bg-white/[0.05]"}`}>
-        {state === "locked" ? <Lock size={16} className="shrink-0 text-white/40" aria-label="Bloqueada" /> : state === "done" ? <CheckCircle2 size={17} className="shrink-0 text-[var(--curso-ok,#7fd8c4)]" aria-label="Concluída" /> : <Circle size={17} className="shrink-0 text-white/35" aria-label="A fazer" />}
+        {state === "locked" ? <Lock size={16} className="shrink-0 text-white/40" aria-label="Bloqueada" /> : state === "done" ? <CheckCircle2 size={17} className="shrink-0 text-[var(--curso-ok,#fff)]" aria-label="Concluída" /> : <Circle size={17} className="shrink-0 text-white/35" aria-label="A fazer" />}
         <span className="min-w-0 flex-1">
           <span className={`block truncate text-[14.5px] ${active ? "font-semibold" : "text-white/85"}`}>{title}</span>
           {sub && <span className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-white/55"><Icon size={12} /> {sub}</span>}
@@ -408,7 +408,7 @@ function Finish({ t, courseId, name, authed, onIssued }: { t: Tree; courseId: nu
   const [err, setErr] = useState("");
   return (
     <div className="mx-auto flex max-w-[560px] flex-col items-center px-6 py-16 text-center md:py-24">
-      <CheckCircle2 size={48} className="text-[var(--curso-ok,#7fd8c4)]" />
+      <CheckCircle2 size={48} className="text-[var(--curso-ok,#fff)]" />
       <h2 className="mt-5 text-[32px] font-semibold leading-tight md:text-[42px]">Curso concluído</h2>
       {t.completed_at && <p className="mt-3 text-[16px] text-white/70">Você terminou em {new Date(t.completed_at).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}.</p>}
       {t.certificate ? (

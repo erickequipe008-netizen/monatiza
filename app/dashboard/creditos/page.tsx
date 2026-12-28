@@ -94,7 +94,7 @@ function CreditosInner() {
       )}
 
       {justPaid && (
-        <div className="rounded-2xl border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700 mb-5 flex items-center gap-2">
+        <div className="rounded-2xl border border-zinc-200 bg-zinc-100 px-4 py-3 text-sm text-zinc-900 mb-5 flex items-center gap-2">
           <Check size={16} /> Pagamento recebido! Seus créditos são adicionados assim que o Stripe confirmar — recarregue em instantes.
         </div>
       )}

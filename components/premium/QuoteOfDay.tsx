@@ -56,7 +56,6 @@ export default function QuoteOfDay() {
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-transparent p-6 md:p-7">
-      <div className="pro-gradient pro-aura pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full opacity-25 blur-3xl" />
       <div className="relative">
         <p className="pro-gradient-text text-[11px] font-black uppercase tracking-[0.2em]">Frase do dia</p>
         <p className="mt-3 font-serif text-[20px] leading-snug text-white md:text-[24px]">“{q.t}”</p>
@@ -73,7 +72,7 @@ export default function QuoteOfDay() {
           </button>
           <button
             onClick={share}
-            className={`rounded-full p-2 transition hover:bg-[#1d9bf0]/10 ${shared ? "text-emerald-400" : "hover:text-[#1d9bf0]"}`}
+            className={`rounded-full p-2 transition hover:bg-[#1d9bf0]/10 ${shared ? "text-[var(--mz-accent-text)]" : "hover:text-[#1d9bf0]"}`}
             aria-label="Compartilhar frase"
           >
             {shared ? <Check size={18} /> : <Share2 size={18} />}

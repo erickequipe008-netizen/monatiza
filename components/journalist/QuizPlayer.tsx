@@ -78,7 +78,7 @@ export default function QuizPlayer({ quiz, authed, onDone }: { quiz: QuizView; a
                 <ul className="mt-5 space-y-4 text-[15px]">
                   {last.answers.map((a, i) => (
                     <li key={i} className="flex gap-3">
-                      {a.right ? <Check size={18} className="mt-0.5 shrink-0 text-emerald-300" aria-label="Certa" /> : <X size={18} className="mt-0.5 shrink-0 text-red-300" aria-label="Errada" />}
+                      {a.right ? <Check size={18} className="mt-0.5 shrink-0 text-white" aria-label="Certa" /> : <X size={18} className="mt-0.5 shrink-0 text-red-300" aria-label="Errada" />}
                       <span><span className="block">{a.prompt}</span><span className="block text-white/60">{a.answer || "Sem resposta"}</span>{a.feedback && <span className="mt-1 block text-white/80">{a.feedback}</span>}</span>
                     </li>
                   ))}

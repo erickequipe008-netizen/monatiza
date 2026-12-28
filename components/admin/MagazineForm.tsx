@@ -213,7 +213,7 @@ export default function MagazineForm({ initial }: Props) {
       {toast && (
         <div
           className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-3 text-[13.5px] font-semibold text-white shadow-lg ${
-            toast.ok ? "bg-emerald-600" : "bg-red-600"
+            toast.ok ? "bg-zinc-900" : "bg-red-600"
           }`}
         >
           {toast.msg}

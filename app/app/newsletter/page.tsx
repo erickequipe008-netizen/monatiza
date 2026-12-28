@@ -183,7 +183,7 @@ export default function NewsletterPage() {
                 {saving ? "Salvando…" : "Salvar preferências"}
               </button>
               {saved && (
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-400">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-200">
                   <Check size={16} /> Preferências salvas
                 </span>
               )}
@@ -207,7 +207,7 @@ export default function NewsletterPage() {
               </span>
             </span>
             <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${notifOn ? "pro-gradient" : "bg-white/15"}`}>
-              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${notifOn ? "left-[22px]" : "left-0.5"}`} />
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full transition-all ${notifOn ? "left-[22px] bg-[var(--mz-on-accent)]" : "left-0.5 bg-white"}`} />
             </span>
           </button>
 

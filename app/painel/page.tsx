@@ -26,7 +26,7 @@ interface Article {
 }
 
 const STATUS_LABEL: Record<string, { label: string; tone: string }> = {
-  active: { label: "Ativa", tone: "bg-green-100 text-green-700" },
+  active: { label: "Ativa", tone: "bg-zinc-900 text-white" },
   past_due: { label: "Pagamento pendente", tone: "bg-amber-100 text-amber-700" },
   canceled: { label: "Cancelada", tone: "bg-zinc-200 text-zinc-600" },
   inactive: { label: "Aguardando pagamento", tone: "bg-amber-100 text-amber-700" },

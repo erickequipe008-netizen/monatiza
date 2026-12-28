@@ -241,7 +241,7 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover md:h-9 md:w-9" />
               ) : (
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7fd8c4] text-[14px] font-bold text-[#0b0b0c] md:h-9 md:w-9 md:bg-[#8b5cf6] md:text-[13px] md:text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--mz-accent)] text-[14px] font-bold text-[var(--mz-on-accent)] md:h-9 md:w-9 md:text-[13px]">
                   {initial}
                 </span>
               )}
@@ -527,7 +527,7 @@ export default function PremiumGuard({ children }: { children: React.ReactNode }
                     }
                   }}
                   className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full transition active:scale-95 ${
-                    active ? "bg-[#7fd8c4] text-[#0b0b0c]" : "text-zinc-400"
+                    active ? "bg-[var(--mz-accent)] text-[var(--mz-on-accent)]" : "text-zinc-400"
                   }`}
                 >
                   <Icon size={21} strokeWidth={active ? 2.2 : 1.7} />

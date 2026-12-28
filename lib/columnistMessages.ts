@@ -130,7 +130,7 @@ export function timeAgoMsg(iso: string) {
 
 export const KIND_LABEL: Record<string, { label: string; cls: string }> = {
   rejeicao: { label: "Matéria não aprovada", cls: "bg-red-50 text-red-700" },
-  aprovacao: { label: "Matéria publicada", cls: "bg-emerald-50 text-emerald-700" },
+  aprovacao: { label: "Matéria publicada", cls: "bg-zinc-100 text-zinc-900" },
   comunicado: { label: "Comunicado da Redação", cls: "bg-[#f4f4f2] text-[#55565c]" },
 };
 

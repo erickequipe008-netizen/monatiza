@@ -169,7 +169,7 @@ export default function PublicidadePage() {
 
       {message && (
         <div className="mb-6 flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-700">
-          <CheckCircle2 size={17} className="text-emerald-600 shrink-0" />
+          <CheckCircle2 size={17} className="text-zinc-900 shrink-0" />
           {message}
         </div>
       )}
@@ -200,7 +200,7 @@ export default function PublicidadePage() {
               <label className="flex cursor-pointer items-center gap-3">
                 <span
                   className={`text-xs font-bold ${
-                    ad.active ? "text-emerald-600" : "text-zinc-400"
+                    ad.active ? "text-zinc-900" : "text-zinc-400"
                   }`}
                 >
                   {ad.active ? "ATIVO" : "INATIVO"}
@@ -212,7 +212,7 @@ export default function PublicidadePage() {
                     updateLocal(ad.id, "active", !ad.active)
                   }
                   className={`relative h-7 w-12 rounded-full transition ${
-                    ad.active ? "bg-emerald-500" : "bg-zinc-300"
+                    ad.active ? "bg-zinc-900" : "bg-zinc-300"
                   }`}
                   aria-label={
                     ad.active

@@ -109,7 +109,7 @@ export default function AdminMagazines() {
                   <td className="px-4 py-2.5">
                     <span
                       className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                        m.published ? "bg-green-100 text-green-700" : "bg-zinc-100 text-zinc-500"
+                        m.published ? "bg-zinc-100 text-zinc-900" : "bg-zinc-100 text-zinc-500"
                       }`}
                     >
                       {m.published ? "Publicada" : "Rascunho"}

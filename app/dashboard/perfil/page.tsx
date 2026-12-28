@@ -136,7 +136,7 @@ export default function PerfilColunista() {
       </div>
 
       {notice && (
-        <div className="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 flex items-center gap-2">
+        <div className="rounded-2xl border border-zinc-200 bg-zinc-100 px-4 py-3 text-sm text-zinc-900 flex items-center gap-2">
           <Check size={15} /> {notice}
         </div>
       )}

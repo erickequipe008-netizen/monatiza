@@ -136,7 +136,7 @@ export default function DashboardHome() {
           : "Cancelado";
   const statusCls =
     status === "active"
-      ? "bg-emerald-50 text-emerald-700"
+      ? "bg-zinc-100 text-zinc-900"
       : status === "pending"
         ? "bg-amber-50 text-amber-700"
         : "bg-red-50 text-red-600";
@@ -145,11 +145,11 @@ export default function DashboardHome() {
   return (
     <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12">
       {justJoined && (
-        <div className="mb-8 rounded-3xl bg-emerald-50 px-6 py-5 flex items-start gap-3">
-          <CheckCircle2 size={20} className="text-emerald-600 shrink-0 mt-0.5" />
-          <div className="text-sm text-emerald-900">
+        <div className="mb-8 rounded-3xl bg-zinc-100 px-6 py-5 flex items-start gap-3">
+          <CheckCircle2 size={20} className="text-zinc-900 shrink-0 mt-0.5" />
+          <div className="text-sm text-zinc-900">
             <p className="font-semibold">Bem-vindo(a) ao programa de colunistas da Monatiza!</p>
-            <p className="mt-0.5 text-emerald-800">
+            <p className="mt-0.5 text-zinc-700">
               Assim que o pagamento for confirmado, seus créditos do mês são liberados automaticamente aqui —
               isso leva alguns instantes. Recarregue a página se ainda não apareceram.
             </p>

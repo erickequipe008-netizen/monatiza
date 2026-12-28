@@ -178,7 +178,7 @@ export default function AdminCreditosPage() {
                       <tr key={t.id} className="border-b border-gray-50 last:border-0">
                         <td className="px-5 py-3 font-semibold text-black">{nameFor(t.journalist_id)}</td>
                         <td className="px-5 py-3">
-                          <span className={t.credits_added >= 0 ? "text-green-600" : "text-red-600"}>
+                          <span className={t.credits_added >= 0 ? "text-zinc-900" : "text-red-600"}>
                             {t.credits_added >= 0 ? "+" : ""}
                             {t.credits_added} créd.
                           </span>

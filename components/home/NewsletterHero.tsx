@@ -52,7 +52,7 @@ export default function NewsletterHero({ images = [] }: { images?: string[] }) {
           </p>
 
           {state === "done" ? (
-            <div className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-emerald-50 px-5 py-3.5 text-[15px] font-bold text-emerald-700">
+            <div className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-zinc-100 px-5 py-3.5 text-[15px] font-bold text-zinc-900">
               <Check size={18} strokeWidth={3} /> Pronto! Você está na lista.
             </div>
           ) : (

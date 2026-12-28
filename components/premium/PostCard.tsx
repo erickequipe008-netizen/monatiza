@@ -374,8 +374,8 @@ export default function PostCard({
                 e.stopPropagation();
                 setMenuOpen((v) => !v);
               }}
-              className={`flex items-center gap-1 rounded-full px-2 py-1.5 text-[13px] transition hover:bg-emerald-500/10 ${
-                reposted ? "text-emerald-400" : "hover:text-emerald-400"
+              className={`flex items-center gap-1 rounded-full px-2 py-1.5 text-[13px] transition hover:bg-[var(--mz-accent-soft)] ${
+                reposted ? "text-[var(--mz-accent-text)]" : "hover:text-[var(--mz-accent-text)]"
               }`}
               aria-label="Repostar"
             >

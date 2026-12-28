@@ -30,8 +30,8 @@ import { Avatar } from "@/components/premium/PostCard";
 import { uploadMedia } from "@/lib/premium/upload";
 import { timeAgo } from "@/components/premium/PremiumCards";
 
-/** Cores do novo visual do app (fundo preto, cartões grafite, destaque menta). */
-export const MINT = "#7fd8c4";
+/** Cores do novo visual do app (fundo preto, cartões grafite, destaque em branco). */
+const ACCENT = "var(--mz-accent)";
 const CARD = "bg-[#18181b] border border-white/[0.06]";
 
 type Ranked = { profile: CommunityProfile; score: number };
@@ -159,7 +159,7 @@ function QuickComposer({
             href={trend ? `/app/busca?q=${encodeURIComponent(trend)}` : "/app/comunidade"}
             className="inline-flex max-w-[60%] items-center gap-1.5 truncate rounded-full bg-white/[0.07] px-3 py-1.5 text-[12.5px] text-zinc-200"
           >
-            <Sparkles size={13} style={{ color: MINT }} />
+            <Sparkles size={13} style={{ color: "var(--mz-accent-text)" }} />
             <span className="truncate">{trend ? `Em alta: ${trend}` : "Comunidade"}</span>
           </Link>
         )}
@@ -174,7 +174,7 @@ function QuickComposer({
             disabled={!can}
             aria-label="Publicar"
             className="flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition disabled:bg-white/[0.07] disabled:text-zinc-500"
-            style={can ? { background: MINT, color: "#0b0b0c" } : undefined}
+            style={can ? { background: ACCENT, color: "var(--mz-on-accent)" } : undefined}
           >
             {busy ? <Loader2 size={15} className="animate-spin" /> : <ArrowUp size={16} />}
             Publicar
@@ -290,7 +290,7 @@ export default function MobileHome() {
 
         {/* Destaque (matéria mais recente) */}
         <Link href={featured ? `/app/ler/${featured.slug}` : "/app/feed"} className={`flex min-h-[88px] flex-col justify-between rounded-[22px] ${CARD} p-3.5`}>
-          <span className="inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[#0b0b0c]" style={{ background: MINT }}>
+          <span className="inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[var(--mz-on-accent)]" style={{ background: ACCENT }}>
             <Sparkles size={11} /> Em destaque
           </span>
           <p className="mt-2 line-clamp-2 text-[14px] font-medium leading-snug text-white">{featured?.title || "Últimas notícias"}</p>
@@ -334,8 +334,8 @@ export default function MobileHome() {
               {[ranking[1], ranking[0], ranking[2]].map((r, i) =>
                 r ? (
                   <Link key={r.profile.user_id} href={`/app/perfil/${r.profile.handle}`} className="flex flex-col items-center">
-                    {i === 1 && <Crown size={18} style={{ color: MINT }} className="mb-1" />}
-                    <span className="rounded-full p-[3px]" style={{ background: i === 1 ? MINT : "rgba(255,255,255,0.08)" }}>
+                    {i === 1 && <Crown size={18} style={{ color: "var(--mz-accent-text)" }} className="mb-1" />}
+                    <span className="rounded-full p-[3px]" style={{ background: i === 1 ? ACCENT : "rgba(255,255,255,0.08)" }}>
                       <Avatar name={r.profile.display_name || r.profile.handle} url={r.profile.avatar_url} size={i === 1 ? 62 : 46} />
                     </span>
                     <span className="mt-1.5 max-w-[80px] truncate text-[12px] text-zinc-300">{firstName(r.profile)}</span>

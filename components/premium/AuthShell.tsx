@@ -31,7 +31,7 @@ export default function AuthShell({ title, tab, next, children }: { title: strin
               {([["login", "Entrar"], ["cadastro", "Criar conta"]] as const).map(([k, label]) => (
                 <Link key={k} href={`/painel/${k}${q}`} aria-current={tab === k ? "page" : undefined} className={`relative py-3 transition-colors ${tab === k ? "text-zinc-100" : "text-zinc-400 hover:text-zinc-200"}`}>
                   {label}
-                  {tab === k && <span aria-hidden className="absolute inset-x-6 -bottom-px h-[3px] rounded-full bg-[var(--mz-accent)]" />}
+                  {tab === k && <span aria-hidden className="absolute inset-x-6 -bottom-px h-[3px] rounded-full bg-[var(--mz-red)]" />}
                 </Link>
               ))}
             </nav>
@@ -79,7 +79,7 @@ export function AuthField({ label, hint, prefix, side, type = "text", ...input }
 }
 
 export const AuthError = ({ children }: { children: string }) =>
-  children ? <p role="alert" className="text-[14px] font-medium leading-snug text-[#f0566a]">{children}</p> : null;
+  children ? <p role="alert" className="text-[14px] font-medium leading-snug text-[var(--mz-red-text)]">{children}</p> : null;
 
 export const AuthOr = () => (
   <div className="my-6 flex items-center gap-3 text-[13px] text-zinc-400">

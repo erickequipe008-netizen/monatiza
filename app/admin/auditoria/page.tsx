@@ -33,7 +33,7 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 const STATUS_CLS: Record<Status, string> = {
   pendente: "bg-gray-100 text-gray-600",
-  manter: "bg-emerald-50 text-emerald-700",
+  manter: "bg-zinc-100 text-zinc-900",
   reescrever: "bg-amber-50 text-amber-700",
   remover: "bg-red-50 text-red-700",
 };
@@ -190,7 +190,7 @@ export default function AuditoriaPage() {
               </button>
             ))}
             <button onClick={() => setAlert(alert === "nenhum" ? "" : "nenhum")} className={`rounded-xl border px-3 py-2 text-left ${alert === "nenhum" ? "border-black" : "border-gray-200 bg-white"}`}>
-              <span className="block text-[18px] font-bold leading-none text-emerald-700">{counts.ok}</span>
+              <span className="block text-[18px] font-bold leading-none text-zinc-900">{counts.ok}</span>
               <span className="text-[11px] text-gray-500">sem alertas</span>
             </button>
           </div>
@@ -285,7 +285,7 @@ export default function AuditoriaPage() {
                     <td className="max-w-[260px] px-3 py-3">
                       <div className="flex flex-wrap gap-1">
                         {r.alerts.length === 0 ? (
-                          <span className="text-[12px] text-emerald-700">OK</span>
+                          <span className="text-[12px] text-zinc-900">OK</span>
                         ) : (
                           r.alerts.map((a) => (
                             <span key={a} title={ALERT_LABEL[a]} className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${ALERT_CLS[a]}`}>

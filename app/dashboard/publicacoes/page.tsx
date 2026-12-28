@@ -22,7 +22,7 @@ interface Credits {
 }
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  publicado: { label: "Publicado", cls: "bg-green-100 text-green-700" },
+  publicado: { label: "Publicado", cls: "bg-zinc-100 text-zinc-900" },
   aprovado: { label: "Aprovado", cls: "bg-blue-100 text-blue-700" },
   em_analise: { label: "Em análise", cls: "bg-amber-100 text-amber-700" },
   rejeitado: { label: "Rejeitado", cls: "bg-red-100 text-red-700" },
@@ -73,9 +73,9 @@ export default function MinhasPublicacoes() {
   return (
     <main className="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-10">
       {justJoined && (
-        <div className="rounded-2xl border border-green-200 bg-green-50 px-5 py-4 flex items-start gap-3 mb-6">
-          <CheckCircle2 size={20} className="text-green-600 shrink-0 mt-0.5" />
-          <div className="text-sm text-green-800">
+        <div className="rounded-2xl border border-zinc-200 bg-zinc-100 px-5 py-4 flex items-start gap-3 mb-6">
+          <CheckCircle2 size={20} className="text-zinc-900 shrink-0 mt-0.5" />
+          <div className="text-sm text-zinc-700">
             <p className="font-bold">Bem-vindo(a) ao programa de colunistas da Monatiza!</p>
             <p className="mt-0.5">
               Seu acesso é liberado assim que o pagamento for confirmado — isso leva alguns instantes.

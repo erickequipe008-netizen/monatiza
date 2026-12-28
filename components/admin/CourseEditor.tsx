@@ -28,7 +28,7 @@ type Drag = { type: "modulo" | "aula"; id: number } | null;
 const MAX_FILE = 50 * 1024 * 1024; // limite por arquivo do plano gratuito do Supabase
 const ICONS: Record<string, typeof FileText> = { pdf: FileText, youtube: MonitorPlay, audio: AudioLines, texto: Text };
 const KIND: Record<string, string> = { pdf: "PDF", youtube: "YouTube", audio: "Áudio", texto: "Texto", video: "Vídeo" };
-const TONE: Record<Status, string> = { publicado: "bg-emerald-50 text-emerald-700", rascunho: "bg-amber-50 text-amber-700", revisao: "bg-sky-50 text-sky-700", arquivado: "bg-gray-100 text-gray-600" };
+const TONE: Record<Status, string> = { publicado: "bg-zinc-100 text-zinc-900", rascunho: "bg-amber-50 text-amber-700", revisao: "bg-sky-50 text-sky-700", arquivado: "bg-gray-100 text-gray-600" };
 const TABS = [["conteudo", "Conteúdo"], ["ficha", "Ficha do curso"], ["acesso", "Acesso e venda"], ["avaliacoes", "Avaliações"], ["historico", "Histórico"]] as const;
 const iconBtn = "rounded p-1 text-gray-400 hover:text-black disabled:opacity-25";
 

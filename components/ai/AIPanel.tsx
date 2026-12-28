@@ -68,8 +68,8 @@ export default function AIPanel({ articleContent, articleTitle }: AIPanelProps) 
           <h3 className="text-[13px] font-bold text-black">MONATIZA AI</h3>
           <p className="text-[10px] text-gray-400">Assistente editorial</p>
         </div>
-        <span className="ml-auto flex items-center gap-1 text-[10px] text-emerald-500 font-medium">
-          <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
+        <span className="ml-auto flex items-center gap-1 text-[10px] text-zinc-500 font-medium">
+          <span className="w-1.5 h-1.5 bg-zinc-900 rounded-full" />
           Online
         </span>
       </div>

@@ -8,7 +8,7 @@ import { useColumnistMessages, KIND_LABEL, timeAgoMsg } from "@/lib/columnistMes
 export const NOTICE_ICON = { rejeicao: MessageSquareWarning, aprovacao: CheckCircle2, comunicado: Megaphone } as const;
 export const NOTICE_TINT: Record<string, string> = {
   rejeicao: "bg-red-50 text-red-600",
-  aprovacao: "bg-emerald-50 text-emerald-600",
+  aprovacao: "bg-zinc-100 text-zinc-900",
   comunicado: "bg-[#f4f4f2] text-[#55565c]",
 };
 

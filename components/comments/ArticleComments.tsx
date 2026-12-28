@@ -54,7 +54,7 @@ const APP: typeof SITE = {
   field: "border-white/15 bg-white/[0.04] text-zinc-100 placeholder:opacity-60 focus:border-[var(--mz-accent)]",
   photo: "pro-avatar",
   more: "border-white/15 text-zinc-100 hover:border-white/30",
-  red: "!text-[#f0566a]",
+  red: "!text-[var(--mz-red-text)]",
   box: "rounded-2xl border-white/10",
   line: "border-white/10",
 

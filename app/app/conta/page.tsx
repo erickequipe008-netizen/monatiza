@@ -35,7 +35,7 @@ const SECTIONS: { key: SectionKey; label: string; icon: React.ElementType; desc:
 ];
 
 const STATUS_LABEL: Record<string, { label: string; tone: string }> = {
-  active: { label: "Ativa", tone: "bg-emerald-500/15 text-emerald-400" },
+  active: { label: "Ativa", tone: "bg-white/10 text-zinc-100" },
   past_due: { label: "Pagamento pendente", tone: "bg-amber-500/15 text-amber-400" },
   canceled: { label: "Cancelada", tone: "bg-white/10 text-zinc-400" },
   inactive: { label: "Inativa", tone: "bg-amber-500/15 text-amber-400" },
@@ -214,7 +214,7 @@ export default function ContaPage() {
               <div className="rounded-2xl border border-white/10 p-5 md:p-6">
                 <h2 className="mb-1 text-[16px] font-extrabold text-white">Verificação em duas etapas</h2>
                 <p className="mb-4 flex items-start gap-2 text-[13px] leading-relaxed text-zinc-400">
-                  <ShieldCheck size={16} className="mt-[1px] shrink-0 text-emerald-400" />
+                  <ShieldCheck size={16} className="mt-[1px] shrink-0 text-zinc-400" />
                   Ativa. Toda alteração de e-mail ou senha exige um código de 6 dígitos enviado ao seu e-mail.
                 </p>
               </div>

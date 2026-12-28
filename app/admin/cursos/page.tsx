@@ -346,7 +346,7 @@ export default function AdminCursosPage() {
           </div>
 
           {err && <p className="mt-4 text-[13px] text-red-600">{err}</p>}
-          {ok && <p className="mt-4 text-[13px] text-emerald-700">{ok}</p>}
+          {ok && <p className="mt-4 text-[13px] text-zinc-900">{ok}</p>}
 
           <div className="mt-4 flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
             {step && <span className="text-[12px] text-gray-400">{step}</span>}
@@ -391,7 +391,7 @@ export default function AdminCursosPage() {
                           <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700">{STATUSES[c.status || "rascunho"]}</span>
                         )}
                         {c.audience && c.audience !== "colunistas" && (
-                          <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">Escola</span>
+                          <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-[10.5px] font-bold text-zinc-900">Escola</span>
                         )}
                       </p>
                       <p className="text-[12px] text-gray-400">
