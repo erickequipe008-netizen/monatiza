@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Clock3, Share2, Crown, Link2, Check } from "lucide-react";
 import { HomeAdBox } from "@/components/home/HomeAdBand";
 import SocialFollow from "@/components/home/SocialFollow";
@@ -51,6 +51,19 @@ function adPositions(total: number): Set<number> {
   if (total >= 10) pos.add(7); // depois do 8º
   if (total >= 16) pos.add(13); // depois do 14º
   return pos;
+}
+
+/** Quantos blocos aparecem antes do "Continuar lendo". Matéria curta aparece inteira. */
+const PREVIEW_CHARS = 1100;
+function previewBlocks(blocks: string[]): number {
+  const size = blocks.map((b) => b.replace(/<[^>]+>/g, "").trim().length);
+  const total = size.reduce((a, b) => a + b, 0);
+  let shown = 0;
+  for (let i = 0; i < blocks.length; i++) {
+    shown += size[i];
+    if (shown >= PREVIEW_CHARS) return total - shown > 500 ? i + 1 : blocks.length;
+  }
+  return blocks.length;
 }
 
 /** Data e hora reais da publicação, no horário de Brasília: "20/12/2026 às 14h30". */
@@ -213,6 +226,23 @@ export default function ArticleClient({
     ? splitTopLevelParagraphs(bodyContent)
     : bodyContent.split(/\n\n+/).map((t: string) => t.trim()).filter(Boolean);
   const adsAfter = adPositions(blocks.length);
+  const cut = previewBlocks(blocks);
+  const [opened, setOpened] = useState(false);
+  const open = opened || isSubscriber || cut >= blocks.length; // assinante lê direto
+  const restRef = useRef<HTMLDivElement>(null);
+
+  // veio direto para os comentários (ex.: voltou do login): abre a matéria e desce até eles
+  useEffect(() => {
+    if (window.location.hash !== "#comentarios") return;
+    queueMicrotask(() => setOpened(true));
+    const t = setTimeout(() => document.getElementById("comentarios")?.scrollIntoView(), 150);
+    return () => clearTimeout(t);
+  }, []);
+
+  function expand() {
+    setOpened(true);
+    requestAnimationFrame(() => restRef.current?.focus({ preventScroll: true }));
+  }
   // vídeo incorporado: no meio do texto ou depois do último parágrafo
   const videoAfter = videoId
     ? videoPos === "final"
@@ -237,6 +267,33 @@ export default function ArticleClient({
       : "";
   const photoCredit = extras.photo_credit || credit || article.image_caption || "";
 
+  const ad = (
+    <div className="my-9 font-sans">
+      <HomeAdBox placement="articleInline" plain label="Continua após a publicidade" />
+    </div>
+  );
+  const renderBlock = (block: string, i: number) => (
+    <Fragment key={i}>
+      {isHtml ? <div dangerouslySetInnerHTML={{ __html: block }} /> : <p>{block}</p>}
+      {i === videoAfter && videoId && (
+        <figure className="my-8 font-sans">
+          <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "16/9" }}>
+            <iframe
+              src={youtubeEmbedUrl(videoId)}
+              title={`Vídeo: ${article.title}`}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+        </figure>
+      )}
+      {adsAfter.has(i) && i !== cut - 1 && (open || i < cut) && ad}
+    </Fragment>
+  );
+
   const shareUrl = `https://www.monatiza.com/noticia/${article.slug}`;
 
   const shareLinks = [
@@ -254,6 +311,20 @@ export default function ArticleClient({
     });
   };
 
+
+  // depois do texto: compartilhar e comentários
+  const after = (
+    <>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-md border border-zinc-200 px-5 py-4">
+        <span className="flex items-center gap-2 text-[14px] font-semibold text-zinc-800">
+          <Share2 size={16} /> Gostou? Compartilhe esta matéria
+        </span>
+        <ShareRow links={shareLinks} copied={copied} onCopy={copyLink} size={40} />
+      </div>
+
+      <ArticleComments key={article.id} articleId={article.id} />
+    </>
+  );
 
   return (
     <div className="bg-white text-black min-h-screen">
@@ -363,37 +434,37 @@ export default function ArticleClient({
                 </div>
               )}
               <Paywall />
+              {after}
             </>
           ) : (
             <>
               {/* Corpo do artigo, com anúncios entre os parágrafos */}
-              <div className="article-body">
-                {blocks.map((block: string, i: number) => (
-                  <Fragment key={i}>
-                    {isHtml ? <div dangerouslySetInnerHTML={{ __html: block }} /> : <p>{block}</p>}
-                    {i === videoAfter && videoId && (
-                      <figure className="my-8 font-sans">
-                        <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "16/9" }}>
-                          <iframe
-                            src={youtubeEmbedUrl(videoId)}
-                            title={`Vídeo: ${article.title}`}
-                            loading="lazy"
-                            className="absolute inset-0 h-full w-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerPolicy="strict-origin-when-cross-origin"
-                            allowFullScreen
-                          />
-                        </div>
-                      </figure>
-                    )}
-                    {adsAfter.has(i) && (
-                      <div className="my-9 font-sans">
-                        <HomeAdBox placement="articleInline" plain label="Continua após a publicidade" />
-                      </div>
-                    )}
-                  </Fragment>
-                ))}
+              <div className="article-body relative">
+                {blocks.slice(0, cut).map(renderBlock)}
+                {!open && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white to-transparent" />}
               </div>
+
+              {!open && (
+                <button
+                  type="button"
+                  onClick={expand}
+                  data-continuar
+                  className="mt-2 flex h-12 w-full items-center justify-center rounded-md bg-[#1b1b1b] font-sans text-[15px] font-semibold text-white transition hover:bg-black"
+                >
+                  Continuar lendo
+                </button>
+              )}
+              {/* sem JavaScript, a matéria aparece inteira */}
+              <noscript><style>{"[data-resto]{display:block!important}[data-continuar]{display:none!important}"}</style></noscript>
+
+              {/* O resto já vem no HTML (Google lê tudo); os anúncios só carregam depois de abrir. */}
+              <div ref={restRef} tabIndex={-1} data-resto className={`outline-none ${open ? "" : "hidden"}`}>
+              {cut < blocks.length && (
+                <div className="article-body">
+                  {open && adsAfter.has(cut - 1) && ad}
+                  {blocks.slice(cut).map((b: string, i: number) => renderBlock(b, i + cut))}
+                </div>
+              )}
 
               {/* ── FONTES ── */}
               {extras.sources.length > 0 && (
@@ -422,9 +493,11 @@ export default function ArticleClient({
               <div rrm-inline-cta="0942f4c4-86d9-468a-ab2f-d255a1b4cd69" className="my-8" />
 
               {/* ── ANÚNCIO: fim da matéria ── */}
-              <div className="mt-10 font-sans">
-                <HomeAdBox placement="articleBottom" plain />
-              </div>
+              {open && (
+                <div className="mt-10 font-sans">
+                  <HomeAdBox placement="articleBottom" plain />
+                </div>
+              )}
 
               {/* Tags */}
               {article.tags && article.tags.length > 0 && (
@@ -440,20 +513,13 @@ export default function ArticleClient({
                 </div>
               )}
 
-              {/* Card de assinatura no fim da matéria (visitante) */}
+              {after}
+              </div>
+
               <SubscribeCTA />
             </>
           )}
 
-          {/* Compartilhar rodapé */}
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-200 px-5 py-4">
-            <span className="flex items-center gap-2 text-[14px] font-semibold text-zinc-800">
-              <Share2 size={16} /> Gostou? Compartilhe esta matéria
-            </span>
-            <ShareRow links={shareLinks} copied={copied} onCopy={copyLink} size={40} />
-          </div>
-
-          <ArticleComments key={article.id} articleId={article.id} />
         </article>
 
         {/* ── LATERAL DIREITA ── */}

@@ -1,134 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { Crown, Check } from "lucide-react";
 import { useSubscriber } from "@/components/premium/SubscriberProvider";
 
-const RED = "#E0263B";
-
-const BENEFITS = [
-  "Acesso a todo o conteúdo premium — colunas, séries e Revista Monatiza",
-  "Leitura ilimitada e sem anúncios",
-  "Comentar, curtir e opinar na comunidade",
-  "Mais alcance e reconhecimento no seu perfil",
+const PLANS = [
+  { name: "Anual", price: "R$ 199", per: "/ano", note: "Equivale a R$ 16,58 por mês", href: "/assinar?plano=anual", cta: "Assinar anual", main: true },
+  { name: "Mensal", price: "R$ 19,90", per: "/mês", note: "7 dias grátis. Cancele quando quiser", href: "/assinar?plano=mensal", cta: "Começar 7 dias grátis", main: false },
 ];
 
-/**
- * Card de conversão no fim da matéria (visitante não-assinante).
- * Estrutura de venda com dois planos — anual (recomendado) e mensal — na
- * identidade da Monatiza. Assinante ativo não vê nada.
- */
+/** Assinatura no fim da matéria, depois dos comentários. Quem já assina não vê. */
 export default function SubscribeCTA() {
   const { loading, isSubscriber } = useSubscriber();
   if (loading || isSubscriber) return null;
 
   return (
-    <section className="mt-12 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-[0_24px_60px_-30px_rgba(0,0,0,0.35)]">
-      <div className="px-6 py-8 sm:px-10 sm:py-10">
-        {/* Selo */}
-        <span
-          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl text-white"
-          style={{ backgroundColor: RED }}
-        >
-          <Crown size={22} />
-        </span>
-
-        <h2 className="mt-5 font-serif text-[26px] font-black leading-[1.1] tracking-tight text-[#0b0b0c] sm:text-[32px]">
-          Continue lendo e faça parte
-        </h2>
-        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-zinc-600">
-          Para ler tudo sem limites, comentar e participar da conversa, assine o{" "}
-          <b className="text-[#0b0b0c]">MonatizaPlus</b>.
-        </p>
-
-        {/* Benefícios */}
-        <p className="mt-6 text-[14px] font-bold text-zinc-900">Só quem é assinante tem:</p>
-        <ul className="mt-3 flex flex-col gap-2.5">
-          {BENEFITS.map((b) => (
-            <li key={b} className="flex items-start gap-3 text-[14px] text-zinc-700">
-              <span
-                className="mt-[2px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-                style={{ backgroundColor: RED }}
-              >
-                <Check size={13} strokeWidth={3} className="text-white" />
-              </span>
-              {b}
-            </li>
-          ))}
-        </ul>
-
-        {/* Planos */}
-        <div className="mt-7 grid gap-4 sm:grid-cols-2">
-          {/* Anual — recomendado */}
-          <div
-            className="relative overflow-hidden rounded-2xl border-2 bg-white"
-            style={{ borderColor: RED }}
-          >
-            <span
-              className="absolute right-[-34px] top-[16px] rotate-45 px-10 py-1 text-[10px] font-black uppercase tracking-wider text-white"
-              style={{ backgroundColor: RED }}
+    <section aria-labelledby="assine" className="mt-10 rounded-md border border-zinc-200 p-5 font-sans sm:p-7">
+      <h2 id="assine" className="text-[20px] font-bold tracking-tight text-zinc-950">MonatizaPlus</h2>
+      <p className="mt-1 text-[15px] leading-relaxed text-zinc-600">Matérias exclusivas, revistas digitais e leitura sem anúncios.</p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {PLANS.map((p) => (
+          <div key={p.name} className="flex flex-col rounded-md border border-zinc-200 p-5">
+            <p className="text-[14px] font-medium text-zinc-600">{p.name}</p>
+            <p className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-zinc-950">
+              {p.price}<span className="text-[14px] font-normal tracking-normal text-zinc-600">{p.per}</span>
+            </p>
+            <p className="mb-5 mt-1 text-[13px] text-zinc-600">{p.note}</p>
+            <Link
+              href={p.href}
+              className={`mt-auto flex h-11 items-center justify-center rounded-md text-[14px] font-semibold transition ${p.main ? "bg-[#1b1b1b] text-white hover:bg-black" : "border border-zinc-300 text-zinc-900 hover:border-zinc-900"}`}
             >
-              Recomendado
-            </span>
-            <div className="p-5" style={{ backgroundColor: "#FEF3F4" }}>
-              <p className="text-[13px] font-bold text-zinc-700">Plano anual</p>
-              <div className="mt-1 flex items-end gap-1">
-                <span className="text-[15px] font-bold text-zinc-500">R$</span>
-                <span className="text-[38px] font-black leading-none tracking-tight text-[#0b0b0c]">199</span>
-                <span className="mb-1 text-[15px] font-bold text-zinc-500">/ano</span>
-              </div>
-              <p className="mt-1 text-[12px] font-semibold text-zinc-500">
-                equivale a R$ 16,58/mês · economize 2 meses
-              </p>
-            </div>
-            <div className="p-4">
-              <Link
-                href="/assinar?plano=anual"
-                className="flex w-full items-center justify-center rounded-full px-6 py-3.5 text-[15px] font-black text-white transition hover:brightness-110"
-                style={{ backgroundColor: RED }}
-              >
-                Assinar agora
-              </Link>
-            </div>
+              {p.cta}
+            </Link>
           </div>
-
-          {/* Mensal */}
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-            <div className="p-5">
-              <p className="text-[13px] font-bold text-zinc-700">Plano mensal</p>
-              <div className="mt-1 flex items-end gap-1">
-                <span className="text-[15px] font-bold text-zinc-500">R$</span>
-                <span className="text-[38px] font-black leading-none tracking-tight text-[#0b0b0c]">19,90</span>
-                <span className="mb-1 text-[15px] font-bold text-zinc-500">/mês</span>
-              </div>
-              <p className="mt-1 text-[12px] font-semibold text-zinc-500">
-                cancele quando quiser
-              </p>
-            </div>
-            <div className="mt-auto p-4">
-              <Link
-                href="/assinar?plano=mensal"
-                className="flex w-full items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 px-6 py-3.5 text-[15px] font-black text-white transition hover:bg-black"
-              >
-                Experimente 7 dias grátis
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Rodapé do card */}
-        <div className="mt-6 flex flex-col items-center gap-2 text-center">
-          <Link href="/termos" className="text-[13px] text-zinc-500 underline underline-offset-2 hover:text-zinc-800">
-            Consulte o regulamento
-          </Link>
-          <Link
-            href="/painel/login"
-            className="text-[15px] font-black text-[#0b0b0c] underline underline-offset-2 hover:text-[#E0263B]"
-          >
-            Já sou assinante
-          </Link>
-        </div>
+        ))}
       </div>
+      <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-zinc-600">
+        <Link href="/painel/login" className="underline underline-offset-4 hover:text-zinc-950">Já sou assinante</Link>
+        <Link href="/termos" className="underline underline-offset-4 hover:text-zinc-950">Regulamento</Link>
+      </p>
     </section>
   );
 }

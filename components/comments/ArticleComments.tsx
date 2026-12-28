@@ -24,6 +24,9 @@ async function call<T>(method: string, query: string, body?: object): Promise<T 
   }
 }
 
+/** Conversas à mostra antes do "Ler mais comentários". */
+const FIRST = 3;
+
 /** Cores do portal (fundo claro) e do app (acompanha o tema claro ou escuro). */
 const SITE = {
   title: "text-zinc-950",
@@ -36,6 +39,9 @@ const SITE = {
   photo: "bg-zinc-200 text-zinc-600",
   more: "border-zinc-300 text-zinc-900 hover:border-zinc-900",
   red: "!text-[#b91c1c]",
+  box: "rounded-md border-zinc-200",
+  line: "border-zinc-200",
+
 };
 const APP: typeof SITE = {
   title: "text-zinc-100",
@@ -48,9 +54,12 @@ const APP: typeof SITE = {
   photo: "pro-avatar",
   more: "border-white/15 text-zinc-100 hover:border-white/30",
   red: "!text-[#f0566a]",
+  box: "rounded-2xl border-white/10",
+  line: "border-white/10",
+
 };
 const Skin = createContext(SITE);
-const mainCls = "inline-flex h-11 items-center justify-center rounded-full px-6 text-[14px] font-semibold transition disabled:opacity-50";
+const mainCls = "inline-flex h-11 items-center justify-center rounded-md px-6 text-[14px] font-semibold transition disabled:opacity-50";
 const quietCls = "py-1.5 text-[13px] font-medium transition disabled:opacity-50";
 
 function Photo({ c, size }: { c: ArticleComment; size: number }) {
@@ -92,7 +101,7 @@ function Form({ label, onSend, onCancel, autoFocus }: { label: string; onSend: (
         autoFocus={autoFocus}
         aria-label={label}
         placeholder={label}
-        className={`block w-full resize-y rounded-xl border px-4 py-3 text-[16px] leading-relaxed outline-none ${k.field}`}
+        className={`block w-full resize-y rounded-md border px-4 py-3 text-[16px] leading-relaxed outline-none ${k.field}`}
       />
       {err && <p role="alert" className={`mt-2 text-[14px] ${k.red}`}>{err}</p>}
       <div className="mt-3 flex items-center justify-end gap-5">
@@ -120,6 +129,7 @@ export default function ArticleComments({ articleId, app = false }: { articleId:
   const [asking, setAsking] = useState<number | null>(null);
   const [note, setNote] = useState<{ id: number; text: string } | null>(null);
   const [more, setMore] = useState(false);
+  const [all, setAll] = useState(false);
 
   const load = useCallback(async () => {
     // no app a pessoa já está logada: garante o perfil antes de abrir
@@ -181,6 +191,8 @@ export default function ArticleComments({ articleId, app = false }: { articleId:
     if (!p.error) setPage((v) => v && { ...v, next: p.next, comments: [...v.comments, ...p.comments.filter((c) => !v.comments.some((x) => x.id === c.id))] });
   }
 
+  const roots = page?.comments.filter((c) => !c.parent_id) ?? [];
+  const short = !all && roots.length > FIRST;
   const can = page?.me === "ok";
   const item = (c: ArticleComment) => {
     const canDelete = c.mine || page?.admin;
@@ -226,9 +238,8 @@ export default function ArticleComments({ articleId, app = false }: { articleId:
 
   return (
     <Skin.Provider value={k}>
-    <section ref={box} id="comentarios" aria-labelledby="comentarios-titulo" className="mt-12 min-h-[180px] scroll-mt-[150px] font-sans">
-      <h2 id="comentarios-titulo" className={`mb-5 flex items-center gap-2.5 text-[20px] font-black tracking-tight ${k.title}`}>
-        {!app && <span aria-hidden className="h-[18px] w-1 rounded-full bg-[#dc2626]" />}
+    <section ref={box} id="comentarios" aria-labelledby="comentarios-titulo" className={`mt-10 min-h-[180px] scroll-mt-[150px] border p-5 font-sans sm:p-7 ${k.box}`}>
+      <h2 id="comentarios-titulo" className={`mb-5 flex items-center gap-2.5 text-[20px] font-bold tracking-tight ${k.title}`}>
         Comentários{!!page?.total && <span className={`text-[15px] font-medium ${k.soft}`}>({page.total})</span>}
       </h2>
       {page && (
@@ -246,8 +257,8 @@ export default function ArticleComments({ articleId, app = false }: { articleId:
           {page.comments.length === 0 ? (
             <p className={`mt-6 text-[15px] ${k.soft}`}>Nenhum comentário ainda.</p>
           ) : (
-            <ul className="mt-8 space-y-7">
-              {page.comments.filter((c) => !c.parent_id).map((c) => {
+            <ul className={`mt-7 space-y-7 border-t pt-7 ${k.line}`} style={short ? { maskImage: "linear-gradient(to bottom, #000 55%, transparent)" } : undefined}>
+              {(short ? roots.slice(0, FIRST) : roots).map((c) => {
                 const replies = page.comments.filter((r) => r.parent_id === c.id);
                 return (
                   <li key={c.id}>
@@ -262,9 +273,9 @@ export default function ArticleComments({ articleId, app = false }: { articleId:
               })}
             </ul>
           )}
-          {page.next && (
-            <button onClick={loadMore} disabled={more} className={`mt-8 h-11 w-full rounded-full border text-[14px] font-semibold transition disabled:opacity-50 ${k.more}`}>
-              {more ? "Carregando" : "Ver mais comentários"}
+          {(short || page.next) && (
+            <button onClick={() => (short ? setAll(true) : loadMore())} disabled={more} className={`mt-6 h-11 w-full rounded-md border text-[14px] font-semibold transition disabled:opacity-50 ${k.more}`}>
+              {more ? "Carregando" : "Ler mais comentários"}
             </button>
           )}
         </>
