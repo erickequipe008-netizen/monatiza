@@ -47,6 +47,14 @@ export type SchoolCourse = {
   workload_minutes?: number | null;
 };
 
+/** Curso real usado para mostrar a plataforma na página inicial. */
+export type Featured = {
+  course: SchoolCourse;
+  materials: number;
+  modules: { id: number; title: string; lessons: { id: number; title: string; kind: string; minutes: number | null }[] }[];
+};
+export type Showcase = { courses: SchoolCourse[]; featured: Featured | null };
+
 export type CourseInfo = {
   presentation: string | null;
   objective: string | null;

@@ -2,7 +2,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { columnistPlanStatus } from "@/lib/columnistAccess";
-import { SCHOOL_THEMES, TRIAL_DAYS, type CourseInfo, type PlanKey, type SchoolCourse, type StudentPlan } from "@/lib/school";
+import { SCHOOL_THEMES, TRIAL_DAYS, type CourseInfo, type PlanKey, type SchoolCourse, type Showcase, type StudentPlan } from "@/lib/school";
 
 type Row = Record<string, unknown>;
 
@@ -153,6 +153,31 @@ export async function schoolCategories(): Promise<{ name: string; description: s
 export async function publicCourses(): Promise<SchoolCourse[]> {
   const [rows, counts] = await Promise.all([schoolCourseRows(), lessonCounts()]);
   return rows.map((c) => toPublic(c, counts.get(c.id as number) ?? 0)).filter((c) => c.slug);
+}
+
+/**
+ * Dados reais para apresentar a plataforma na página inicial: cursos publicados e a
+ * estrutura do mais completo. Aulas só do primeiro módulo; dos outros, apenas o nome.
+ */
+export async function showcase(): Promise<Showcase> {
+  const courses = await publicCourses();
+  const c = [...courses].sort((a, b) => Number(!!b.cover_url) - Number(!!a.cover_url) || b.lessons - a.lessons)[0];
+  if (!c) return { courses, featured: null };
+  const { treeOf, visible } = await import("@/lib/lms");
+  const t = visible(await treeOf(c.id));
+  if (!t.modules.length) return { courses, featured: null };
+  return {
+    courses,
+    featured: {
+      course: c,
+      materials: t.materials.length,
+      modules: t.modules.map((m, i) => ({
+        id: m.id,
+        title: m.title,
+        lessons: i ? [] : m.lessons.map((l) => ({ id: l.id, title: l.title, kind: l.kind, minutes: l.duration_minutes || null })),
+      })),
+    },
+  };
 }
 
 /** Ficha do curso mostrada no painel: apresentação, objetivo, para quem é, professor. */

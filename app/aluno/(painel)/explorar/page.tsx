@@ -9,7 +9,11 @@ const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").
 
 export default function ExplorarPage() {
   const { courses } = useStudent();
-  const [cat, setCat] = useState("");
+  // a página inicial abre já na área escolhida: ?categoria=
+  const [cat, setCat] = useState(() => {
+    const v = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("categoria");
+    return courses.some((c) => c.category === v) ? v! : "";
+  });
   const [q, setQ] = useState("");
   const term = plain(q.trim());
   const cats = [...new Set(courses.map((c) => c.category).filter((c): c is string => !!c))];
