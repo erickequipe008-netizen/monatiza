@@ -3,14 +3,14 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/adminServer";
-import { audienceOf, canOpen, getAccess, onlyTrial, subIsActive } from "@/lib/schoolServer";
-import { SCHOOL_NAME, SCHOOL_PLANS } from "@/lib/school";
+import { audienceOf, canOpen, getAccess, planOf, subIsActive } from "@/lib/schoolServer";
+import { SCHOOL_NAME, SCHOOL_PLANS, TRIAL_DAYS } from "@/lib/school";
 
 export const runtime = "nodejs";
 
 const no = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
-// Abre o pagamento: plano mensal (cartão, renova), anual ou curso avulso (cartão ou Pix, uma vez).
+// Abre o pagamento: plano mensal (cartão, renova; dias grátis na primeira vez), anual ou curso avulso (cartão ou Pix, uma vez).
 export async function POST(req: Request) {
   const user = await requireUser(req);
   if (!user) return no("Entre na sua conta para continuar.", 401);
@@ -57,7 +57,9 @@ export async function POST(req: Request) {
         ],
         client_reference_id: user.id,
         metadata,
-        subscription_data: { metadata },
+        // cartão obrigatório mesmo nos dias grátis: a cobrança sai sozinha quando eles acabam
+        payment_method_collection: "always",
+        subscription_data: { metadata, ...(planOf(sub).canTrial ? { trial_period_days: TRIAL_DAYS } : {}) },
         success_url: `${origin}/aluno?pagamento={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/aluno/assinar?plano=mensal`,
       });
@@ -78,7 +80,7 @@ export async function POST(req: Request) {
       const { data } = await supabaseAdmin.from("courses").select("*").eq("id", Number(b.course_id)).maybeSingle();
       const c = data as Record<string, unknown> | null;
       if (!c || c.published === false || audienceOf(c) === "colunistas" || !c.price_cents) return no("Este curso não está à venda.", 404);
-      if (canOpen(c, access) && !onlyTrial(c, access)) return no("Você já tem acesso a este curso.", 409);
+      if (canOpen(c, access)) return no("Você já tem acesso a este curso.", 409);
       amount = c.price_cents as number;
       name = c.title as string;
       metadata = { type: "escola_curso", user_id: user.id, course_id: String(c.id), title: name.slice(0, 160) };

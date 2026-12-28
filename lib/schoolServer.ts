@@ -2,46 +2,41 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { columnistPlanStatus } from "@/lib/columnistAccess";
-import { SCHOOL_THEMES, TRIAL_DAYS, type CourseInfo, type PlanKey, type SchoolCourse, type Showcase, type StudentPlan } from "@/lib/school";
+import { SCHOOL_THEMES, type CourseInfo, type PlanKey, type SchoolCourse, type StudentPlan } from "@/lib/school";
 
 type Row = Record<string, unknown>;
 
 export type SubRow = {
   user_id: string;
-  /** "teste" = teste grátis; o curso escolhido fica em last_payment_ref ("teste:<id>") */
-  plan: PlanKey | "teste" | null;
+  plan: PlanKey | null;
   status: StudentPlan["status"];
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
+  /** sessão do pagamento anual, ou FREE durante os dias grátis do mensal */
   last_payment_ref: string | null;
 };
+const FREE = "gratis";
 
 // ── Acesso ────────────────────────────────────────────────────────
 
 export async function getSub(userId: string): Promise<SubRow | null> {
   const { data } = await supabaseAdmin.from("student_subscriptions").select("*").eq("user_id", userId).maybeSingle();
+  // "teste" foi o formato antigo dos dias grátis, sem cartão: não vale como plano
+  if (data?.plan === "teste") return { ...(data as SubRow), plan: null, status: "pending", current_period_end: null, last_payment_ref: null };
   return (data as SubRow | null) ?? null;
 }
 
 /** Mensal vale enquanto a Stripe disser "active"; anual vale até a data. */
 export function subIsActive(s: SubRow | null, now = Date.now()): boolean {
-  if (!s || s.status !== "active" || s.plan === "teste") return false; // teste não é plano pago
+  if (!s || s.status !== "active") return false;
   if (s.plan === "anual") return !!s.current_period_end && new Date(s.current_period_end).getTime() > now;
   return true;
 }
 
-/** Teste grátis: vale até a data e só para o curso escolhido. */
-export function trialOf(s: SubRow | null, now = Date.now()): StudentPlan["trial"] {
-  const id = s?.plan === "teste" ? Number(s.last_payment_ref?.split(":")[1]) : 0;
-  if (!s?.current_period_end || !id) return null;
-  return { course_id: id, until: s.current_period_end, active: new Date(s.current_period_end).getTime() > now };
-}
-
 export function planOf(s: SubRow | null): StudentPlan {
-  if (!s?.plan || s.plan === "teste")
-    return { plan: null, status: "none", active: false, until: null, canceling: false, trial: trialOf(s), canTrial: !s?.plan };
+  if (!s?.plan) return { plan: null, status: "none", active: false, until: null, canceling: false, trial: false, canTrial: true };
   const active = subIsActive(s);
   return {
     plan: s.plan,
@@ -49,12 +44,12 @@ export function planOf(s: SubRow | null): StudentPlan {
     active,
     until: s.current_period_end,
     canceling: !!s.cancel_at_period_end,
-    trial: null,
+    trial: active && s.plan === "mensal" && s.last_payment_ref === FREE,
     canTrial: false,
   };
 }
 
-export type Access = { student: boolean; columnist: boolean; purchased: Set<number>; sub: SubRow | null; /** curso do teste grátis em andamento */ trial: number | null };
+export type Access = { student: boolean; columnist: boolean; purchased: Set<number>; sub: SubRow | null };
 
 export async function getAccess(userId: string): Promise<Access> {
   const [sub, col, buys] = await Promise.all([
@@ -62,10 +57,8 @@ export async function getAccess(userId: string): Promise<Access> {
     columnistPlanStatus(userId),
     supabaseAdmin.from("course_purchases").select("course_id").eq("user_id", userId),
   ]);
-  const trial = trialOf(sub);
   return {
     sub,
-    trial: trial?.active ? trial.course_id : null,
     student: subIsActive(sub),
     columnist: col === "active",
     purchased: new Set(((buys.data || []) as { course_id: number }[]).map((b) => b.course_id)),
@@ -79,32 +72,8 @@ export function canOpen(c: Row, a: Access): boolean {
   const aud = audienceOf(c);
   if (a.columnist && aud !== "alunos") return true;
   if (a.purchased.has(c.id as number)) return true;
-  if (a.trial === c.id && aud !== "colunistas") return true;
   if (c.is_free === true && aud !== "colunistas") return true; // gratuito: basta ter conta
   return a.student && aud !== "colunistas" && c.in_plan !== false;
-}
-
-/** Aberto só por causa do teste grátis. */
-export const onlyTrial = (c: Row, a: Access) => canOpen(c, a) && !canOpen(c, { ...a, trial: null });
-
-/** Começa o teste grátis. Uma vez por conta: só grava se ela nunca teve plano nem teste. */
-export async function startTrial(userId: string, courseId: number): Promise<boolean> {
-  const t = supabaseAdmin.from("student_subscriptions");
-  must((await t.upsert({ user_id: userId, status: "pending" }, { onConflict: "user_id", ignoreDuplicates: true })).error);
-  const { data, error } = await supabaseAdmin
-    .from("student_subscriptions")
-    .update({
-      plan: "teste",
-      status: "active",
-      current_period_end: new Date(Date.now() + TRIAL_DAYS * 864e5).toISOString(),
-      last_payment_ref: `teste:${courseId}`,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("user_id", userId)
-    .is("plan", null)
-    .select("user_id");
-  must(error);
-  return !!data?.length;
 }
 
 // ── Catálogo ──────────────────────────────────────────────────────
@@ -153,31 +122,6 @@ export async function schoolCategories(): Promise<{ name: string; description: s
 export async function publicCourses(): Promise<SchoolCourse[]> {
   const [rows, counts] = await Promise.all([schoolCourseRows(), lessonCounts()]);
   return rows.map((c) => toPublic(c, counts.get(c.id as number) ?? 0)).filter((c) => c.slug);
-}
-
-/**
- * Dados reais para apresentar a plataforma na página inicial: cursos publicados e a
- * estrutura do mais completo. Aulas só do primeiro módulo; dos outros, apenas o nome.
- */
-export async function showcase(): Promise<Showcase> {
-  const courses = await publicCourses();
-  const c = [...courses].sort((a, b) => Number(!!b.cover_url) - Number(!!a.cover_url) || b.lessons - a.lessons)[0];
-  if (!c) return { courses, featured: null };
-  const { treeOf, visible } = await import("@/lib/lms");
-  const t = visible(await treeOf(c.id));
-  if (!t.modules.length) return { courses, featured: null };
-  return {
-    courses,
-    featured: {
-      course: c,
-      materials: t.materials.length,
-      modules: t.modules.map((m, i) => ({
-        id: m.id,
-        title: m.title,
-        lessons: i ? [] : m.lessons.map((l) => ({ id: l.id, title: l.title, kind: l.kind, minutes: l.duration_minutes || null })),
-      })),
-    },
-  };
 }
 
 /** Ficha do curso mostrada no painel: apresentação, objetivo, para quem é, professor. */
@@ -230,6 +174,8 @@ const subFields = (sub: Stripe.Subscription) => ({
 export async function syncStudentSub(sub: Stripe.Subscription) {
   const { error } = await supabaseAdmin.from("student_subscriptions").update(subFields(sub)).eq("stripe_subscription_id", sub.id);
   must(error);
+  if (sub.status !== "trialing")
+    must((await supabaseAdmin.from("student_subscriptions").update({ last_payment_ref: null }).eq("stripe_subscription_id", sub.id).eq("last_payment_ref", FREE)).error);
 }
 
 type Payment = {
@@ -309,8 +255,13 @@ export async function fulfillSchoolSession(session: Stripe.Checkout.Session): Pr
     const row = await getSub(userId);
     // evento antigo, de uma assinatura que já acabou: não mexe no plano atual
     if (statusOf(sub) === "canceled" && row?.stripe_subscription_id !== sub.id) return true;
+    // pagou em duas abas: já existe uma assinatura valendo, a segunda não pode virar cobrança
+    if (sub.status === "trialing" && row?.stripe_subscription_id !== sub.id && subIsActive(row)) {
+      await getStripe().subscriptions.cancel(sub.id);
+      return true;
+    }
     const { error } = await supabaseAdmin.from("student_subscriptions").upsert(
-      { user_id: userId, plan: "mensal", stripe_customer_id: customer, stripe_subscription_id: sub.id, ...subFields(sub) },
+      { user_id: userId, ...(sub.status === "trialing" ? { last_payment_ref: FREE } : {}), plan: "mensal", stripe_customer_id: customer, stripe_subscription_id: sub.id, ...subFields(sub) },
       { onConflict: "user_id" }
     );
     must(error);

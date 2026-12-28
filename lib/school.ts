@@ -9,7 +9,7 @@ export const SCHOOL_PLANS = {
   anual: { key: "anual", name: "Anual", perMonth: 2990, charge: 2990 * 12 },
 } as const;
 
-/** Teste grátis: sem cartão, um curso por conta. */
+/** Dias grátis do plano mensal: pede cartão e a Stripe cobra sozinha no fim. Uma vez por conta. */
 export const TRIAL_DAYS = 7;
 
 export const SCHOOL_THEMES = ["Negócios", "Inteligência Artificial", "Tecnologia", "Saúde"] as const;
@@ -47,14 +47,6 @@ export type SchoolCourse = {
   workload_minutes?: number | null;
 };
 
-/** Curso real usado para mostrar a plataforma na página inicial. */
-export type Featured = {
-  course: SchoolCourse;
-  materials: number;
-  modules: { id: number; title: string; lessons: { id: number; title: string; kind: string; minutes: number | null }[] }[];
-};
-export type Showcase = { courses: SchoolCourse[]; featured: Featured | null };
-
 export type CourseInfo = {
   presentation: string | null;
   objective: string | null;
@@ -67,8 +59,6 @@ export type CourseInfo = {
 /** done/required e pct contam só as aulas obrigatórias. */
 export type StudentCourse = SchoolCourse & {
   open: boolean;
-  /** aberto só pelo teste grátis (ainda pode ser comprado) */
-  trial: boolean;
   done: number;
   required: number;
   pct: number;
@@ -94,9 +84,9 @@ export type StudentPlan = {
   active: boolean;
   until: string | null;
   canceling: boolean;
-  /** teste grátis: um curso escolhido pelo aluno, por TRIAL_DAYS dias */
-  trial: { course_id: number; until: string; active: boolean } | null;
-  /** nunca teve plano nem teste */
+  /** nos dias grátis: "until" é a data da primeira cobrança */
+  trial: boolean;
+  /** nunca teve plano */
   canTrial: boolean;
 };
 

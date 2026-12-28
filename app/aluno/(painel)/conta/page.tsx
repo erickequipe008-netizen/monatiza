@@ -206,7 +206,7 @@ function Plano() {
   if (!plan.active && !late)
     return (
       <div className="space-y-4">
-        <p className="text-[14px]">{plan.trial ? (plan.trial.active ? `Dias grátis até ${dateBR(plan.trial.until)}.` : "Seus dias grátis terminaram.") : plan.plan ? "Seu plano terminou." : "Você ainda não tem um plano."}</p>
+        <p className="text-[14px]">{plan.plan ? "Seu plano terminou." : "Você ainda não tem um plano."}</p>
         <Link href="/aluno/planos" className={quiet}>Conhecer os planos</Link>
         <Msg n={note} />
       </div>
@@ -225,12 +225,12 @@ function Plano() {
       <div className="space-y-1.5">
         <p className="text-[15px] font-semibold">Mensal, {brl(SCHOOL_PLANS.mensal.charge)}</p>
         <p className="text-[14px] text-[#444746]">
-          {late ? "O último pagamento não foi aprovado. Troque o cartão para voltar às aulas." : plan.canceling ? `Cancelado. Você tem acesso até ${until}.` : `Próxima cobrança em ${until}.`}
+          {late ? "O último pagamento não foi aprovado. Troque o cartão para voltar às aulas." : plan.canceling ? `Cancelado. Você tem acesso até ${until}.` : plan.trial ? `Dias grátis. A primeira cobrança é em ${until}.` : `Próxima cobrança em ${until}.`}
         </p>
       </div>
       {asking ? (
         <div className="rounded-2xl bg-[#F0F4F9] p-5">
-          <p className="text-[14px] leading-snug">{late ? "Cancelar o plano agora?" : `Cancelar o plano? Suas aulas continuam abertas até ${until} e não haverá nova cobrança.`}</p>
+          <p className="text-[14px] leading-snug">{late ? "Cancelar o plano agora?" : `Cancelar o plano? Suas aulas continuam abertas até ${until} e não haverá ${plan.trial ? "" : "nova "}cobrança.`}</p>
           <div className="mt-4 flex flex-wrap items-center gap-6">
             <button disabled={busy} onClick={() => act("cancelar")} className={`${primaryBtn} !bg-[#B3261E]`}>{busy ? "Cancelando" : "Cancelar plano"}</button>
             <button disabled={busy} onClick={() => setAsking(false)} className={quiet}>Manter plano</button>

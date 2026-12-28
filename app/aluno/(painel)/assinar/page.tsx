@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Cover from "@/components/escola/Cover";
 import { primaryBtn } from "@/components/escola/AuthCard";
 import { schoolApi, useStudent } from "@/components/escola/StudentShell";
-import { brl, dateBR, SCHOOL_PLANS, type PlanKey } from "@/lib/school";
+import { brl, dateBR, SCHOOL_PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/school";
 
 function Assinar() {
   const sp = useSearchParams();
@@ -29,14 +29,14 @@ function Assinar() {
   const h1 = "text-[26px]";
 
   if (sp.get("curso")) {
-    if (!course || (!course.price_cents && (!course.open || course.trial)))
+    if (!course || (!course.price_cents && !course.open))
       return (
         <>
           <h1 className={h1}>Este curso não está à venda</h1>
           <Link href="/aluno/explorar" className="mt-4 inline-block text-[16px] underline underline-offset-4">Ver outros cursos</Link>
         </>
       );
-    if (course.open && !course.trial)
+    if (course.open)
       return (
         <>
           <h1 className={h1}>Você já tem este curso</h1>
@@ -69,9 +69,9 @@ function Assinar() {
       </>
     );
 
-  const options: { key: PlanKey; price: string; note: string }[] = [
-    { key: "anual", price: `${brl(SCHOOL_PLANS.anual.perMonth)} por mês`, note: `${brl(SCHOOL_PLANS.anual.charge)} em um pagamento, no cartão ou Pix. Vale 12 meses.` },
-    { key: "mensal", price: `${brl(SCHOOL_PLANS.mensal.perMonth)} por mês`, note: "Cobrado no cartão todo mês. Cancele quando quiser." },
+  const options: { key: PlanKey; price: string; note: string; total?: string }[] = [
+    { key: "anual", price: `${brl(SCHOOL_PLANS.anual.perMonth)} por mês`, note: "12 meses de acesso, no cartão ou Pix.", total: `Pagamento único de ${brl(SCHOOL_PLANS.anual.charge)}` },
+    { key: "mensal", price: `${brl(SCHOOL_PLANS.mensal.perMonth)} por mês`, note: plan.canTrial ? `${TRIAL_DAYS} dias grátis. Depois, a mensalidade é cobrada no cartão. Cancele quando quiser.` : "Cobrado no cartão todo mês. Cancele quando quiser." },
   ];
 
   return (
@@ -90,13 +90,14 @@ function Assinar() {
                 <span className="block text-[17px] font-semibold">{SCHOOL_PLANS[o.key].name}</span>
                 <span className="mt-1 block esc-display text-[21px]">{o.price}</span>
                 <span className="mt-1 block text-[15px] leading-snug text-[#444746]">{o.note}</span>
+                {o.total && <span className="mt-1 block text-[13px] text-[#5B6065]">{o.total}</span>}
               </span>
             </label>
           ))}
       </div>
       {plan.active && <p className="mt-4 text-[15px] text-[#444746]">A cobrança mensal é encerrada assim que o anual for pago.</p>}
       <button disabled={busy} onClick={() => pay({ plan: choice })} className={`${primaryBtn} mt-6 w-full`}>
-        {busy ? "Abrindo pagamento" : `Pagar ${brl(SCHOOL_PLANS[choice].charge)}`}
+        {busy ? "Abrindo pagamento" : choice === "mensal" && plan.canTrial ? `Começar ${TRIAL_DAYS} dias grátis` : "Ir para o pagamento"}
       </button>
       {error}
     </div>

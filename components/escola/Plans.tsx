@@ -4,13 +4,14 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { brl, SCHOOL_PLANS, type PlanKey } from "@/lib/school";
+import { useStudent } from "@/components/escola/StudentShell";
+import { brl, SCHOOL_PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/school";
 
-const { mensal, anual } = SCHOOL_PLANS;
+const { anual } = SCHOOL_PLANS;
 const COMMON = ["Todos os cursos incluídos no plano", "Materiais para baixar", "Cursos novos assim que são publicados"];
 const DETAILS: Record<PlanKey, { note: string; lines: string[] }> = {
   anual: {
-    note: `${brl(anual.charge)} em um pagamento. Você economiza ${brl(mensal.charge * 12 - anual.charge)} no ano.`,
+    note: `Pagamento único de ${brl(anual.charge)}`,
     lines: ["12 meses de acesso, sem renovação automática", "Pague com cartão ou Pix"],
   },
   mensal: { note: "Cobrado no cartão todo mês.", lines: ["Cancele quando quiser, no seu painel", "Acesso até o fim do período pago"] },
@@ -19,7 +20,9 @@ const DETAILS: Record<PlanKey, { note: string; lines: string[] }> = {
 /** Planos, dentro do painel. Um cartão só: a pessoa alterna entre anual e mensal. */
 export default function Plans() {
   const [plan, setPlan] = useState<PlanKey>("anual");
+  const { canTrial } = useStudent().plan;
   const d = DETAILS[plan];
+  const free = plan === "mensal" && canTrial;
   return (
     <div className="grid overflow-hidden rounded-xl border border-[#C9CCD0] md:grid-cols-[1fr_1.1fr]">
       <div className="relative min-h-[200px]">
@@ -38,14 +41,14 @@ export default function Plans() {
           <span className="esc-display text-[44px] md:text-[52px]">{brl(SCHOOL_PLANS[plan].perMonth)}</span>
           <span className="text-[17px]">por mês</span>
         </p>
-        <p className="mt-2 text-[16px] text-[#444746]">{d.note}</p>
+        <p className="mt-2 text-[14px] text-[#5B6065]">{free ? `Depois de ${TRIAL_DAYS} dias grátis, no cartão` : d.note}</p>
         <ul className="mb-8 mt-6 space-y-3 text-[16px]">
           {[...COMMON, ...d.lines].map((l) => (
             <li key={l} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0 text-[#0F0F0F]" /> {l}</li>
           ))}
         </ul>
         <Link href={`/aluno/assinar?plano=${plan}`} className="mt-auto inline-flex h-12 items-center justify-center rounded-md bg-[#1F1F1F] text-[16px] font-semibold text-white transition-colors hover:bg-[#33363A]">
-          Assinar {plan}
+          {free ? `Começar ${TRIAL_DAYS} dias grátis` : `Assinar ${plan}`}
         </Link>
       </div>
     </div>
