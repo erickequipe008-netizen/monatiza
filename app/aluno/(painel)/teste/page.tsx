@@ -16,16 +16,16 @@ export default function TestePage() {
     const c = plan.trial?.active ? courses.find((x) => x.id === plan.trial!.course_id) : undefined;
     return (
       <>
-        <h1 className="text-[24px]">{c ? "Seu teste grátis está ativo" : "Você já usou o teste grátis"}</h1>
-        <p className="mb-6 mt-2 text-[16px] text-[#44484C]">{c ? `${c.title}, até ${dateBR(plan.trial!.until)}.` : "Ele vale uma vez por conta."}</p>
+        <h1 className="text-[24px]">{c ? "Seus dias grátis estão ativos" : "Seus dias grátis já foram usados"}</h1>
+        <p className="mb-6 mt-2 text-[16px] text-[#44484C]">{c ? `${c.title}, até ${dateBR(plan.trial!.until)}.` : "Assine para continuar assistindo."}</p>
         <Link href={c ? `/aluno/curso/${c.id}` : plan.active ? "/aluno/cursos" : "/aluno/planos"} className={primaryBtn}>{c ? "Abrir curso" : plan.active ? "Ir para meus cursos" : "Ver planos"}</Link>
       </>
     );
   }
   return (
     <div className="max-w-[1120px]">
-      <h1 className="text-[24px]">Escolha o curso do seu teste grátis</h1>
-      <p className="mb-6 mt-2 text-[16px] text-[#44484C]">Um curso completo por {TRIAL_DAYS} dias, sem cartão. Os outros continuam fechados.</p>
+      <h1 className="text-[24px]">Escolha por onde começar</h1>
+      <p className="mb-6 mt-2 text-[16px] text-[#44484C]">Seus {TRIAL_DAYS} dias grátis começam no curso que você escolher.</p>
       {list.length ? (
         <ul className={cardGrid}>
           {list.map((c) => (
@@ -35,13 +35,13 @@ export default function TestePage() {
                 <h2 className="text-[16px] font-semibold leading-snug sm:text-[18px]">{c.title}</h2>
                 <p className="mt-1 text-[14px] text-[#5B6065]">{plural(c.lessons, "aula", "aulas")}</p>
                 <Link href={`/aluno/curso/${c.id}`} className="mb-4 mt-2 text-[14px] underline underline-offset-4">Ver mais</Link>
-                <div className="mt-auto"><TrialButton id={c.id} className={`${primaryBtn} !h-10 w-full !px-2 !text-[14.5px]`}>Testar este</TrialButton></div>
+                <div className="mt-auto"><TrialButton id={c.id} className={`${primaryBtn} !h-10 w-full !px-2 !text-[14.5px]`}>Começar</TrialButton></div>
               </div>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-[16px] text-[#5B6065]">Nenhum curso disponível para teste agora.</p>
+        <p className="text-[16px] text-[#5B6065]">Nenhum curso disponível agora.</p>
       )}
     </div>
   );

@@ -51,7 +51,7 @@ export default function CursoPage({ params }: { params: Promise<{ id: string }> 
     const second = `${outline} border ${dark ? "border-white/60 hover:border-white" : "border-[#C9CCD0] hover:border-[#0F0F0F]"}`;
     return (
     <div className="mt-6 flex flex-wrap gap-3">
-      {trial && <TrialButton id={id} className={dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Testar grátis por {TRIAL_DAYS} dias</TrialButton>}
+      {trial && <TrialButton id={id} className={dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Começar {TRIAL_DAYS} dias grátis</TrialButton>}
       {c.in_plan && <Link href="/aluno/planos" className={trial ? second : dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Ver planos</Link>}
       {c.price_cents && <Link href={`/aluno/assinar?curso=${id}`} className={c.in_plan || trial ? second : dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Comprar {c.in_plan ? "só este " : ""}por {brl(c.price_cents)}</Link>}
     </div>
@@ -77,7 +77,7 @@ export default function CursoPage({ params }: { params: Promise<{ id: string }> 
                   {c.pct}%
                 </div>
                 <Link href={room} className={`${outline} mt-6 bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]`}>{c.complete ? "Rever curso" : c.pct ? "Continuar" : "Começar"}</Link>
-                {c.trial && plan.trial && <p className="mt-4 text-[15px] text-white/80">Teste grátis até {dateBR(plan.trial.until)}</p>}
+                {c.trial && plan.trial && <p className="mt-4 text-[15px] text-white/80">Dias grátis até {dateBR(plan.trial.until)}</p>}
               </>
             ) : (
               buy(true)

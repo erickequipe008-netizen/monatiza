@@ -26,9 +26,9 @@ export default function InicioPage() {
       {(plan.trial || (plan.canTrial && others.length > 0)) && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#F5F5F4] p-5">
           <p className="text-[16px]">
-            {plan.trial ? (plan.trial.active ? `Teste grátis até ${dateBR(plan.trial.until)}` : "Seu teste grátis terminou. Seu progresso está salvo.") : `Assista a um curso grátis por ${TRIAL_DAYS} dias, sem cartão`}
+            {plan.trial ? (plan.trial.active ? `Dias grátis até ${dateBR(plan.trial.until)}` : "Seus dias grátis terminaram. Seu progresso está salvo.") : `Você tem ${TRIAL_DAYS} dias grátis para começar`}
           </p>
-          <Link href={plan.trial ? "/aluno/planos" : "/aluno/teste"} className={`${primaryBtn} !h-11 !text-[15px]`}>{plan.trial ? "Ver planos" : "Começar teste grátis"}</Link>
+          <Link href={plan.trial ? "/aluno/planos" : "/aluno/teste"} className={`${primaryBtn} !h-11 !text-[15px]`}>{plan.trial ? "Ver planos" : "Começar grátis"}</Link>
         </div>
       )}
       {mine.length > 0 && <CourseGrid list={mine.slice(0, 8)} />}

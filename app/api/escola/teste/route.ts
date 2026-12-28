@@ -18,12 +18,12 @@ export async function POST(req: Request) {
     const { data } = await supabaseAdmin.from("courses").select("*").eq("id", id).maybeSingle();
     if (!data || data.published === false || audienceOf(data) === "colunistas") return no("Curso não encontrado.", 404);
     const access = await getAccess(user.id);
-    if (!planOf(access.sub).canTrial) return no("O teste grátis vale uma vez por conta.", 409);
+    if (!planOf(access.sub).canTrial) return no("Seus dias grátis já foram usados.", 409);
     if (canOpen(data, access)) return no("Você já tem acesso a este curso.", 409);
-    if (!(await startTrial(user.id, id))) return no("O teste grátis vale uma vez por conta.", 409);
+    if (!(await startTrial(user.id, id))) return no("Seus dias grátis já foram usados.", 409);
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error("escola teste:", e);
-    return no("Não foi possível começar o teste. Tente de novo.", 500);
+    return no("Não foi possível começar. Tente de novo.", 500);
   }
 }

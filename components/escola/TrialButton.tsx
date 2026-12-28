@@ -22,7 +22,7 @@ export default function TrialButton({ id, className, children }: { id: number; c
           if (ok) {
             await reload();
             router.push(`/aluno/curso/${id}`);
-          } else setErr(json.error || "Não foi possível começar o teste. Tente de novo.");
+          } else setErr(json.error || "Não foi possível começar. Tente de novo.");
           setBusy(false);
         }}
       >

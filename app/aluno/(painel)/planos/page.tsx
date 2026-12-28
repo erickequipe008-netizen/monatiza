@@ -10,7 +10,7 @@ import { brl, dateBR, SCHOOL_PLANS, TRIAL_DAYS } from "@/lib/school";
 import { SUPPORT_EMAIL } from "@/lib/support";
 
 const FAQ = [
-  ["Como funciona o teste grátis?", `Você escolhe um curso e assiste por ${TRIAL_DAYS} dias, sem cartão. No fim, o curso fecha e nada é cobrado. Vale uma vez por conta.`],
+  ["Como funcionam os dias grátis?", `Você escolhe o curso para começar e assiste por ${TRIAL_DAYS} dias, sem cartão. Nada é cobrado sozinho. Para abrir todos os cursos do plano, é só assinar.`],
   ["O que está incluído no plano?", "Todos os cursos marcados como parte do plano, inclusive os que forem publicados enquanto ele estiver ativo. Alguns cursos são vendidos à parte, com o preço na página de cada um."],
   ["Qual a diferença entre o mensal e o anual?", `As aulas são as mesmas. O mensal cobra ${brl(SCHOOL_PLANS.mensal.charge)} no cartão todo mês. O anual é um pagamento de ${brl(SCHOOL_PLANS.anual.charge)}, no cartão ou no Pix, vale 12 meses e não renova sozinho.`],
   ["Como cancelo o plano mensal?", "Em Minha conta. Você continua com acesso até o fim do período que já pagou e não é cobrado de novo."],
@@ -35,8 +35,8 @@ export default function PlanosPage() {
         <>
           {plan.canTrial && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#0F0F0F] p-5 text-white md:px-7">
-              <p><span className="block text-[19px] font-semibold">Teste grátis por {TRIAL_DAYS} dias</span><span className="text-[15px] text-white/75">Escolha um curso e assista sem cartão.</span></p>
-              <Link href="/aluno/teste" className="inline-flex h-12 items-center justify-center rounded-md bg-white px-6 text-[16px] font-semibold text-[#0F0F0F] hover:bg-[#E7E7E4]">Começar teste grátis</Link>
+              <p><span className="block text-[19px] font-semibold">{TRIAL_DAYS} dias grátis</span><span className="text-[15px] text-white/75">Comece agora, sem cartão.</span></p>
+              <Link href="/aluno/teste" className="inline-flex h-12 items-center justify-center rounded-md bg-white px-6 text-[16px] font-semibold text-[#0F0F0F] hover:bg-[#E7E7E4]">Começar grátis</Link>
             </div>
           )}
           <Plans />

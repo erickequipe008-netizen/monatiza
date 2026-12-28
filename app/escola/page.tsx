@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, FileText, Play } from "lucide-react";
 import Audience from "@/components/escola/Audience";
-import Prices, { TRIAL_HREF } from "@/components/escola/Prices";
+import Prices from "@/components/escola/Prices";
 import { schoolCategories } from "@/lib/schoolServer";
 import { brl, SCHOOL_PLANS, themePhoto, TRIAL_DAYS } from "@/lib/school";
 import { SITE_URL } from "@/lib/seo";
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 
 const FAQ = [
   {
-    q: "Como funciona o teste grátis?",
-    a: `Você cria a conta, escolhe um curso e assiste a ele por ${TRIAL_DAYS} dias. Não pedimos cartão. No fim do prazo o curso fecha e nada é cobrado. Vale uma vez por conta, e os outros cursos abrem com um plano ou com a compra avulsa.`,
+    q: `Como funcionam os ${TRIAL_DAYS} dias grátis?`,
+    a: `Você cria a conta, entra no painel e escolhe o curso para começar. Não pedimos cartão e nada é cobrado sozinho. Para abrir todos os cursos do plano, é só assinar.`,
   },
   {
     q: "Preciso ter experiência ou empresa aberta?",
@@ -60,12 +60,6 @@ const TOPICS: Record<string, [string, string]> = {
   "Saúde": ["Hábitos e rotina", "Bem-estar e mercado do setor"],
 };
 
-const STEPS = [
-  ["Crie sua conta", "Com e-mail ou com o Google. É grátis e leva menos de um minuto."],
-  ["Escolha um curso", "Veja a apresentação de cada um no painel e abra o que mais combina com você."],
-  [`Assista por ${TRIAL_DAYS} dias`, "Todas as aulas do curso escolhido, sem cartão. Gostou? Assine e continue de onde parou."],
-];
-
 /** O que existe dentro dos cursos (nada aqui é promessa: são recursos do painel). */
 const INSIDE = [
   { photo: "negocios-3", title: "Aulas em módulos", text: "Do básico ao avançado, na ordem certa, com seu progresso marcado em cada aula." },
@@ -77,8 +71,9 @@ const INSIDE = [
 const cta = "inline-flex h-14 items-center justify-center gap-2.5 rounded-full px-8 text-[17px] font-medium transition-colors";
 const blue = `${cta} bg-[#0B57D0] text-white hover:bg-[#0842A0]`;
 const white = `${cta} bg-white text-[#1F1F1F] hover:bg-[#E1E3E1]`;
-const Trial = ({ className = blue }: { className?: string }) => (
-  <Link href={TRIAL_HREF} className={className}>Testar grátis por {TRIAL_DAYS} dias <ArrowRight size={19} /></Link>
+/** Leva à escolha do plano; o cadastro vem depois. */
+const Start = ({ className = blue }: { className?: string }) => (
+  <a href="#planos" className={className}>Começar {TRIAL_DAYS} dias grátis <ArrowRight size={19} /></a>
 );
 
 const h2 = "text-[38px] text-balance md:text-[60px]";
@@ -99,10 +94,9 @@ export default async function EscolaPage() {
           <h1 className="max-w-[12ch] text-[48px] !leading-[0.98] md:text-[84px]">Leia, aprenda e evolua</h1>
           <p className="mt-5 max-w-[36ch] text-[17px] leading-[1.45] md:mt-7 md:text-[21px]">Acesse a Escola de Negócios da Monatiza, para usar no trabalho e na sua empresa.</p>
           <div className="mt-7 flex flex-wrap items-center gap-3 md:mt-9">
-            <Trial className={white} />
-            <a href="#planos" className={`${cta} border border-white/70 hover:border-white hover:bg-white/10`}>Ver planos</a>
+            <Start className={white} />
+            <Link href="/aluno/entrar" className={`${cta} border border-white/70 hover:border-white hover:bg-white/10`}>Já sou aluno</Link>
           </div>
-          <p className="mt-5 hidden text-[16px] md:block">Já é aluno? <Link href="/aluno/entrar" className="font-medium underline underline-offset-4">Entrar no painel</Link></p>
           {/* cartão da aula sobre a foto */}
           <div aria-hidden className="mt-auto hidden w-full max-w-[380px] md:flex items-center gap-4 self-center rounded-[22px] bg-white p-4 text-[#1F1F1F] md:absolute md:bottom-12 md:right-[max(32px,calc(50vw-588px))] md:mt-0">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]"><Play size={18} fill="currentColor" /></span>
@@ -124,7 +118,7 @@ export default async function EscolaPage() {
         <ul className="mx-auto mt-10 flex max-w-[1240px] snap-x snap-mandatory gap-4 overflow-x-auto px-5 [scrollbar-width:none] md:mt-14 md:grid md:grid-cols-4 md:gap-5 md:px-8 [&::-webkit-scrollbar]:hidden">
           {themes.map((t) => (
             <li key={t.name} className="aspect-[3/4.6] w-[74vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none">
-              <Link href="/aluno/explorar" className="group relative block h-full overflow-hidden rounded-[28px]">
+              <a href="#planos" className="group relative block h-full overflow-hidden rounded-[28px]">
               {t.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={t.image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
@@ -137,37 +131,15 @@ export default async function EscolaPage() {
                 <div className="absolute inset-x-3 bottom-3 rounded-[18px] bg-white px-4 py-3.5">
                   {!t.description && <p className="text-[15px] font-medium">{TOPICS[t.name][0]}</p>}
                   <p className="mt-0.5 line-clamp-4 text-[13.5px] leading-snug text-[#5F6368]">{t.description || TOPICS[t.name][1]}</p>
-                  <p className="mt-3 flex items-center justify-between text-[15px] font-medium text-[#0B57D0]">Ver cursos <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></p>
+                  <p className="mt-3 flex items-center justify-between text-[15px] font-medium text-[#0B57D0]">Começar <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></p>
                 </div>
               )}
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
         <div className="mt-10 flex flex-wrap justify-center gap-3 px-5 md:mt-14">
-          <Trial />
-          <Link href="/aluno/explorar" className={`${cta} bg-[#F0F4F9] hover:bg-[#E1E8F0]`}>Conhecer os cursos</Link>
-        </div>
-      </section>
-
-      {/* como começar */}
-      <section className="bg-[#F0F4F9] py-20 md:py-32">
-        <div className={`${wrap} grid items-center gap-10 md:grid-cols-2 md:gap-20`}>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] md:aspect-[4/4.6]">
-            <Image src="/escola/estudo.jpg" alt="Pessoas estudando juntas em volta de uma mesa" fill sizes="(min-width: 768px) 580px, 100vw" className="object-cover" />
-          </div>
-          <div>
-            <h2 className={h2}>Comece hoje, sem pagar nada</h2>
-            <ol className="mb-10 mt-9 space-y-7">
-              {STEPS.map(([t, x], i) => (
-                <li key={t} className="flex gap-5">
-                  <span className="esc-display w-7 shrink-0 text-[30px] !leading-[1.1] text-[#0B57D0]">{i + 1}</span>
-                  <span><b className="block text-[20px] font-medium">{t}</b><span className="mt-1 block max-w-[44ch] text-[16px] leading-relaxed text-[#444746]">{x}</span></span>
-                </li>
-              ))}
-            </ol>
-            <Trial />
-          </div>
+          <Start />
         </div>
       </section>
 
@@ -184,7 +156,7 @@ export default async function EscolaPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-10 flex justify-center md:mt-14"><Trial /></div>
+          <div className="mt-10 flex justify-center md:mt-14"><Start /></div>
         </div>
       </section>
 
@@ -193,7 +165,7 @@ export default async function EscolaPage() {
         <div className={wrap}>
           <h2 className={h2}>A aula vai com você</h2>
           <p className="mx-auto mt-4 max-w-[46ch] text-[17px] leading-relaxed text-white/75 md:text-[20px]">Comece no computador e termine no celular. Seu progresso fica salvo na conta.</p>
-          <Trial className={`${white} mt-8`} />
+          <Start className={`${white} mt-8`} />
         </div>
         <div className="esc-luz absolute inset-x-0 bottom-0 -z-10 mx-auto h-[70%] max-w-[1100px] opacity-55 blur-[90px]" />
         <div aria-hidden className="esc-celular mx-auto mt-14 w-[82%] max-w-[420px] md:mt-20">
@@ -223,18 +195,16 @@ export default async function EscolaPage() {
       <section className="bg-white py-20 md:py-32">
         <div className={wrap}>
           <Audience />
-          <div className="mt-10 flex flex-wrap justify-center gap-3 md:mt-16"><Trial /><a href="#planos" className={`${cta} bg-[#F0F4F9] hover:bg-[#E1E8F0]`}>Ver planos</a></div>
+          <div className="mt-10 flex flex-wrap justify-center gap-3 md:mt-16"><Start /></div>
         </div>
       </section>
 
       {/* planos */}
-      <section id="planos" className="relative isolate scroll-mt-[108px] overflow-hidden bg-black py-20 text-white md:py-32">
+      <section id="planos" className="relative isolate scroll-mt-[108px] overflow-hidden bg-black py-12 text-white md:py-20">
         <div className="esc-luz absolute inset-x-0 top-1/4 -z-10 mx-auto h-[60%] max-w-[1200px] opacity-45 blur-[100px]" />
         <div className={wrap}>
-          <h2 className={`${h2} text-center`}>Um plano, a escola inteira</h2>
-          <p className="mx-auto mb-10 mt-4 max-w-[46ch] text-center text-[17px] leading-relaxed text-white/75 md:mb-16 md:text-[20px]">Teste antes, sem cartão. Depois escolha como prefere pagar.</p>
+          <h2 className={`${h2} mb-7 text-center md:mb-10`}>Escolha seu plano</h2>
           <Prices />
-          <p className="mt-10 text-center text-[16px] text-white/75">Quer só um curso? <Link href="/aluno/explorar" className="font-medium text-white underline underline-offset-4">Veja os cursos avulsos no painel</Link></p>
         </div>
       </section>
 
@@ -259,9 +229,9 @@ export default async function EscolaPage() {
         <span aria-hidden className="absolute inset-0 -z-10 bg-black/60" />
         <div className={wrap}>
           <h2 className={h2}>Sua próxima aula começa agora</h2>
-          <p className="mx-auto mt-4 max-w-[44ch] text-[17px] leading-relaxed text-white/90 md:text-[20px]">Escolha um curso e assista por {TRIAL_DAYS} dias, sem cartão.</p>
+          <p className="mx-auto mt-4 max-w-[44ch] text-[17px] leading-relaxed text-white/90 md:text-[20px]">Negócios, inteligência artificial, tecnologia e saúde, no seu ritmo.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Trial className={white} />
+            <Start className={white} />
             <Link href="/aluno/entrar" className={`${cta} border border-white/70 hover:border-white hover:bg-white/10`}>Já sou aluno</Link>
           </div>
         </div>
@@ -269,7 +239,7 @@ export default async function EscolaPage() {
 
       {/* celular: botão sempre à mão, até o rodapé */}
       <div className="sticky bottom-0 z-30 flex gap-2.5 border-t border-[#E1E3E1] bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden">
-        <Link href={TRIAL_HREF} className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#0B57D0] text-[16px] font-medium text-white">Testar grátis</Link>
+        <a href="#planos" className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#0B57D0] text-[16px] font-medium text-white">Começar {TRIAL_DAYS} dias grátis</a>
         <Link href="/aluno/entrar" className="flex h-12 items-center justify-center rounded-full bg-[#F0F4F9] px-6 text-[16px] font-medium">Entrar</Link>
       </div>
     </main>
