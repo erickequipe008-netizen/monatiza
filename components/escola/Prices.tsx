@@ -1,27 +1,23 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
 import { brl, SCHOOL_PLANS, TRIAL_DAYS } from "@/lib/school";
 
 const { mensal, anual } = SCHOOL_PLANS;
 /** Escolheu o plano: cria a conta (ou só entra, se já tiver) e segue dali. */
 const signup = (next: string) => `/aluno/cadastro?next=${encodeURIComponent(next)}`;
-const LINES = ["Acesso a todos os cursos incluídos", "Novos conteúdos publicados", "Materiais e avaliações disponíveis"];
 
 const CARDS = [
   {
-    name: "Mensal", tag: `${TRIAL_DAYS} dias para experimentar`, price: brl(mensal.charge), main: true,
-    about: "Para quem prefere flexibilidade e liberdade de escolha.",
-    note: "Cartão obrigatório. A primeira cobrança ocorre após os sete dias, salvo cancelamento anterior.",
-    lines: [...LINES, "Cancelamento pelo painel"],
-    href: signup("/aluno/assinar?plano=mensal"), cta: "Começar gratuitamente",
+    name: "Mensal", tag: `${TRIAL_DAYS} dias grátis`, price: brl(mensal.charge), main: true,
+    about: "Acesso ao catálogo incluído, novos cursos, materiais e avaliações disponíveis.",
+    note: "Cartão obrigatório. A cobrança começa após o período gratuito, caso não haja cancelamento.",
+    href: signup("/aluno/assinar?plano=mensal"), cta: `Começar ${TRIAL_DAYS} dias grátis`,
   },
   {
     // o total é cobrado de uma vez: a nota pequena precisa continuar dizendo isso
-    name: "Anual", tag: "Melhor custo-benefício", price: brl(anual.perMonth), main: false,
-    about: "Aprenda durante o ano inteiro pagando menos.",
-    note: `Pagamento único de ${brl(anual.charge)}. Sem renovação automática.`,
-    lines: [...LINES, "12 meses de acesso"],
-    href: signup("/aluno/assinar?plano=anual"), cta: "Escolher plano anual",
+    name: "Anual", tag: "12 meses", price: brl(anual.perMonth), main: false,
+    about: "Acesso ao mesmo catálogo por 12 meses, sem renovação automática.",
+    note: `Pagamento único de ${brl(anual.charge)}, no cartão ou Pix.`,
+    href: signup("/aluno/assinar?plano=anual"), cta: "Assinar plano anual",
   },
 ];
 
@@ -39,10 +35,7 @@ export default function Prices() {
             <span className="esc-display text-[48px] md:text-[64px]">{c.price}</span>
             <span className="text-[18px]">/mês</span>
           </p>
-          <p className="mt-4 text-[17px] leading-snug text-balance md:min-h-[47px]">{c.about}</p>
-          <ul className="mb-8 mt-7 space-y-3 text-[16.5px] leading-snug">
-            {c.lines.map((l) => <li key={l} className="flex gap-3"><Check size={20} className={`mt-px shrink-0 ${c.main ? "text-[#0B57D0]" : "text-[#A8C7FA]"}`} /> {l}</li>)}
-          </ul>
+          <p className="mb-8 mt-5 text-[17px] leading-relaxed text-balance">{c.about}</p>
           <Link href={c.href} className={`mt-auto inline-flex h-[56px] items-center justify-center rounded-full text-[18px] font-medium transition-colors ${c.main ? "bg-[#0B57D0] text-white hover:bg-[#0842A0]" : "bg-white text-[#1F1F1F] hover:bg-[#E1E3E1]"}`}>{c.cta}</Link>
           <p className={`mt-4 text-[13px] leading-relaxed md:min-h-[42px] ${c.main ? "text-[#5F6368]" : "text-white/70"}`}>{c.note}</p>
         </li>
