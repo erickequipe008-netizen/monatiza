@@ -206,7 +206,7 @@ function Plano() {
   if (!plan.active && !late)
     return (
       <div className="space-y-4">
-        <p className="text-[14px]">{plan.plan ? "Seu plano terminou." : "Você ainda não tem um plano."}</p>
+        <p className="text-[14px]">{plan.trial ? (plan.trial.active ? `Teste grátis até ${dateBR(plan.trial.until)}.` : "Seu teste grátis terminou.") : plan.plan ? "Seu plano terminou." : "Você ainda não tem um plano."}</p>
         <Link href="/aluno/planos" className={quiet}>Conhecer os planos</Link>
         <Msg n={note} />
       </div>

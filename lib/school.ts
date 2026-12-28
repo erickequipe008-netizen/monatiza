@@ -9,6 +9,9 @@ export const SCHOOL_PLANS = {
   anual: { key: "anual", name: "Anual", perMonth: 2990, charge: 2990 * 12 },
 } as const;
 
+/** Teste grátis: sem cartão, um curso por conta. */
+export const TRIAL_DAYS = 7;
+
 export const SCHOOL_THEMES = ["Negócios", "Inteligência Artificial", "Tecnologia", "Saúde"] as const;
 
 /** Fotos de cada tema em /public/escola (nome do arquivo e quantas existem). */
@@ -56,6 +59,8 @@ export type CourseInfo = {
 /** done/required e pct contam só as aulas obrigatórias. */
 export type StudentCourse = SchoolCourse & {
   open: boolean;
+  /** aberto só pelo teste grátis (ainda pode ser comprado) */
+  trial: boolean;
   done: number;
   required: number;
   pct: number;
@@ -81,6 +86,10 @@ export type StudentPlan = {
   active: boolean;
   until: string | null;
   canceling: boolean;
+  /** teste grátis: um curso escolhido pelo aluno, por TRIAL_DAYS dias */
+  trial: { course_id: number; until: string; active: boolean } | null;
+  /** nunca teve plano nem teste */
+  canTrial: boolean;
 };
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

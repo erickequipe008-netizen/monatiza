@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import PaymentReturn from "@/components/escola/PaymentReturn";
 import { CourseGrid } from "@/components/escola/StudentCard";
+import { primaryBtn } from "@/components/escola/AuthCard";
+import { dateBR, TRIAL_DAYS } from "@/lib/school";
 import { useStudent } from "@/components/escola/StudentShell";
 
 export default function InicioPage() {
@@ -19,6 +21,14 @@ export default function InicioPage() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md bg-[#0F0F0F] px-5 py-4 text-[15px] text-white">
           <p>O pagamento do seu plano não foi aprovado.</p>
           <Link href="/aluno/conta" className="font-semibold underline underline-offset-4">Trocar cartão</Link>
+        </div>
+      )}
+      {(plan.trial || (plan.canTrial && others.length > 0)) && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#F5F5F4] p-5">
+          <p className="text-[16px]">
+            {plan.trial ? (plan.trial.active ? `Teste grátis até ${dateBR(plan.trial.until)}` : "Seu teste grátis terminou. Seu progresso está salvo.") : `Assista a um curso grátis por ${TRIAL_DAYS} dias, sem cartão`}
+          </p>
+          <Link href={plan.trial ? "/aluno/planos" : "/aluno/teste"} className={`${primaryBtn} !h-11 !text-[15px]`}>{plan.trial ? "Ver planos" : "Começar teste grátis"}</Link>
         </div>
       )}
       {mine.length > 0 && <CourseGrid list={mine.slice(0, 8)} />}

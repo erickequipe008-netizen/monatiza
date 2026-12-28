@@ -4,10 +4,11 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, CheckCircle2, ChevronDown, Circle, ClipboardCheck, Lock } from "lucide-react";
 import Cover from "@/components/escola/Cover";
+import TrialButton from "@/components/escola/TrialButton";
 import { schoolApi, useStudent } from "@/components/escola/StudentShell";
 import { primaryBtn } from "@/components/escola/AuthCard";
 import { hours, LEVELS, type Lesson, type Material, type Module, type Progress } from "@/lib/lmsCore";
-import { brl, plural, type CourseInfo } from "@/lib/school";
+import { brl, dateBR, plural, TRIAL_DAYS, type CourseInfo } from "@/lib/school";
 
 type Tree = {
   info: CourseInfo & { materials: number };
@@ -24,13 +25,13 @@ const KIND: Record<string, string> = { pdf: "Leitura", audio: "Áudio", texto: "
 /** Página do curso: apresentação completa, preço, progresso e a lista de aulas. */
 export default function CursoPage({ params }: { params: Promise<{ id: string }> }) {
   const id = Number(use(params).id);
-  const { courses } = useStudent();
+  const { courses, plan } = useStudent();
   const c = courses.find((x) => x.id === id);
   const [t, setT] = useState<Tree | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
     schoolApi<Tree>(`/api/cursos/${id}/aulas`).then(({ ok, json }) => (ok ? setT(json) : setErr(json.error || "Não foi possível abrir o curso.")));
-  }, [id]);
+  }, [id, c?.open]); // liberou (teste ou compra): busca de novo
 
   if (!c)
     return (
@@ -45,12 +46,17 @@ export default function CursoPage({ params }: { params: Promise<{ id: string }> 
   const teacher = t?.info.instructor;
   const outline = "inline-flex h-12 items-center justify-center rounded-md px-6 text-[16px] font-semibold transition-colors";
   // no plano, avulso ou os dois
-  const buy = (dark: boolean) => (
+  const trial = plan.canTrial && !c.open;
+  const buy = (dark: boolean) => {
+    const second = `${outline} border ${dark ? "border-white/60 hover:border-white" : "border-[#C9CCD0] hover:border-[#0F0F0F]"}`;
+    return (
     <div className="mt-6 flex flex-wrap gap-3">
-      {c.in_plan && <Link href="/aluno/planos" className={dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Ver planos</Link>}
-      {c.price_cents && <Link href={`/aluno/assinar?curso=${id}`} className={c.in_plan ? `${outline} border ${dark ? "border-white/60 hover:border-white" : "border-[#C9CCD0] hover:border-[#0F0F0F]"}` : dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Comprar {c.in_plan ? "só este " : ""}por {brl(c.price_cents)}</Link>}
+      {trial && <TrialButton id={id} className={dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Testar grátis por {TRIAL_DAYS} dias</TrialButton>}
+      {c.in_plan && <Link href="/aluno/planos" className={trial ? second : dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Ver planos</Link>}
+      {c.price_cents && <Link href={`/aluno/assinar?curso=${id}`} className={c.in_plan || trial ? second : dark ? `${outline} bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]` : primaryBtn}>Comprar {c.in_plan ? "só este " : ""}por {brl(c.price_cents)}</Link>}
     </div>
-  );
+    );
+  };
   const single = !!t && t.modules.length === 1 && t.modules[0].id < 0;
 
   return (
@@ -71,6 +77,7 @@ export default function CursoPage({ params }: { params: Promise<{ id: string }> 
                   {c.pct}%
                 </div>
                 <Link href={room} className={`${outline} mt-6 bg-white text-[#0F0F0F] hover:bg-[#E7E7E4]`}>{c.complete ? "Rever curso" : c.pct ? "Continuar" : "Começar"}</Link>
+                {c.trial && plan.trial && <p className="mt-4 text-[15px] text-white/80">Teste grátis até {dateBR(plan.trial.until)}</p>}
               </>
             ) : (
               buy(true)
@@ -158,7 +165,7 @@ export default function CursoPage({ params }: { params: Promise<{ id: string }> 
         </section>
       )}
 
-      {!c.open && (c.in_plan || c.price_cents) && (
+      {(!c.open || c.trial) && (c.in_plan || c.price_cents) && (
         <section className="mt-10 rounded-xl bg-[#F5F5F4] p-6 md:p-8">
           <h2 className="text-[20px]">{c.in_plan ? "Este curso faz parte dos planos" : "Este curso é vendido à parte"}</h2>
           <p className="mt-2 text-[16px] text-[#44484C]">{c.in_plan ? "Com um plano, você assiste a este e a todos os outros cursos incluídos." : "Você paga uma vez e ele fica na sua conta."}</p>

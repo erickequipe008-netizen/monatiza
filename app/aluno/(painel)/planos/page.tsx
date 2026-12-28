@@ -6,10 +6,11 @@ import Plans from "@/components/escola/Plans";
 import { primaryBtn } from "@/components/escola/AuthCard";
 import { CourseGrid } from "@/components/escola/StudentCard";
 import { useStudent } from "@/components/escola/StudentShell";
-import { brl, dateBR, SCHOOL_PLANS } from "@/lib/school";
+import { brl, dateBR, SCHOOL_PLANS, TRIAL_DAYS } from "@/lib/school";
 import { SUPPORT_EMAIL } from "@/lib/support";
 
 const FAQ = [
+  ["Como funciona o teste grátis?", `Você escolhe um curso e assiste por ${TRIAL_DAYS} dias, sem cartão. No fim, o curso fecha e nada é cobrado. Vale uma vez por conta.`],
   ["O que está incluído no plano?", "Todos os cursos marcados como parte do plano, inclusive os que forem publicados enquanto ele estiver ativo. Alguns cursos são vendidos à parte, com o preço na página de cada um."],
   ["Qual a diferença entre o mensal e o anual?", `As aulas são as mesmas. O mensal cobra ${brl(SCHOOL_PLANS.mensal.charge)} no cartão todo mês. O anual é um pagamento de ${brl(SCHOOL_PLANS.anual.charge)}, no cartão ou no Pix, vale 12 meses e não renova sozinho.`],
   ["Como cancelo o plano mensal?", "Em Minha conta. Você continua com acesso até o fim do período que já pagou e não é cobrado de novo."],
@@ -18,7 +19,7 @@ const FAQ = [
 
 export default function PlanosPage() {
   const { plan, courses } = useStudent();
-  const single = courses.filter((c) => !c.open && c.price_cents);
+  const single = courses.filter((c) => (!c.open || c.trial) && c.price_cents);
   return (
     <div className="max-w-[1120px]">
       <h1 className="mb-5 text-[24px]">Planos e preços</h1>
@@ -31,7 +32,15 @@ export default function PlanosPage() {
           {plan.plan === "mensal" ? <Link href="/aluno/assinar?plano=anual" className={primaryBtn}>Mudar para o anual</Link> : <Link href="/aluno/conta" className="text-[15px] font-semibold underline underline-offset-4">Ver minha conta</Link>}
         </div>
       ) : (
-        <Plans />
+        <>
+          {plan.canTrial && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#0F0F0F] p-5 text-white md:px-7">
+              <p><span className="block text-[19px] font-semibold">Teste grátis por {TRIAL_DAYS} dias</span><span className="text-[15px] text-white/75">Escolha um curso e assista sem cartão.</span></p>
+              <Link href="/aluno/teste" className="inline-flex h-12 items-center justify-center rounded-md bg-white px-6 text-[16px] font-semibold text-[#0F0F0F] hover:bg-[#E7E7E4]">Começar teste grátis</Link>
+            </div>
+          )}
+          <Plans />
+        </>
       )}
       {single.length > 0 && (
         <>

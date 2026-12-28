@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/adminServer";
-import { canOpen, getAccess, planOf, schoolCourseRows, toPublic } from "@/lib/schoolServer";
+import { canOpen, getAccess, onlyTrial, planOf, schoolCourseRows, toPublic } from "@/lib/schoolServer";
 import { doneOf, progressFor, treesOf, visible } from "@/lib/lms";
 import type { StudentCourse, StudentTrack } from "@/lib/school";
 
@@ -47,6 +47,7 @@ export async function GET(req: Request) {
     return {
       ...toPublic(c, t.modules.reduce((n, m) => n + m.lessons.length, 0)),
       open: canOpen(c, access),
+      trial: onlyTrial(c, access),
       done: p.done,
       required: p.required,
       pct: p.pct,

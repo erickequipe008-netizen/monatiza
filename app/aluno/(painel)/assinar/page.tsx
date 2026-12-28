@@ -29,14 +29,14 @@ function Assinar() {
   const h1 = "text-[26px]";
 
   if (sp.get("curso")) {
-    if (!course || (!course.price_cents && !course.open))
+    if (!course || (!course.price_cents && (!course.open || course.trial)))
       return (
         <>
           <h1 className={h1}>Este curso não está à venda</h1>
           <Link href="/aluno/explorar" className="mt-4 inline-block text-[16px] underline underline-offset-4">Ver outros cursos</Link>
         </>
       );
-    if (course.open)
+    if (course.open && !course.trial)
       return (
         <>
           <h1 className={h1}>Você já tem este curso</h1>

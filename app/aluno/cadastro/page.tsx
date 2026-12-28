@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
@@ -16,6 +16,10 @@ function Cadastro() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => data.session && window.location.replace(next));
+  }, [next]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

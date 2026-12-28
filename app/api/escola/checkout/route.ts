@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/adminServer";
-import { audienceOf, canOpen, getAccess, subIsActive } from "@/lib/schoolServer";
+import { audienceOf, canOpen, getAccess, onlyTrial, subIsActive } from "@/lib/schoolServer";
 import { SCHOOL_NAME, SCHOOL_PLANS } from "@/lib/school";
 
 export const runtime = "nodejs";
@@ -78,11 +78,11 @@ export async function POST(req: Request) {
       const { data } = await supabaseAdmin.from("courses").select("*").eq("id", Number(b.course_id)).maybeSingle();
       const c = data as Record<string, unknown> | null;
       if (!c || c.published === false || audienceOf(c) === "colunistas" || !c.price_cents) return no("Este curso não está à venda.", 404);
-      if (canOpen(c, access)) return no("Você já tem acesso a este curso.", 409);
+      if (canOpen(c, access) && !onlyTrial(c, access)) return no("Você já tem acesso a este curso.", 409);
       amount = c.price_cents as number;
       name = c.title as string;
       metadata = { type: "escola_curso", user_id: user.id, course_id: String(c.id), title: name.slice(0, 160) };
-      back = c.slug ? `/escola/${c.slug}` : "/aluno";
+      back = `/aluno/curso/${c.id}`;
     } else return no("Escolha um plano ou um curso.");
 
     const params: Stripe.Checkout.SessionCreateParams = {
