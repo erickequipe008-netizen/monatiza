@@ -92,12 +92,12 @@ export default async function AssinantesPage() {
             </p>
           </div>
           {fan.length === 3 && (
-            <div aria-hidden className="relative mx-auto h-[270px] w-full max-w-[420px] overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#d3e3fd,#e9ddf7_55%,#fbdfe2)] sm:h-[340px]">
+            <div aria-hidden className="relative mx-auto aspect-[1/0.78] w-full max-w-[500px]">
               {fan.map((m, i) => (
                 <span
                   key={m.id}
-                  className="absolute left-1/2 top-[14%] block w-[40%] overflow-hidden rounded-lg shadow-[0_14px_34px_-14px_rgba(31,31,31,0.5)]"
-                  style={{ aspectRatio: "3/4", zIndex: i === 0 ? 3 : 2, transform: ["translateX(-50%)", "translateX(-94%) translateY(8%) rotate(-8deg)", "translateX(-6%) translateY(8%) rotate(8deg)"][i] }}
+                  className="absolute left-1/2 top-[3%] block w-[48%] overflow-hidden rounded-lg shadow-[0_14px_34px_-14px_rgba(31,31,31,0.5)]"
+                  style={{ aspectRatio: "3/4", zIndex: i === 0 ? 3 : 2, transform: ["translateX(-50%)", "translateX(-92%) translateY(7%) rotate(-7deg)", "translateX(-8%) translateY(7%) rotate(7deg)"][i] }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={m.cover_url!} alt="" className={thumb} />
