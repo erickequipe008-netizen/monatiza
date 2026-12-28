@@ -44,6 +44,15 @@ export type SchoolCourse = {
   workload_minutes?: number | null;
 };
 
+export type CourseInfo = {
+  presentation: string | null;
+  objective: string | null;
+  target_audience: string | null;
+  prerequisites: string | null;
+  skills: string[];
+  instructor: { name: string; role: string | null; bio: string | null; photo_url: string | null } | null;
+};
+
 /** done/required e pct contam só as aulas obrigatórias. */
 export type StudentCourse = SchoolCourse & {
   open: boolean;

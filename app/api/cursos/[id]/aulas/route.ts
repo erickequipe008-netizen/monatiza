@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { audienceOf, toPublic } from "@/lib/schoolServer";
+import { audienceOf, courseInfo, toPublic } from "@/lib/schoolServer";
 import { doneOf, progressFor, touchEnrollment, treeOf, viewerOf, visible } from "@/lib/lms";
 
 export const runtime = "nodejs";
 
 // Árvore do curso para o aluno: módulos, aulas, materiais, avaliações e progresso (sem links).
-// Quem não tem acesso vê os títulos, com tudo travado.
+// Quem não tem acesso vê as aulas do primeiro módulo; dos outros, só o nome.
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const id = Number((await ctx.params).id);
   const v = await viewerOf(req, id);
   if ("error" in v) return NextResponse.json({ error: v.error }, { status: v.status });
   const { course: c, unlocked } = v;
 
-  const [tree, done, attempts, enroll, end, cert, prog] = await Promise.all([
+  const [tree, done, attempts, enroll, end, cert, prog, info] = await Promise.all([
     treeOf(id).then((t) => (v.preview ? t : visible(t))),
     doneOf(v.userId),
     supabaseAdmin.from("quiz_attempts").select("quiz_id, number, score, passed, status, feedback, answers, created_at").eq("user_id", v.userId).order("number"),
@@ -21,6 +21,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     supabaseAdmin.from("course_completions").select("completed_at").eq("user_id", v.userId).eq("course_id", id).maybeSingle(),
     supabaseAdmin.from("course_certificates").select("code").eq("user_id", v.userId).eq("course_id", id).maybeSingle(),
     supabaseAdmin.from("lesson_progress").select("lesson_id").limit(1),
+    courseInfo(c),
   ]);
   if (unlocked && !v.preview) await touchEnrollment(v.userId, id);
 
@@ -54,12 +55,18 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       lessons: [{ id: -id, module_id: -id, title: c.title as string, kind: c.kind as string, file_size: (c.file_size as number) ?? null, duration_minutes: null, required: true }],
     });
 
+  const lessons = modules.reduce((n, m) => n + m.lessons.length, 0);
+  // curso da Escola sem acesso: resumo e aulas dos outros módulos não saem do servidor
+  const teaser = !unlocked && audienceOf(c) !== "colunistas";
+  const shown = teaser ? modules.map((m, i) => (i ? { ...m, description: null, objective: null, lessons: [], hidden: true } : m)) : modules;
+
   const mine = (attempts.data || []) as { quiz_id: number }[];
   return NextResponse.json({
-    course: { ...toPublic(c, modules.reduce((n, m) => n + m.lessons.length, 0)), audience: audienceOf(c), sequential: c.sequential === true, certificate: c.certificate_enabled === true },
-    modules,
+    course: { ...toPublic(c, lessons), audience: audienceOf(c), sequential: c.sequential === true, certificate: c.certificate_enabled === true },
+    info: { ...info, materials: tree.materials.length },
+    modules: shown,
     materials: unlocked ? tree.materials.map(({ id, module_id, lesson_id, title, kind, file_size }) => ({ id, module_id, lesson_id, title, kind, file_size })) : [],
-    quizzes: tree.quizzes.map((q) => ({ id: q.id, module_id: q.module_id, title: q.title, min_score: q.min_score, max_attempts: q.max_attempts, required: q.required, attempts: mine.filter((a) => a.quiz_id === q.id) })),
+    quizzes: (teaser ? [] : tree.quizzes).map((q) => ({ id: q.id, module_id: q.module_id, title: q.title, min_score: q.min_score, max_attempts: q.max_attempts, required: q.required, attempts: mine.filter((a) => a.quiz_id === q.id) })),
     progress,
     unlocked,
     // null = progresso na conta ainda não disponível (o aparelho guarda)

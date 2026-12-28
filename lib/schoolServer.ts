@@ -2,7 +2,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { columnistPlanStatus } from "@/lib/columnistAccess";
-import { SCHOOL_THEMES, type PlanKey, type SchoolCourse, type StudentPlan } from "@/lib/school";
+import { SCHOOL_THEMES, type CourseInfo, type PlanKey, type SchoolCourse, type StudentPlan } from "@/lib/school";
 
 type Row = Record<string, unknown>;
 
@@ -118,39 +118,19 @@ export async function publicCourses(): Promise<SchoolCourse[]> {
   return rows.map((c) => toPublic(c, counts.get(c.id as number) ?? 0)).filter((c) => c.slug);
 }
 
-export async function publicCourse(slug: string) {
-  const { data } = await supabaseAdmin.from("courses").select("*").eq("slug", slug).maybeSingle();
-  const c = data as Row | null;
-  if (!c || c.published === false || audienceOf(c) === "colunistas") return null;
-  const { treeOf, visible } = await import("@/lib/lms");
-  const t = visible(await treeOf(c.id as number));
-  // página pública: só o primeiro módulo mostra as aulas. Dos outros vai apenas o nome,
-  // nem o resumo nem os títulos das aulas chegam ao navegador.
-  const modules = t.modules.map((x, i) => ({
-    id: x.id,
-    title: x.title,
-    locked: i > 0,
-    description: i > 0 ? null : x.description || null,
-    lessons: (i > 0 ? [] : x.lessons).map((y) => ({ id: y.id, title: y.title, kind: y.kind, minutes: y.duration_minutes || null })),
-  }));
+/** Ficha do curso mostrada no painel: apresentação, objetivo, para quem é, professor. */
+export async function courseInfo(c: Row): Promise<CourseInfo> {
   const { data: ins } = c.instructor_id
     ? await supabaseAdmin.from("course_instructors").select("name, role, bio, photo_url").eq("id", c.instructor_id).maybeSingle()
     : { data: null };
   const s = (k: string) => (c[k] as string) || null;
   return {
-    course: toPublic(c, t.modules.reduce((n, x) => n + x.lessons.length, 0)),
-    modules,
-    info: {
-      presentation: s("presentation"),
-      objective: s("objective"),
-      target_audience: s("target_audience"),
-      prerequisites: s("prerequisites"),
-      skills: ((c.skills as string[]) || []).filter(Boolean),
-      certificate: c.certificate_enabled === true,
-      materials: t.materials.length,
-      quizzes: t.quizzes.length,
-    },
-    instructor: ins as { name: string; role: string | null; bio: string | null; photo_url: string | null } | null,
+    presentation: s("presentation"),
+    objective: s("objective"),
+    target_audience: s("target_audience"),
+    prerequisites: s("prerequisites"),
+    skills: ((c.skills as string[]) || []).filter(Boolean),
+    instructor: ins as CourseInfo["instructor"],
   };
 }
 

@@ -207,7 +207,7 @@ function Plano() {
     return (
       <div className="space-y-4">
         <p className="text-[14px]">{plan.plan ? "Seu plano terminou." : "Você ainda não tem um plano."}</p>
-        <Link href="/escola#planos" className={quiet}>Conhecer os planos</Link>
+        <Link href="/aluno/planos" className={quiet}>Conhecer os planos</Link>
         <Msg n={note} />
       </div>
     );

@@ -16,8 +16,3 @@ export default function Cover({ c, className = "", sizes = "(min-width: 768px) 3
     </span>
   );
 }
-
-/** Capa pequena das listas. */
-export const Thumb = ({ c, className = "h-12 w-12" }: { c: C; className?: string }) => (
-  <Cover c={c} sizes="96px" className={`shrink-0 rounded-xl ${className}`} />
-);

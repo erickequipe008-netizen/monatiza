@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpen, Compass, House, LogOut, Menu, Route, ShoppingCart, Undo2, UserRound, X, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, Compass, House, LogOut, Menu, Route, ShoppingCart, Tag, Undo2, UserRound, X, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/escola/AuthCard";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
@@ -59,6 +59,7 @@ const NAV: { href: string; label: string; Icon: LucideIcon }[] = [
   { href: "/aluno", label: "Início", Icon: House },
   { href: "/aluno/cursos", label: "Meus cursos", Icon: BookOpen },
   { href: "/aluno/explorar", label: "Explorar cursos", Icon: Compass },
+  { href: "/aluno/planos", label: "Planos e preços", Icon: Tag },
   { href: "/aluno/trilhas", label: "Trilhas", Icon: Route },
   { href: "/aluno/certificados", label: "Certificados", Icon: Award },
   { href: "/aluno/compras", label: "Minhas compras", Icon: ShoppingCart },
@@ -116,6 +117,10 @@ export default function StudentShell({ children }: { children: React.ReactNode }
       </div>
     );
 
+  // curso que o aluno ainda não tem fica em "Explorar cursos"
+  const at = Number(pathname.match(/^\/aluno\/curso\/(\d+)/)?.[1]);
+  const courseTab = at ? (data.courses.find((c) => c.id === at)?.open ? "/aluno/cursos" : "/aluno/explorar") : null;
+
   return (
     <StudentCtx.Provider value={{ ...data, user, reload, refreshUser }}>
       <header className="sticky top-0 z-40 flex h-[68px] items-center gap-5 border-b border-[#DFE1E3] bg-white px-4 md:px-6">
@@ -141,7 +146,7 @@ export default function StudentShell({ children }: { children: React.ReactNode }
             <button aria-label="Fechar" onClick={() => setDrawer(false)} className="rounded-md p-1.5 hover:bg-[#F5F5F4]"><X size={22} /></button>
           </div>
           {NAV.map(({ href, label, Icon }) => {
-            const on = pathname === href || (href === "/aluno/cursos" && pathname.startsWith("/aluno/curso/")) || (href === "/aluno/trilhas" && pathname.startsWith("/aluno/trilha/"));
+            const on = pathname === href || href === courseTab || (href === "/aluno/trilhas" && pathname.startsWith("/aluno/trilha/"));
             return (
               <Link key={href} href={href} onClick={() => setDrawer(false)} aria-current={on ? "page" : undefined} className={`flex min-h-[54px] items-center gap-4 rounded-md px-3 text-[16px] leading-tight ${on ? "bg-[#F5F5F4] font-medium" : "hover:bg-[#F9F9F8]"}`}>
                 <Icon size={22} strokeWidth={1.6} className="shrink-0" /> {label}

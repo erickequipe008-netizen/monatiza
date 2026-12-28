@@ -3,45 +3,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, ChevronDown, FileText, Play } from "lucide-react";
 import Audience from "@/components/escola/Audience";
-import Catalog from "@/components/escola/Catalog";
-import Plans from "@/components/escola/Plans";
-import { publicCourses, schoolCategories } from "@/lib/schoolServer";
-import { brl, SCHOOL_PLANS, themePhoto } from "@/lib/school";
+import { schoolCategories } from "@/lib/schoolServer";
+import { themePhoto } from "@/lib/school";
 import { SITE_URL } from "@/lib/seo";
-import { SUPPORT_EMAIL } from "@/lib/support";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Escola de Negócios",
-  description: "Cursos de negócios, inteligência artificial, tecnologia e saúde da Monatiza, para usar no trabalho e na sua empresa. Veja os temas, as aulas e como funciona.",
+  description: "Cursos de negócios, inteligência artificial, tecnologia e saúde da Monatiza, para usar no trabalho e na sua empresa.",
   alternates: { canonical: `${SITE_URL}/escola` },
 };
 
 const FAQ = [
   {
     q: "Preciso ter experiência ou empresa aberta?",
-    a: "Não. Cada curso explica do que trata na própria página, com a lista de aulas, para você escolher por onde começar.",
+    a: "Não. Cada curso explica do que trata, para você escolher por onde começar.",
   },
   {
     q: "Como assisto às aulas?",
     a: "Pelo navegador, no celular ou no computador. Você entra com e-mail e senha e continua de onde parou em qualquer aparelho.",
   },
   {
-    q: "O que está incluído no plano?",
-    a: "Todos os cursos marcados como parte do plano, inclusive os que forem publicados enquanto ele estiver ativo. Alguns cursos são vendidos à parte, com o preço na página de cada um.",
-  },
-  {
-    q: "Qual a diferença entre o mensal e o anual?",
-    a: `As aulas são as mesmas. O mensal cobra ${brl(SCHOOL_PLANS.mensal.charge)} no cartão todo mês. O anual é um pagamento de ${brl(SCHOOL_PLANS.anual.charge)}, no cartão ou no Pix, vale 12 meses e não renova sozinho.`,
-  },
-  {
-    q: "Como cancelo o plano mensal?",
-    a: "No painel do aluno, em Conta. Você continua com acesso até o fim do período que já pagou e não é cobrado de novo.",
-  },
-  {
-    q: "E se eu me arrepender da compra?",
-    a: `Você tem 7 dias após o pagamento para desistir e receber o valor de volta. Escreva para ${SUPPORT_EMAIL} com o e-mail da sua conta.`,
+    q: "Onde vejo os cursos e os preços?",
+    a: "No painel do aluno. Crie sua conta grátis e veja as informações de cada curso, os planos e os cursos avulsos antes de decidir.",
   },
   {
     q: "Já tenho conta na Monatiza. Preciso de outra?",
@@ -62,7 +47,7 @@ const wrap = "mx-auto max-w-[1240px] px-5 md:px-8";
 const lead = "text-[17px] leading-relaxed text-[#444746] md:text-[20px]";
 
 export default async function EscolaPage() {
-  const [courses, themes] = await Promise.all([publicCourses().catch(() => []), schoolCategories()]);
+  const themes = await schoolCategories();
   return (
     <main className="bg-white">
       {/* abertura: foto em tela cheia */}
@@ -75,7 +60,7 @@ export default async function EscolaPage() {
           <h1 className="max-w-[12ch] text-[48px] !leading-[0.98] md:text-[84px]">Leia, aprenda e evolua</h1>
           <p className="mt-5 max-w-[36ch] text-[17px] leading-[1.45] md:mt-7 md:text-[21px]">Acesse a Escola de Negócios da Monatiza, para usar no trabalho e na sua empresa.</p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-9">
-            <a href={courses.length ? "#cursos" : "#temas"} className="inline-flex h-12 items-center rounded-full bg-[#1F1F1F] px-7 text-[15px] font-medium text-white transition-colors hover:bg-black md:h-14 md:px-9 md:text-[16px]">Conhecer os cursos</a>
+            <Link href="/aluno/explorar" className="inline-flex h-12 items-center rounded-full bg-[#1F1F1F] px-7 text-[15px] font-medium text-white transition-colors hover:bg-black md:h-14 md:px-9 md:text-[16px]">Conhecer os cursos</Link>
             <Link href="/aluno/entrar" className="text-[15px] font-medium underline underline-offset-4 md:text-[16px]">Já sou aluno</Link>
           </div>
           {/* cartão da aula sobre a foto */}
@@ -150,18 +135,8 @@ export default async function EscolaPage() {
         </div>
       </section>
 
-      {courses.length > 0 && <Catalog courses={courses} />}
-
-      <section className={`bg-white ${courses.length ? "pb-20 md:pb-32" : "py-20 md:py-32"}`}>
+      <section className="bg-white py-20 md:py-32">
         <div className={wrap}><Audience /></div>
-      </section>
-
-      {/* planos */}
-      <section id="planos" className="scroll-mt-[110px] pb-20 md:pb-32">
-        <div className={wrap}>
-          <h2 className={`${h2} mb-9 text-center md:mb-14`}>Um plano, a escola inteira</h2>
-          <Plans />
-        </div>
       </section>
 
       <section className="pb-20 md:pb-32">

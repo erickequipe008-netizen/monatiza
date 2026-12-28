@@ -9,7 +9,7 @@ const TYPE = { curso: "Curso", modulo: "Módulo", aula: "Aula" };
 
 export default function TrilhaPage({ params }: { params: Promise<{ id: string }> }) {
   const id = Number(use(params).id);
-  const { tracks, courses } = useStudent();
+  const { tracks } = useStudent();
   const t = tracks.find((x) => x.id === id);
   if (!t)
     return (
@@ -30,10 +30,9 @@ export default function TrilhaPage({ params }: { params: Promise<{ id: string }>
       </div>
       <ol className="mt-6 space-y-1">
         {t.items.map((x, i) => {
-          const slug = courses.find((c) => c.id === x.course_id)?.slug;
           return (
             <li key={i}>
-              <Link href={x.open || !slug ? `/aluno/curso/${x.course_id}` : `/escola/${slug}`} className={`flex items-center gap-3.5 rounded-md px-3 py-3 hover:bg-[#F5F5F4] ${i === next ? "bg-[#F5F5F4]" : ""}`}>
+              <Link href={`/aluno/curso/${x.course_id}`} className={`flex items-center gap-3.5 rounded-md px-3 py-3 hover:bg-[#F5F5F4] ${i === next ? "bg-[#F5F5F4]" : ""}`}>
                 {x.done ? <CheckCircle2 size={20} className="shrink-0 text-[#0F0F0F]" aria-label="Concluída" /> : x.open ? <Circle size={20} className="shrink-0 text-[#C4C7C5]" aria-label="A fazer" /> : <Lock size={18} className="shrink-0 text-[#5F6368]" aria-label="Sem acesso" />}
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-medium leading-snug">{x.title}</span>

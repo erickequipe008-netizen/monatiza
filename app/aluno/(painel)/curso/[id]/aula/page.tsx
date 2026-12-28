@@ -19,7 +19,7 @@ function Sala({ id }: { id: number }) {
         reload(); // atualiza o progresso dos cartões
         router.push(`/aluno/curso/${id}`);
       }}
-      unlockHref={c && !c.in_plan ? `/aluno/assinar?curso=${id}` : "/aluno/assinar"}
+      unlockHref={c && !c.in_plan ? `/aluno/assinar?curso=${id}` : "/aluno/planos"}
       unlockLabel={c && !c.in_plan ? "Comprar curso" : "Ver planos"}
     />
   );
