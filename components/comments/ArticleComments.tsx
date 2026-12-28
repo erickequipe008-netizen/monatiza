@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { timeAgo } from "@/lib/timeAgo";
 import { COMMENT_MAX, type ArticleComment, type CommentsPage } from "@/lib/comments";
@@ -274,8 +275,8 @@ export default function ArticleComments({ articleId, app = false }: { articleId:
             </ul>
           )}
           {(short || page.next) && (
-            <button onClick={() => (short ? setAll(true) : loadMore())} disabled={more} className={`mt-6 h-11 w-full rounded-md border text-[14px] font-semibold transition disabled:opacity-50 ${k.more}`}>
-              {more ? "Carregando" : "Ler mais comentários"}
+            <button onClick={() => (short ? setAll(true) : loadMore())} disabled={more} className={`mx-auto mt-5 flex h-10 items-center gap-1.5 rounded-md border pl-5 pr-4 text-[14px] font-medium transition-colors disabled:opacity-50 ${k.more}`}>
+              {more ? "Carregando" : "Ler mais comentários"} <ChevronDown size={16} strokeWidth={1.75} aria-hidden />
             </button>
           )}
         </>

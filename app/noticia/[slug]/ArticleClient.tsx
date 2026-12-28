@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Clock3, Share2, Crown, Link2, Check } from "lucide-react";
+import { ChevronDown, Clock3, Share2, Crown, Link2, Check } from "lucide-react";
 import { HomeAdBox } from "@/components/home/HomeAdBand";
 import SocialFollow from "@/components/home/SocialFollow";
 import { BRAND_ICONS } from "@/components/icons/brandIcons";
@@ -449,9 +449,9 @@ export default function ArticleClient({
                   type="button"
                   onClick={expand}
                   data-continuar
-                  className="mt-2 flex h-12 w-full items-center justify-center rounded-md bg-[#1b1b1b] font-sans text-[15px] font-semibold text-white transition hover:bg-black"
+                  className="mx-auto flex h-10 items-center gap-1.5 rounded-md border border-zinc-300 bg-white pl-5 pr-4 font-sans text-[14px] font-medium text-zinc-800 transition-colors hover:border-zinc-900 hover:text-zinc-950"
                 >
-                  Continuar lendo
+                  Continuar lendo <ChevronDown size={16} strokeWidth={1.75} aria-hidden />
                 </button>
               )}
               {/* sem JavaScript, a matéria aparece inteira */}
