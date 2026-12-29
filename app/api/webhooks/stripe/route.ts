@@ -26,7 +26,7 @@ async function sendColumnistWelcomeEmail(userId: string, plan: number) {
           <h2 style="margin:0 0 8px">Bem-vindo(a) ao programa de colunistas</h2>
           <p style="color:#555;margin:0 0 16px">Seu pagamento foi confirmado e o seu painel de colunista já está liberado${cfg ? ` no ${cfg.name}` : ""}.</p>
           <p style="margin:0 0 6px"><b>Como acessar:</b></p>
-          <p style="color:#555;margin:0 0 16px">Entre em <a href="https://www.monatiza.com/login" style="color:#E0263B">www.monatiza.com/login</a> com este e-mail. Se a sua conta foi criada agora no cadastro de colunista, <a href="https://www.monatiza.com/painel/recuperar" style="color:#E0263B">crie a sua senha aqui</a> antes de entrar.</p>
+          <p style="color:#555;margin:0 0 16px">Entre em <a href="https://www.monatiza.com/login" style="color:#E0263B">www.monatiza.com/login</a> com este e-mail. Se a sua conta foi criada agora no cadastro de colunista, <a href="https://www.monatiza.com/login/reset" style="color:#E0263B">crie a sua senha aqui</a> antes de entrar.</p>
           <a href="https://www.monatiza.com/dashboard" style="display:inline-block;background:#0b0b0c;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 22px">Acessar meu painel</a>
           <p style="color:#888;font-size:13px;margin:20px 0 0">Dúvidas? Fale com a Redação: contato@monatiza.com</p>
         </div>`,

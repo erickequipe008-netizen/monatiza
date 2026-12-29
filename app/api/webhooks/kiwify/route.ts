@@ -31,6 +31,9 @@ export async function POST(req: Request) {
     const produto = text(body?.Product?.product_name || body?.product_name);
     if (produto !== "Revista Empreende Brazil") return NextResponse.json({ success: true, ignored: true });
 
+    // Pix ou boleto gerado, recusa e reembolso não abrem pedido de revista
+    if (body?.order_status && body.order_status !== "paid") return NextResponse.json({ success: true, ignored: true });
+
     const orderId = text(body?.order_id || body?.order_ref);
     const nome = text(body?.Customer?.full_name || body?.customer_name);
     const email = text(body?.Customer?.email || body?.customer_email);

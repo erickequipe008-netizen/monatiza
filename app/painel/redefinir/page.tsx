@@ -1,54 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase/client";
+import Link from "next/link";
 import AuthShell, { AuthError, AuthField, authBtn } from "@/components/premium/AuthShell";
+import { useNewPassword } from "@/lib/useRecover";
 
 // Chegou aqui pelo link do e-mail de recuperação: define a nova senha.
 export default function RedefinirPage() {
-  const router = useRouter();
-  const [ready, setReady] = useState(false);
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  // o supabase-js processa o token do link automaticamente e cria a sessão
-  useEffect(() => {
-    const t = setTimeout(async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) setError("Link inválido ou expirado. Peça um novo em Recuperar senha.");
-      setReady(true);
-    }, 600);
-    return () => clearTimeout(t);
-  }, []);
-
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (password.length < 6) return setError("A senha deve ter no mínimo 6 caracteres.");
-    if (password !== confirm) return setError("As senhas não coincidem.");
-    setLoading(true);
-    const { error: err } = await supabase.auth.updateUser({ password });
-    setLoading(false);
-    if (err) {
-      setError("Não foi possível salvar. Tente novamente.");
-      return;
-    }
-    // quem pediu pela Escola de Negócios volta para lá
-    const back = localStorage.getItem("mz_redefinir_volta");
-    localStorage.removeItem("mz_redefinir_volta");
-    router.push(back === "/aluno" ? back : "/painel");
-  }
-
+  const f = useNewPassword("app");
+  if (f.expired)
+    return (
+      <AuthShell title="Link vencido">
+        <p className="-mt-3 mb-6 text-[15px] leading-relaxed text-zinc-300">Este link já foi usado ou venceu. Peça um novo para continuar.</p>
+        <Link href="/painel/recuperar" className={authBtn}>Pedir novo link</Link>
+      </AuthShell>
+    );
   return (
     <AuthShell title="Criar nova senha">
-      <form onSubmit={handleSave} className="space-y-5">
-        <AuthField label="Nova senha" type="password" autoComplete="new-password" required minLength={6} hint="Use 6 caracteres ou mais." value={password} onChange={(e) => setPassword(e.target.value)} />
-        <AuthField label="Repita a nova senha" type="password" autoComplete="new-password" required minLength={6} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-        <AuthError>{error}</AuthError>
-        <button type="submit" disabled={loading || !ready} className={authBtn}>{loading ? "Salvando" : "Salvar nova senha"}</button>
+      <form onSubmit={f.submit} className="space-y-5">
+        <AuthField label="Nova senha" type="password" autoComplete="new-password" required hint="Use 6 caracteres ou mais." value={f.password} onChange={(e) => f.setPassword(e.target.value)} />
+        <AuthField label="Repita a nova senha" type="password" autoComplete="new-password" required value={f.confirm} onChange={(e) => f.setConfirm(e.target.value)} />
+        <AuthError>{f.error}</AuthError>
+        <button type="submit" disabled={f.busy || !f.ready} className={authBtn}>{f.busy ? "Salvando" : "Salvar nova senha"}</button>
       </form>
     </AuthShell>
   );

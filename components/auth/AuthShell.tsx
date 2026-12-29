@@ -13,7 +13,8 @@ export default function AuthShell({
   subtitle,
   children,
 }: {
-  active: "login" | "register";
+  /** aba marcada; sem ela (telas de senha), as abas não aparecem */
+  active?: "login" | "register";
   title: string;
   subtitle: string;
   children: React.ReactNode;
@@ -53,11 +54,11 @@ export default function AuthShell({
             <p className="mt-3 text-[15px] leading-relaxed text-[#5a5b61]">{subtitle}</p>
           </div>
 
-          <nav aria-label="Acesso" className="mt-8 flex gap-1 rounded-full bg-[#f1f0ee] p-1">
+          {active && <nav aria-label="Acesso" className="mt-8 flex gap-1 rounded-full bg-[#f1f0ee] p-1">
             {tab("login", "/login", "Entrar")}
             {/* novos colunistas começam escolhendo um plano na página do programa */}
             {tab("register", "/colunistas#planos", "Criar conta")}
-          </nav>
+          </nav>}
 
           <div className="mt-6">{children}</div>
         </div>
