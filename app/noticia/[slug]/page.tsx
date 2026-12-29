@@ -24,16 +24,24 @@ function getSupabase() {
   );
 }
 
-async function getArticle(slug: string) {
-  const supabase = getSupabase();
-  const { data } = await supabase
-    .from("articles")
-    .select(ARTICLE_LIST_COLUMNS)
-    .eq("slug", slug)
-    .eq("status", "publicado")
-    .single();
-  return data;
+// Falha momentânea do banco: tenta de novo e, se continuar, lança erro. Assim o
+// Next mantém a última versão boa em vez de guardar a página vazia ou "não encontrada".
+async function retry<R extends { error: { code?: string; message: string } | null }>(run: () => PromiseLike<R>, okCode?: string): Promise<R> {
+  for (let i = 0; ; i++) {
+    const res = await run();
+    if (!res.error || (okCode && res.error.code === okCode)) return res;
+    if (i === 2) throw new Error(`Falha ao ler a matéria: ${res.error.message}`);
+    await new Promise((ok) => setTimeout(ok, 300 * (i + 1)));
+  }
 }
+
+const getArticle = cache(async (slug: string) => {
+  const { data } = await retry(
+    () => getSupabase().from("articles").select(ARTICLE_LIST_COLUMNS).eq("slug", slug).eq("status", "publicado").single(),
+    "PGRST116" // nenhuma linha: a matéria não existe mesmo
+  );
+  return data;
+});
 
 // Corpo da matéria com paywall aplicado no servidor.
 // Anônimo: recebe o corpo das matérias grátis; nas premium recebe null
@@ -67,20 +75,13 @@ async function getExtras(slug: string): Promise<ArticleExtras> {
   };
 }
 
-const loadBody = cache(async (slug: string) => {
-  const { data, error } = await getSupabase().rpc("get_article_body", { p_slug: slug });
-  return { body: (data as string | null) ?? null, failed: !!error };
+const getArticleBody = cache(async (slug: string): Promise<string | null> => {
+  const { data } = await retry(() => getSupabase().rpc("get_article_body", { p_slug: slug }));
+  return (data as string | null) ?? null;
 });
 
-async function getArticleBody(slug: string): Promise<string | null> {
-  return (await loadBody(slug)).body;
-}
-
-// Texto aberto curto ou vazio: fora do Google e sem AdSense (falha do banco não conta).
-async function isThinArticle(slug: string): Promise<boolean> {
-  const { body, failed } = await loadBody(slug);
-  return !failed && isThin(body);
-}
+// Texto aberto curto ou vazio: fora do Google e sem AdSense.
+const isThinArticle = async (slug: string) => isThin(await getArticleBody(slug));
 
 // Prévia (teaser) das matérias premium para o visitante: primeiros caracteres.
 async function getArticlePreview(slug: string): Promise<string | null> {
