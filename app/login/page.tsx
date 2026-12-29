@@ -24,7 +24,7 @@ export default function LoginPage() {
     (async () => {
       const { data } = await supabase.auth.getSession();
       if (data.session && (await isAdminUser(data.session.user))) {
-        rememberAdminAccess(data.session.access_token);
+        rememberAdminAccess();
         router.replace(ADMIN_HOME);
       }
     })();
@@ -43,11 +43,9 @@ export default function LoginPage() {
       return;
     }
 
-    document.cookie = `sb-access-token=${data.session.access_token}; path=/`;
-
     // roteia por papel: admin → painel central; colunista → painel próprio
     if (await isAdminUser(data.user)) {
-      rememberAdminAccess(data.session.access_token);
+      rememberAdminAccess();
       router.push(ADMIN_HOME);
     } else {
       router.push("/dashboard");

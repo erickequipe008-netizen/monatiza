@@ -16,6 +16,11 @@ function stripAttrs(el: HTMLElement) {
     if (tag === "IMG" && (name === "src" || name === "alt")) continue;
     el.removeAttribute(attr.name);
   }
+  // só endereços comuns: barra "javascript:" e parecidos
+  const href = el.getAttribute("href");
+  if (href !== null && !/^(https?:|mailto:|tel:|\/|#)/i.test(href.trim())) el.removeAttribute("href");
+  const src = el.getAttribute("src");
+  if (src !== null && !/^(https?:|\/|data:image\/|blob:)/i.test(src.trim())) el.removeAttribute("src");
   if (tag === "A") {
     el.setAttribute("target", "_blank");
     el.setAttribute("rel", "noopener");

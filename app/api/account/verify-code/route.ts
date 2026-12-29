@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { safeEqual } from "@/lib/safeCompare";
 
 export const runtime = "nodejs";
 
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
     await supabaseAdmin.from("account_codes").delete().eq("user_id", uid).eq("purpose", purpose);
     return NextResponse.json({ error: "Muitas tentativas. Solicite um novo código." }, { status: 429 });
   }
-  if (row.code !== code) {
+  if (!safeEqual(code, String(row.code))) {
     await supabaseAdmin.from("account_codes").update({ attempts: (row.attempts ?? 0) + 1 }).eq("user_id", uid).eq("purpose", purpose);
     return NextResponse.json({ error: "Código incorreto." }, { status: 400 });
   }

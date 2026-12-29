@@ -20,7 +20,7 @@ export function useColumnistEntry() {
       const isAdmin = session ? await isAdminUser(session.user) : false;
       if (!alive) return;
       // garante o acesso ao painel central mesmo após o navegador do celular fechar a aba
-      if (isAdmin && session) rememberAdminAccess(session.access_token);
+      if (isAdmin && session) rememberAdminAccess();
       setLogged(!!session);
       setAdmin(isAdmin);
     };

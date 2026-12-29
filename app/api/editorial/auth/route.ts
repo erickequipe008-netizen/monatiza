@@ -1,5 +1,6 @@
 // app/api/editorial/auth/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { safeEqual } from "@/lib/safeCompare";
 
 export const runtime = "nodejs";
 
@@ -8,12 +9,13 @@ const EDITORIAL_PASSWORD = process.env.EDITORIAL_PASSWORD;
 const EDITORIAL_TOKEN = process.env.EDITORIAL_TOKEN;
 
 export async function POST(request: NextRequest) {
-  const { password } = await request.json();
+  const { password } = (await request.json().catch(() => ({}))) as { password?: string };
 
   if (!EDITORIAL_PASSWORD || !EDITORIAL_TOKEN) {
     return NextResponse.json({ error: "Editorial não configurado" }, { status: 500 });
   }
-  if (password !== EDITORIAL_PASSWORD) {
+  if (!safeEqual(password, EDITORIAL_PASSWORD)) {
+    await new Promise((r) => setTimeout(r, 1500)); // atrasa quem tenta adivinhar a senha
     return NextResponse.json({ error: "Senha incorreta" }, { status: 401 });
   }
 

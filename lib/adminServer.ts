@@ -1,13 +1,11 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { ADMIN_EMAILS } from "@/lib/admin";
 
-/** Confere no servidor se o token é do admin (papel "admin" OU e-mail da Redação). */
+/** Confere no servidor se o token é do admin (papel "admin" no banco). */
 export async function requireAdmin(req: Request) {
   const token = (req.headers.get("authorization") || "").replace("Bearer ", "").trim();
   if (!token) return null;
   const { data, error } = await supabaseAdmin.auth.getUser(token);
   if (error || !data.user) return null;
-  if (data.user.email && ADMIN_EMAILS.includes(data.user.email.toLowerCase())) return data.user;
   const { data: prof } = await supabaseAdmin.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
   return prof?.role === "admin" ? data.user : null;
 }

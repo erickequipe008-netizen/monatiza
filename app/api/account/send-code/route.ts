@@ -1,3 +1,4 @@
+import { randomInt } from "crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { resend } from "@/lib/resend";
@@ -18,8 +19,14 @@ export async function POST(req: Request) {
   const purpose = String(body.purpose || "");
   if (!PURPOSES.includes(purpose)) return NextResponse.json({ error: "Ação inválida" }, { status: 400 });
 
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  const expires = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+  const VALID_MS = 10 * 60 * 1000;
+  // um código por minuto: evita encher a caixa de entrada e tentar adivinhar em série
+  const { data: last } = await supabaseAdmin.from("account_codes").select("expires_at").eq("user_id", uid).eq("purpose", purpose).maybeSingle();
+  if (last && new Date(last.expires_at).getTime() - VALID_MS > Date.now() - 60_000)
+    return NextResponse.json({ error: "Aguarde um minuto para pedir outro código." }, { status: 429 });
+
+  const code = String(randomInt(100000, 1000000));
+  const expires = new Date(Date.now() + VALID_MS).toISOString();
   await supabaseAdmin
     .from("account_codes")
     .upsert({ user_id: uid, purpose, code, expires_at: expires, attempts: 0 }, { onConflict: "user_id,purpose" });

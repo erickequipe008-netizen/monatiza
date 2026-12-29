@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { extractMeta, withMeta } from "@/lib/youtube";
+import { sanitizeSubmission } from "@/lib/sanitizeServer";
 import { columnistPlanStatus } from "@/lib/columnistAccess";
 
 export const runtime = "nodejs";
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
       is_premium?: boolean;
     };
 
-    if (!title?.trim() || !content?.trim()) {
+    if (typeof title !== "string" || typeof content !== "string" || !title.trim() || !sanitizeSubmission(extractMeta(content).html).trim()) {
       return NextResponse.json({ error: "Título e conteúdo são obrigatórios." }, { status: 400 });
     }
 
@@ -70,15 +71,17 @@ export async function POST(req: Request) {
     const journalistName = meta.display_name || meta.name || "Colunista";
 
     // Colunista pode mandar só o crédito da imagem; vídeo do YouTube é exclusivo do admin.
-    const { credit } = extractMeta(content);
-    const safeContent = withMeta(content, { credit });
+    // O texto é limpo aqui também: a limpeza do editor roda no navegador e pode ser pulada.
+    const { credit, html } = extractMeta(content);
+    const clean = sanitizeSubmission(html);
+    const safeContent = withMeta(clean, { credit });
 
     const base = {
       title,
       description: description ?? null,
       content: safeContent,
       category: category || "Negócios",
-      image_url: image_url || null,
+      image_url: typeof image_url === "string" && /^https:\/\/[^\s"'<>]+$/.test(image_url) ? image_url : null,
       slug: slugify(title),
       author: journalistName,
       journalist_name: journalistName,

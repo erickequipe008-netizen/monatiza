@@ -51,7 +51,7 @@ export default function JournalistShell({ children }: { children: React.ReactNod
       // a conta do painel central nunca deve cair no painel de colunista
       if (await isAdminUser(user)) {
         const { data: s } = await supabase.auth.getSession();
-        if (s.session) rememberAdminAccess(s.session.access_token);
+        if (s.session) rememberAdminAccess();
         router.replace(ADMIN_HOME);
         return;
       }

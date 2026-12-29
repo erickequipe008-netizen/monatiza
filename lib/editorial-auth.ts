@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeEqual } from "@/lib/safeCompare";
 
 /**
  * Guarda do painel editorial (server-side).
@@ -10,7 +11,7 @@ import { redirect } from "next/navigation";
 export async function requireEditorial() {
   const token = (await cookies()).get("editorial-token")?.value;
   const expected = process.env.EDITORIAL_TOKEN;
-  if (!expected || !token || token !== expected) {
+  if (!expected || !safeEqual(token, expected)) {
     redirect("/editorial/revista/login");
   }
 }

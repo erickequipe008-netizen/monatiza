@@ -29,7 +29,7 @@ function CallbackInner() {
 
       // conta do painel central: sem destino explícito, vai direto para o painel
       if (await isAdminUser(data.session.user)) {
-        rememberAdminAccess(data.session.access_token);
+        rememberAdminAccess();
         if (!params.get("next")) {
           window.location.replace(ADMIN_HOME);
           return;

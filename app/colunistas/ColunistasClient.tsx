@@ -200,8 +200,8 @@ export default function ColunistasClient() {
       Promise.race([pr, new Promise<never>((_, rej) => setTimeout(() => rej(new Error(TIMEOUT)), ms))]);
     try {
       // garante uma conta logada (o painel do colunista usa a mesma conta);
-      // a credencial inicial é definida automaticamente e informada por canal privado
-      const initialPassword = phoneDigits.slice(-6);
+      // senha forte e aleatória: a pessoa cria a dela pelo link do e-mail de boas-vindas
+      const initialPassword = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
       let {
         data: { session },
       } = await limit(supabase.auth.getSession());
@@ -227,7 +227,7 @@ export default function ColunistasClient() {
           if (inErr || !si.session) {
             setError(
               inErr?.message.includes("Invalid")
-                ? "Este e-mail já possui uma conta. Use a opção \"Já sou colunista\" logo abaixo para entrar e depois conclua o cadastro."
+                ? "Este e-mail já possui uma conta. Use a opção \"Já sou colunista\" logo abaixo para entrar e depois conclua o cadastro. Se não tem a senha, toque em \"Esqueci minha senha\"."
                 : "Conta criada! Confirme seu e-mail e volte a esta página para concluir."
             );
             setBusy(false);
