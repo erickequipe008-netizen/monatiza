@@ -10,7 +10,7 @@ import { supportWhatsAppUrl } from "@/lib/support";
  * Painel travado: assinatura com pagamento em atraso ou cancelada.
  * Nada de publicar, cursos ou créditos até regularizar ou assinar de novo.
  */
-export default function PlanLockScreen({ status }: { status: "past_due" | "canceled" }) {
+export default function PlanLockScreen({ status, credits }: { status: "past_due" | "canceled"; credits: number }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -45,9 +45,14 @@ export default function PlanLockScreen({ status }: { status: "past_due" | "cance
       </h1>
       <p className="mt-2 text-[15px] leading-relaxed text-[#55565c]">
         {pastDue
-          ? "Não conseguimos confirmar o pagamento da sua assinatura. Até regularizar, o painel fica bloqueado: publicações, créditos e cursos."
-          : "Sua assinatura de colunista foi encerrada e o painel está bloqueado. Para voltar a publicar e acessar os cursos, escolha um plano."}
+          ? "Não conseguimos confirmar o pagamento da sua assinatura. Até regularizar, publicações, créditos e cursos ficam bloqueados."
+          : "Sua assinatura de colunista foi encerrada. Para voltar a publicar e acessar os cursos, assine um dos planos atuais."}
       </p>
+      {credits > 0 && (
+        <p className="mt-3 text-[15px] font-medium text-[#1b1b1d]">
+          {credits === 1 ? "Você tem 1 crédito guardado. Ele volta" : `Você tem ${credits} créditos guardados. Eles voltam`} {pastDue ? "quando o pagamento for confirmado." : "com a nova assinatura."}
+        </p>
+      )}
 
       <div className="mt-7 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
         {pastDue ? (
@@ -63,7 +68,7 @@ export default function PlanLockScreen({ status }: { status: "past_due" | "cance
             href="/colunistas#planos"
             className="inline-flex h-11 items-center justify-center rounded-full bg-[#1b1b1d] px-6 text-[15px] font-medium text-white hover:bg-black"
           >
-            Escolher um plano
+            Ver planos atuais
           </Link>
         )}
         <a
@@ -78,7 +83,7 @@ export default function PlanLockScreen({ status }: { status: "past_due" | "cance
       {err && <p className="mt-4 text-[13px] text-red-600">{err}</p>}
       {pastDue && (
         <p className="mt-6 text-[13px] text-[#8a8b91]">
-          Depois do pagamento confirmado, o acesso volta sozinho em alguns instantes.
+          O acesso volta sozinho depois do pagamento. Se a assinatura for cancelada, seu plano e preço atuais não voltam.
         </p>
       )}
     </main>

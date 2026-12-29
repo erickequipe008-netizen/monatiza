@@ -165,7 +165,7 @@ export default function JournalistShell({ children }: { children: React.ReactNod
 
       {/* Conteúdo — padding extra embaixo no mobile para não ficar sob a barra de abas */}
       <div className={locked ? "" : "pb-24 sm:pb-0"}>
-        {locked ? <PlanLockScreen status={locked} /> : children}
+        {locked ? <PlanLockScreen status={locked} credits={credits} /> : children}
 
         {/* Suporte ao colunista (a tela inicial já traz o cartão de suporte ao lado) */}
         <footer className={`mt-6 ${pathname === "/dashboard" || pathname === "/dashboard/cursos" ? "hidden" : ""}`}>

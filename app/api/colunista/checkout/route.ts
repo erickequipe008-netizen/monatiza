@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { COLUMNIST_PLANS, articlesLabel } from "@/lib/columnist";
+import { syncColumnistSub } from "@/lib/columnistServer";
 
 export const runtime = "nodejs";
 
@@ -31,29 +32,44 @@ export async function POST(req: Request) {
     if (error || !userData.user) return NextResponse.json({ error: "Sessão inválida" }, { status: 401 });
     const user = userData.user;
 
-    // Guarda os dados do formulário; o webhook só muda status/créditos depois do pagamento.
     const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "https://www.monatiza.com";
 
-    // Salvar a candidatura e criar o Checkout do Stripe em paralelo (resposta mais rápida).
-    const savePlan = supabaseAdmin.from("columnist_plans").upsert(
-      {
-        user_id: user.id,
-        plan: planCfg.id,
-        monthly_credits: planCfg.credits,
-        status: "pending",
-        full_name: profile?.full_name?.slice(0, 120) || null,
-        phone: profile?.phone?.slice(0, 40) || null,
-        region: profile?.region?.slice(0, 120) || null,
-        area: profile?.area?.slice(0, 80) || null,
-        site: profile?.site?.slice(0, 200) || null,
-        bio: profile?.bio?.slice(0, 2000) || null,
-        accepted_terms_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" }
-    );
+    const { data: row, error: rowErr } = await supabaseAdmin
+      .from("columnist_plans")
+      .select("status, stripe_customer_id, stripe_subscription_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (rowErr) throw new Error("Não foi possível conferir seu plano. Tente de novo.");
+    // situação conferida na Stripe na hora: só assina de novo quem não tem assinatura viva
+    let status = (row?.status as string | undefined) ?? "none";
+    if (row?.stripe_subscription_id && status !== "canceled") status = await syncColumnistSub(row.stripe_subscription_id);
+    if (status === "active")
+      return NextResponse.json({ error: "Você já tem um plano de colunista ativo. Entre no painel para usar." }, { status: 409 });
+    if (status === "past_due")
+      return NextResponse.json({ error: "Sua assinatura está com pagamento pendente. Entre no painel e toque em Regularizar pagamento." }, { status: 409 });
 
-    const createCheckout = getStripe().checkout.sessions.create({
+    // Guarda os dados do formulário. Plano, situação e créditos só mudam depois do pagamento
+    // (webhook): quem cancelou continua "cancelado" até pagar a nova assinatura.
+    const now = new Date().toISOString();
+    const form = {
+      full_name: profile?.full_name?.slice(0, 120) || null,
+      phone: profile?.phone?.slice(0, 40) || null,
+      region: profile?.region?.slice(0, 120) || null,
+      area: profile?.area?.slice(0, 80) || null,
+      site: profile?.site?.slice(0, 200) || null,
+      bio: profile?.bio?.slice(0, 2000) || null,
+      accepted_terms_at: now,
+      updated_at: now,
+    };
+    const { error: upErr } =
+      status === "canceled"
+        ? await supabaseAdmin.from("columnist_plans").update(form).eq("user_id", user.id)
+        : await supabaseAdmin
+            .from("columnist_plans")
+            .upsert({ user_id: user.id, plan: planCfg.id, monthly_credits: planCfg.credits, status: "pending", ...form }, { onConflict: "user_id" });
+    if (upErr) return NextResponse.json({ error: "Não foi possível salvar o cadastro. Tente de novo." }, { status: 500 });
+
+    const session = await getStripe().checkout.sessions.create({
       mode: "subscription",
       locale: "pt-BR",
       line_items: [
@@ -91,9 +107,6 @@ export async function POST(req: Request) {
       success_url: `${origin}/dashboard/publicacoes?colunista=1&sessao={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/colunistas#planos`,
     });
-
-    const [{ error: upErr }, session] = await Promise.all([savePlan, createCheckout]);
-    if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
 
     return NextResponse.json({ url: session.url });
   } catch (e) {

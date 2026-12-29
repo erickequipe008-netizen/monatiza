@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { COLUMNIST_PLANS } from "@/lib/columnist";
+import { activateColumnist, creditOnce, renewColumnist, syncColumnistSub } from "@/lib/columnistServer";
 import { resend } from "@/lib/resend";
 import { deliverMagazineEmailOnce } from "@/lib/magazine-fulfill";
 
@@ -34,31 +35,6 @@ async function sendColumnistWelcomeEmail(userId: string, plan: number) {
   } catch {
     // e-mail é cortesia — não bloqueia a ativação
   }
-}
-
-// Libera os créditos mensais do plano de colunista e registra a transação.
-async function grantColumnistCredits(userId: string, plan: number, paymentRef: string, amountPaid: number) {
-  const cfg = COLUMNIST_PLANS[plan];
-  if (!cfg) return;
-  // idempotência: o Stripe reenvia eventos (e invoice.paid + invoice.payment_succeeded duplicam)
-  const { data: existing } = await supabaseAdmin
-    .from("credit_transactions")
-    .select("id")
-    .eq("stripe_payment_id", paymentRef)
-    .maybeSingle();
-  if (existing) return;
-  await supabaseAdmin.rpc("add_journalist_credits", { p_journalist: userId, p_credits: cfg.credits });
-  await supabaseAdmin.from("credit_transactions").insert({
-    journalist_id: userId,
-    stripe_payment_id: paymentRef,
-    amount_paid: amountPaid,
-    credits_added: cfg.credits,
-    status: "concluido",
-  });
-  await supabaseAdmin
-    .from("columnist_plans")
-    .update({ last_credited_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-    .eq("user_id", userId);
 }
 
 // invoice.subscription mudou de lugar conforme a versão da API; lê com segurança.
@@ -131,42 +107,11 @@ export async function POST(req: Request) {
         // compra de créditos BrandVoice
         const credits = parseInt(session.metadata.credits || "0", 10);
         const paymentRef = typeof session.payment_intent === "string" ? session.payment_intent : session.id;
-        // o Stripe reenvia eventos: a mesma compra só soma créditos uma vez
-        const { data: done, error: doneErr } = await supabaseAdmin
-          .from("credit_transactions")
-          .select("id")
-          .eq("stripe_payment_id", paymentRef)
-          .limit(1);
-        if (doneErr) throw new Error(doneErr.message);
-        if (credits > 0 && !done?.length) {
-          await supabaseAdmin.rpc("add_journalist_credits", { p_journalist: userId, p_credits: credits });
-          await supabaseAdmin.from("credit_transactions").insert({
-            journalist_id: userId,
-            stripe_payment_id: paymentRef,
-            amount_paid: (session.amount_total ?? 0) / 100,
-            credits_added: credits,
-            status: "concluido",
-          });
-        }
+        await creditOnce(userId, credits, paymentRef, (session.amount_total ?? 0) / 100);
       } else if (userId && session.metadata?.type === "columnist") {
         // assinatura do plano de colunista: ativa o plano e libera os créditos do 1º mês
-        const plan = parseInt(session.metadata.plan || "0", 10);
-        const cfg = COLUMNIST_PLANS[plan];
-        if (cfg) {
-          await supabaseAdmin
-            .from("columnist_plans")
-            .update({
-              status: "active",
-              plan: cfg.id,
-              monthly_credits: cfg.credits,
-              stripe_customer_id: typeof session.customer === "string" ? session.customer : null,
-              stripe_subscription_id: typeof session.subscription === "string" ? session.subscription : null,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("user_id", userId);
-          await grantColumnistCredits(userId, plan, session.id, (session.amount_total ?? 0) / 100);
-          await sendColumnistWelcomeEmail(userId, plan);
-        }
+        const plan = await activateColumnist(session, userId);
+        if (plan) await sendColumnistWelcomeEmail(userId, plan);
       } else if (userId && session.metadata?.type === "verification") {
         // pagamento do selo de verificado → marca o pedido como pago (análise manual)
         await supabaseAdmin
@@ -203,14 +148,9 @@ export async function POST(req: Request) {
         const subId = invoiceSubscriptionId(inv);
         if (subId) {
           const sub = await getStripe().subscriptions.retrieve(subId);
-          if (sub.metadata?.type === "columnist" && sub.metadata.user_id) {
-            const plan = parseInt(sub.metadata.plan || "0", 10);
-            await grantColumnistCredits(
-              sub.metadata.user_id,
-              plan,
-              inv.id ?? subId,
-              (inv.amount_paid ?? 0) / 100
-            );
+          if (sub.metadata?.type === "columnist") {
+            await renewColumnist(sub, inv);
+            await syncColumnistSub(subId);
           }
         }
       }
@@ -228,21 +168,7 @@ export async function POST(req: Request) {
 
       // Plano de colunista: acompanha o status da assinatura (cancelou → perde a recarga mensal).
       if (sub.metadata?.type === "columnist") {
-        // incomplete = 1º pagamento ainda em processamento (ex.: Pix) → continua "pendente"
-        const status =
-          event.type === "customer.subscription.deleted"
-            ? "canceled"
-            : sub.status === "active" || sub.status === "trialing"
-              ? "active"
-              : sub.status === "past_due" || sub.status === "unpaid" || sub.status === "paused"
-                ? "past_due"
-                : sub.status === "incomplete"
-                  ? "pending"
-                  : "canceled";
-        await supabaseAdmin
-          .from("columnist_plans")
-          .update({ status, updated_at: new Date().toISOString() })
-          .eq("stripe_subscription_id", sub.id);
+        await syncColumnistSub(sub.id);
         return NextResponse.json({ received: true });
       }
 

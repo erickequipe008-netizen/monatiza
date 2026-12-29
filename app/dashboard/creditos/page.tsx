@@ -86,7 +86,7 @@ function CreditosInner() {
       {!isColumnist && (
         <div className="rounded-2xl border border-[#E8E6E1] bg-white px-4 py-3 text-sm text-zinc-600 mb-5">
           Você ainda não tem um plano de colunista. Os planos mensais liberam créditos de publicação
-          automaticamente todo mês, a partir de R$ 50/mês.{" "}
+          automaticamente todo mês, a partir de {formatBRL(Math.min(...Object.values(COLUMNIST_PLANS).map((p) => p.amount)))}/mês.{" "}
           <a href="/colunistas#planos" className="font-bold text-[#1b1b1d] underline">
             Conhecer os planos
           </a>

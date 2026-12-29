@@ -199,7 +199,7 @@ export default function DashboardHome() {
                     {planCfg.name} · {formatBRL(paidAmount ?? planCfg.amount)}/mês
                   </p>
                   <p className="text-[13px] text-[#6b6c72]">
-                    {planCfg.credits} {planCfg.credits === 1 ? "crédito" : "créditos"} de publicação por mês, renovados a cada mensalidade
+                    {colPlan!.monthly_credits} {colPlan!.monthly_credits === 1 ? "crédito" : "créditos"} de publicação por mês, renovados a cada mensalidade
                   </p>
                 </div>
               </div>
