@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { ExternalLink, CheckCircle2, CreditCard, PenLine, MessageSquareWarning } from "lucide-react";
 import { useColumnistMessages } from "@/lib/columnistMessages";
+import { trackColumnistPayment } from "@/lib/adsConversion";
 import { COLUMNIST_PLANS } from "@/lib/columnist";
 
 interface Article {
@@ -40,6 +41,7 @@ export default function MinhasPublicacoes() {
 
   useEffect(() => {
     setJustJoined(new URLSearchParams(window.location.search).get("colunista") === "1");
+    void trackColumnistPayment();
     (async () => {
       const {
         data: { user },

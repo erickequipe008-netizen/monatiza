@@ -71,7 +71,8 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
-        {/* Tag do Google (Google Tag Manager — contêiner GTM-N89HJJTW). Uma só por página. */}
+        {/* Tags do Google. O início (dataLayer/gtag) é um só para as duas:
+            GTM-TWX337GV = audiência (Google Analytics); GTM-N89HJJTW = Google Ads. */}
         <Script id="google-tag-init" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
@@ -79,6 +80,11 @@ export default function RootLayout({
             gtag('js', new Date());
           `}
         </Script>
+        <Script
+          id="google-tag-analytics"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-TWX337GV"
+          strategy="afterInteractive"
+        />
         <Script
           id="google-tag"
           src="https://www.googletagmanager.com/gtm.js?id=GTM-N89HJJTW"
