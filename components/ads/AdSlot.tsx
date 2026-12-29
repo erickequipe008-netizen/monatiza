@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ADSENSE_CLIENT, AD_SLOTS, type AdPlacement } from "@/lib/ads";
 import { isAdEligiblePath } from "@/lib/ads-areas";
 import { ADS_ENABLED } from "@/lib/adsFlag";
+import { useAdsBlocked } from "@/components/ads/noAds";
 import { useSubscriber } from "@/components/premium/SubscriberProvider";
 
 type AdSlotProps = {
@@ -46,7 +47,8 @@ export default function AdSlot({
   const slot = ADS_ENABLED ? AD_SLOTS[placement] : "";
   const pushed = useRef(false);
   const { isSubscriber } = useSubscriber();
-  const eligible = isAdEligiblePath(usePathname());
+  const blocked = useAdsBlocked();
+  const eligible = isAdEligiblePath(usePathname()) && !blocked;
 
   useEffect(() => {
     if (!slot || pushed.current || isSubscriber || !eligible) return;

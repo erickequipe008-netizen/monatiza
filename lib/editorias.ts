@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 /**
@@ -41,3 +42,17 @@ export async function hiddenEditorias(): Promise<string[]> {
   );
   return results.filter((h): h is string => !!h);
 }
+
+/** Editoria com poucas matérias (mesmo limite do menu): fora do Google e sem AdSense. */
+export const isSmallEditoria = cache(async (href: string): Promise<boolean> => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const filter = EDITORIAL_FILTERS[href];
+  if (!url || !key || !filter) return false;
+  const { count, error } = await createClient(url, key)
+    .from("articles")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "publicado")
+    .ilike("category", filter);
+  return !error && count !== null && count < MIN_CATEGORY_ARTICLES;
+});

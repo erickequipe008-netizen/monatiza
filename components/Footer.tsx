@@ -5,7 +5,7 @@ const EDITORIAS = [
   { label: "Inteligência Artificial", href: "/ia" },
   { label: "Tecnologia", href: "/tech" },
   { label: "Mercado", href: "/mercado" },
-  { label: "Startups", href: "/startups" },
+  { label: "Política", href: "/politica" },
   { label: "Brasil", href: "/brasil" },
 ];
 

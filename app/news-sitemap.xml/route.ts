@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase/client";
+import { thinSlugs } from "@/lib/quality";
 import { SITE_URL, SITE_NAME, escapeXml, toISO } from "@/lib/seo";
 
 // Revalida no servidor a cada 15 min (Google News busca com frequência).
@@ -32,8 +33,9 @@ export async function GET() {
     data = fallback.data;
   }
 
+  const thin = await thinSlugs(new Date(Date.now() - 1000 * 60 * 60 * 24 * 31).toISOString());
   const urls = (data || [])
-    .filter((a) => a.slug)
+    .filter((a) => a.slug && !thin.has(a.slug))
     .map(
       (article) => `
   <url>

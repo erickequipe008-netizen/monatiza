@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { ADSENSE_CLIENT } from "@/lib/ads";
 import { isAdEligiblePath } from "@/lib/ads-areas";
+import { useAdsBlocked } from "@/components/ads/noAds";
 import { useSubscriber } from "@/components/premium/SubscriberProvider";
 
 /**
@@ -20,7 +21,8 @@ import { useSubscriber } from "@/components/premium/SubscriberProvider";
 export default function AdScripts() {
   const { loading, isSubscriber } = useSubscriber();
   const pathname = usePathname();
-  const eligible = isAdEligiblePath(pathname);
+  const blocked = useAdsBlocked();
+  const eligible = isAdEligiblePath(pathname) && !blocked;
 
   useEffect(() => {
     try {

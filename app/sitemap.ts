@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { SITE_URL, absoluteUrl, toISO } from "@/lib/seo";
+import { hiddenEditorias } from "@/lib/editorias";
+import { thinSlugs } from "@/lib/quality";
 import { ALL_AUTHOR_SLUGS } from "@/lib/authors";
 
 export const revalidate = 3600;
@@ -41,7 +43,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  const staticUrls: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
+  // editorias pequenas e matérias curtas ficam fora (mesma regra do noindex)
+  const [hidden, thin] = await Promise.all([hiddenEditorias(), thinSlugs()]);
+
+  const staticUrls: MetadataRoute.Sitemap = STATIC_PATHS.filter((path) => !hidden.includes(path)).map((path) => ({
     url: `${SITE_URL}${path}`,
     lastModified: new Date(),
     changeFrequency: path === "" ? "hourly" : INSTITUTIONAL.has(path) ? "monthly" : "daily",
@@ -84,7 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const articleUrls: MetadataRoute.Sitemap = (articles || [])
-    .filter((a) => a.slug)
+    .filter((a) => a.slug && !thin.has(a.slug))
     .map((article) => {
       const img = absoluteUrl(article.image_url);
       const mod = article.updated_at && toISO(article.updated_at) > toISO(article.created_at) ? article.updated_at : article.created_at;

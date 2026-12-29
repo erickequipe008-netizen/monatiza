@@ -1,5 +1,6 @@
 // app/noticia/[slug]/page.tsx
 import { createClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ArticleClient from "./ArticleClient";
@@ -7,6 +8,8 @@ import { SITE_URL, absoluteUrl, newsArticleJsonLd, plainText, toISO } from "@/li
 import { authorHref, bylineName } from "@/lib/authors";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { NoAds } from "@/components/ads/noAds";
+import { isThin } from "@/lib/quality";
 import JsonLd from "@/components/JsonLd";
 import { categoryCrumb } from "@/lib/breadcrumbs";
 
@@ -64,10 +67,19 @@ async function getExtras(slug: string): Promise<ArticleExtras> {
   };
 }
 
+const loadBody = cache(async (slug: string) => {
+  const { data, error } = await getSupabase().rpc("get_article_body", { p_slug: slug });
+  return { body: (data as string | null) ?? null, failed: !!error };
+});
+
 async function getArticleBody(slug: string): Promise<string | null> {
-  const supabase = getSupabase();
-  const { data } = await supabase.rpc("get_article_body", { p_slug: slug });
-  return (data as string | null) ?? null;
+  return (await loadBody(slug)).body;
+}
+
+// Texto aberto curto ou vazio: fora do Google e sem AdSense (falha do banco não conta).
+async function isThinArticle(slug: string): Promise<boolean> {
+  const { body, failed } = await loadBody(slug);
+  return !failed && isThin(body);
 }
 
 // Prévia (teaser) das matérias premium para o visitante: primeiros caracteres.
@@ -145,6 +157,7 @@ export async function generateMetadata({
       "Negócios",
       article.title,
     ].filter(Boolean),
+    ...((await isThinArticle(slug)) ? { robots: { index: false, follow: true, googleBot: { index: false, follow: true } } } : {}),
     alternates: { canonical: url },
     authors: [{ name: author, ...(authorPage ? { url: `${SITE_URL}${authorPage}` } : {}) }],
     openGraph: {
@@ -193,6 +206,8 @@ export default async function Page({
   const locked = !!article.is_premium && !body;
   const preview = locked ? await getArticlePreview(slug) : null;
 
+  const thin = await isThinArticle(slug);
+
   // Para o Google: matéria premium é marcada como conteúdo de assinante.
   const jsonLd = {
     ...newsArticleJsonLd({ ...article, updated_at: extras.updated_at }),
@@ -210,6 +225,7 @@ export default async function Page({
 
   return (
     <>
+      {thin && <NoAds />}
       <JsonLd data={jsonLd} />
       <Breadcrumbs items={[categoryCrumb(article.category), { name: plainText(article.title, 300), path: `/noticia/${article.slug}` }]} />
       <ArticleClient article={article} related={related} moreToRead={moreToRead} body={body} locked={locked} preview={preview} extras={extras} />
