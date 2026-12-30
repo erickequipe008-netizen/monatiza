@@ -9,6 +9,8 @@ export async function fulfillCapaSession(s: Stripe.Checkout.Session): Promise<st
   const c = s.customer_details;
   if (!c?.email) throw new Error("compra da capa sem e-mail");
   const { token } = await openMagazineOrder({
+    origem: "Stripe",
+    valor: (s.amount_total ?? 0) / 100,
     orderId: s.id,
     nome: c.name ?? "",
     email: c.email,

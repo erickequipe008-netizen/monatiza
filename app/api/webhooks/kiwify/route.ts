@@ -38,6 +38,7 @@ export async function POST(req: Request) {
     if (!orderId || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return NextResponse.json({ error: "Pedido incompleto" }, { status: 400 });
 
     const { created } = await openMagazineOrder({
+      origem: "Kiwify",
       orderId,
       productId: body?.Product?.product_id,
       nome,

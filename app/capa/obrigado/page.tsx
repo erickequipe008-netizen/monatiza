@@ -55,9 +55,9 @@ export default async function Obrigado({ searchParams }: { searchParams: Promise
             Preencher o formulário
           </a>
           <p className={s.body}>
-            Depois, envie a foto da capa pelo{" "}
-            <a href={whatsapp("Olá! Participei da Revista Empreende e vou enviar a foto da minha capa.")} target="_blank" rel="noopener noreferrer">
-              WhatsApp da redação
+            As fotos da capa vão no próprio formulário, então deixe-as à mão. Dúvidas?{" "}
+            <a href={help} target="_blank" rel="noopener noreferrer">
+              Fale conosco no WhatsApp
             </a>
             .
           </p>
