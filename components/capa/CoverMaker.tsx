@@ -19,8 +19,21 @@ export default function CoverMaker() {
     setPhoto(URL.createObjectURL(f));
   }
 
+  function tilt(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    e.currentTarget.style.setProperty("--rx", `${(0.5 - y) * 14}deg`);
+    e.currentTarget.style.setProperty("--ry", `${(x - 0.5) * 18}deg`);
+    e.currentTarget.style.setProperty("--gx", `${x * 100}%`);
+  }
+  function flat(e: React.PointerEvent<HTMLDivElement>) {
+    for (const v of ["--rx", "--ry"]) e.currentTarget.style.setProperty(v, "0deg");
+  }
+
   return (
-    <div className={s.maker}>
+    <div className={s.maker} data-rev>
       <div className={s.makerText}>
         <h2 className={s.h2}>Veja como fica a sua capa</h2>
         <p className={s.body}>
@@ -62,11 +75,12 @@ export default function CoverMaker() {
       </div>
 
       <div className={s.mockWrap}>
-        <div className={s.mock} role="img" aria-label={`Simulação de capa: ${name || "seu nome"}, ${area || "sua área"}`}>
+        <div className={s.mock} onPointerMove={tilt} onPointerLeave={flat} role="img" aria-label={`Simulação de capa: ${name || "seu nome"}, ${area || "sua área"}`}>
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element -- arquivo local da pessoa, sem otimização possível
             <img
               src={photo}
+              key={photo}
               alt=""
               className={s.mockPhoto}
               onError={() => {
@@ -92,6 +106,7 @@ export default function CoverMaker() {
             <b className={s.mockArea}>{area || "Sua área"}</b>
           </div>
           <div className={s.mockName}>{name || "Seu nome"}</div>
+          <div className={s.mockGlare} />
         </div>
       </div>
     </div>
