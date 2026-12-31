@@ -46,3 +46,13 @@ NEXT_PUBLIC_SITE_URL=https://www.monatiza.com
 Use o **modo de teste** do Stripe (chaves `sk_test`/`pk_test`, cartão `4242 4242 4242 4242`,
 validade futura, CVC qualquer). Confirme que o `/painel` libera após o pagamento. Depois troque
 para as chaves **live**.
+
+## 5. Capa da Revista Empreende (`/capa`)
+
+Página de venda sem link no portal, fora do Google e do sitemap. O valor fica em `lib/capa.ts`.
+
+- Usa as mesmas chaves e o mesmo webhook acima. Inclua também o evento
+  `checkout.session.async_payment_succeeded`: Pix e boleto confirmam por ele.
+- Pagamento aprovado abre o pedido em `/editorial/revista` e envia ao cliente o link do formulário.
+- As formas de pagamento (cartão, Pix, boleto) são as ligadas em Settings → Payment methods na Stripe;
+  o texto da página acompanha em até 1 hora. A Stripe não oferece parcelamento no cartão no Brasil.

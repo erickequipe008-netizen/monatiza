@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { requireEditorial } from "@/lib/editorial-auth";
+import { PHOTO_BUCKET } from "@/lib/magazinePhotos";
 
 export default async function BriefingPage({
   params,
@@ -51,6 +52,7 @@ export default async function BriefingPage({
   }
 
   const order = data.magazine_orders as any;
+  const photos = await clientPhotos(data.order_id);
 
   return (
     <div
@@ -120,6 +122,29 @@ export default async function BriefingPage({
         {/* Right col — conteúdo */}
         <div className="lg:col-span-2 space-y-4">
 
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#F3F4F6]">
+              <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wide">Fotos do cliente</p>
+            </div>
+            <div className="px-5 py-4">
+              {photos.length ? (
+                <ul className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {photos.map((p) => (
+                    <li key={p.view}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- link temporário do bucket privado */}
+                      <img src={p.view} alt={p.name} className="w-full aspect-[3/4] object-cover rounded-xl bg-[#F3F4F6] text-xs text-[#6B7280]" />
+                      <a href={p.download} className="mt-2 inline-block text-sm text-[#6366F1] hover:underline">
+                        Baixar original
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-[#6B7280]">Nenhuma foto enviada pelo formulário.</p>
+              )}
+            </div>
+          </div>
+
           <ContentCard title="Tema da Matéria" content={data.tema_materia} color="#6366F1" />
           <ContentCard title="Biografia" content={data.biografia} color="#8B5CF6" />
           <ContentCard title="Observações" content={data.observacoes} color="#F59E0B" />
@@ -128,6 +153,22 @@ export default async function BriefingPage({
       </div>
     </div>
   );
+}
+
+/** Fotos enviadas no formulário, com links que valem 1 hora. */
+async function clientPhotos(orderId: string | null) {
+  if (!orderId) return [];
+  const bucket = supabaseAdmin.storage.from(PHOTO_BUCKET);
+  const { data: files } = await bucket.list(orderId, { sortBy: { column: "created_at", order: "asc" } });
+  const links = await Promise.all(
+    (files ?? []).map(async (f, i) => {
+      const path = `${orderId}/${f.name}`;
+      const name = `foto-${i + 1}.${f.name.split(".").pop()}`;
+      const [view, download] = await Promise.all([bucket.createSignedUrl(path, 3600), bucket.createSignedUrl(path, 3600, { download: name })]);
+      return view.data && download.data ? { name, view: view.data.signedUrl, download: download.data.signedUrl } : null;
+    })
+  );
+  return links.filter((l) => l !== null);
 }
 
 /* ─── Sub-components ──────────────────────────────────── */

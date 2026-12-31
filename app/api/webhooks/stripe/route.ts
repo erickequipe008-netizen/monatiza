@@ -5,6 +5,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { COLUMNIST_PLANS } from "@/lib/columnist";
 import { activateColumnist, creditOnce, renewColumnist, syncColumnistSub } from "@/lib/columnistServer";
 import { resend } from "@/lib/resend";
+import { CAPA_TYPE } from "@/lib/capa";
+import { fulfillCapaSession } from "@/lib/capaServer";
 import { deliverMagazineEmailOnce } from "@/lib/magazine-fulfill";
 
 import { fulfillSchoolSession, recordInvoice, revokeRefunded, syncStudentSub } from "@/lib/schoolServer";
@@ -92,6 +94,12 @@ export async function POST(req: Request) {
       // entrega o e-mail com o link seguro de download.
       if (session.metadata?.type === "magazine") {
         await deliverMagazineEmailOnce(session.id);
+        return NextResponse.json({ received: true });
+      }
+
+      // Capa da Revista Empreende (/capa): abre o pedido e envia o formulário
+      if (session.metadata?.type === CAPA_TYPE) {
+        await fulfillCapaSession(session);
         return NextResponse.json({ received: true });
       }
 

@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import PhotoUpload from "@/components/revista/PhotoUpload";
 
 type FormState = {
   nome_empresa: string;
@@ -45,6 +46,7 @@ export default function FormularioCliente() {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [touched, setTouched] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   function updateField(field: keyof FormState, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -83,7 +85,7 @@ export default function FormularioCliente() {
         setStatus("success");
       } else {
         setStatus("error");
-        setErrorMsg(result.message || "Erro ao enviar formulário. Tente novamente.");
+        setErrorMsg(result.error || "Erro ao enviar formulário. Tente novamente.");
       }
     } catch (err) {
       console.error("ERRO:", err);
@@ -229,6 +231,13 @@ export default function FormularioCliente() {
               </Field>
             </div>
           </section>
+
+          <section>
+            <h2 className="text-white/80 text-sm font-semibold uppercase tracking-wide mb-4 border-b border-white/10 pb-2">
+              Fotos para a Capa
+            </h2>
+            <PhotoUpload token={token} onBusy={setUploading} />
+          </section>
         </div>
 
         {status === "error" && (
@@ -239,10 +248,10 @@ export default function FormularioCliente() {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || uploading}
           className="mt-10 w-full bg-[#d4af37] hover:bg-[#c19d2e] disabled:opacity-50 disabled:cursor-not-allowed text-black font-semibold py-4 rounded-xl transition-colors"
         >
-          {loading ? "Enviando..." : "Enviar Formulário"}
+          {uploading ? "Aguarde o envio das fotos..." : loading ? "Enviando..." : "Enviar Formulário"}
         </button>
       </form>
     </div>
