@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Globe, Mail } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
-import { SITE_URL, SITE_NAME, SITE_LOGO, plainText } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, SITE_ICON, plainText } from "@/lib/seo";
 import { AUTHOR_BIOS, AUTHOR_LINKS, NEWSROOM, aliasSlugTarget, authorFromSlug, authorNames, slugify } from "@/lib/authors";
 import { BRAND_ICONS } from "@/components/icons/brandIcons";
 import { SUPPORT_EMAIL } from "@/lib/support";
@@ -108,7 +108,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
     "@type": "ProfilePage",
     url: `${SITE_URL}/autor/${slug}`,
     mainEntity: newsroom
-      ? { "@type": "NewsMediaOrganization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, logo: SITE_LOGO }
+      ? { "@type": "NewsMediaOrganization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, logo: SITE_ICON }
       : {
           "@type": "Person",
           name,

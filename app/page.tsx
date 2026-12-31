@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import HomeClient from "@/components/home/HomeClient";
-import { SITE_URL, SITE_NAME, SITE_LOGO } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, SITE_ICON } from "@/lib/seo";
 import { ARTICLE_LIST_COLUMNS } from "@/lib/articleFields";
 import { hiddenEditorias } from "@/lib/editorias";
 import type { MagazinePublic } from "@/types/magazine";
@@ -161,12 +161,7 @@ export default async function Home() {
           email: "contato@monatiza.com",
           availableLanguage: ["pt-BR"],
         },
-        logo: {
-          "@type": "ImageObject",
-          url: SITE_LOGO,
-          width: 1200,
-          height: 630,
-        },
+        logo: SITE_ICON,
       },
       {
         "@type": "WebSite",

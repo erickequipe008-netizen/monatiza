@@ -194,9 +194,8 @@ export default function BoasVindasPage() {
           {/* 0 — Boas-vindas */}
           {step === 0 && (
             <div className="flex flex-1 flex-col items-center text-center">
-              <span className="pro-gradient mb-6 flex h-14 w-14 items-center justify-center rounded-2xl text-[26px] font-black text-white shadow-[0_10px_30px_-8px_rgba(29,155,240,0.6)]">
-                m
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icon-192.png" alt="" width={56} height={56} className="mb-6 h-14 w-14" />
               <h1 className="text-[27px] font-bold leading-[1.1] tracking-tight">
                 {firstName ? `Bem-vindo, ${firstName}` : "Bem-vindo à Monatiza"}
               </h1>

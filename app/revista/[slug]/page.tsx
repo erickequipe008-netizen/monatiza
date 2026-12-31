@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Check, Mail, ShieldCheck } from "lucide-react";
 import { getPublicMagazineBySlug } from "@/lib/magazines";
-import { SITE_URL, SITE_NAME, SITE_LOGO, plainText, toISO } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, SITE_ICON, SITE_LOGO, plainText, toISO } from "@/lib/seo";
 import { formatPrice } from "@/types/magazine";
 import MagazineAction from "@/components/revista/MagazineAction";
 import JsonLd from "@/components/JsonLd";
@@ -57,7 +57,7 @@ export default async function MagazineDetail({ params }: { params: Promise<{ slu
  publisher: {
  "@type": "Organization",
  name: SITE_NAME,
- logo: { "@type": "ImageObject", url: SITE_LOGO },
+ logo: SITE_ICON,
  },
  offers: {
  "@type": "Offer",

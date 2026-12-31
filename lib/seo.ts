@@ -4,7 +4,10 @@ import { NEWSROOM, NEWSROOM_SLUG, authorHref, bylineName } from "@/lib/authors";
 // ─────────────────────────────────────────────────────────────
 export const SITE_URL = "https://www.monatiza.com";
 export const SITE_NAME = "Monatiza";
+/** Imagem larga (1200×630) para compartilhamento. */
 export const SITE_LOGO = `${SITE_URL}/opengraph-image`;
+/** Logotipo quadrado que o Google associa à publicação. */
+export const SITE_ICON = { "@type": "ImageObject", url: `${SITE_URL}/logo-monatiza.png`, width: 512, height: 512 } as const;
 
 /** URL absoluta (o Google não segue caminhos relativos em imagens/dados estruturados). */
 export function absoluteUrl(u?: string | null): string | null {
@@ -103,7 +106,7 @@ export function newsArticleJsonLd(a: ArticleLike) {
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
-      logo: { "@type": "ImageObject", url: SITE_LOGO, width: 1200, height: 630 },
+      logo: SITE_ICON,
     },
     inLanguage: "pt-BR",
   };
