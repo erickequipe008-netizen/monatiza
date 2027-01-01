@@ -26,6 +26,7 @@ function isInternal(pathname: string): boolean {
     pathname === "/painel/boas-vindas" ||
     pathname.startsWith("/auth/") ||
     pathname === "/convite" ||
+    pathname === "/bio" ||
     pathname === "/capa" ||
     pathname.startsWith("/capa/")
   );
