@@ -7,6 +7,7 @@ import Halftone from "@/components/bio/Halftone";
 import { BRAND_ICONS } from "@/components/bio/brandIcons";
 import { bioCovers, bioNews } from "@/lib/bio";
 import { SITE_URL } from "@/lib/seo";
+import { SUPPORT_WHATSAPP } from "@/lib/support";
 import s from "./bio.module.css";
 
 // revistas e manchetes novas aparecem em até 5 minutos
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Monatiza", description, url: `${SITE_URL}/bio`, type: "website" },
 };
 
-const WHATSAPP = "https://wa.me/5511922335520";
+const WHATSAPP = `https://wa.me/${SUPPORT_WHATSAPP}`;
 
 const LINKS = [
   [Newspaper, "Portal de notícias", "As notícias do dia em monatiza.com", "/"],
@@ -39,7 +40,7 @@ const SOCIAL = [
   ["instagram", "Instagram", "@monatizabrazil", "https://www.instagram.com/monatizabrazil/", "#c5297a"],
   ["youtube", "YouTube", "@monatizabrazil", "https://www.youtube.com/@monatizabrazil", "#d60000"],
   ["whatsapp", "WhatsApp", "Fale com a equipe", WHATSAPP, "#0c7a43"],
-  ["linkedin", "LinkedIn", "@monatizabrazil", "https://www.linkedin.com/company/monatizabrazil", "#0a66c2"],
+  ["linkedin", "LinkedIn", "Monatiza Brazil", "https://www.linkedin.com/company/monatiza-brazil/", "#0a66c2"],
   ["tiktok", "TikTok", "@monatizabrazil", "https://www.tiktok.com/@monatizabrazil", "#000"],
   ["facebook", "Facebook", "@monatizabrazil", "https://www.facebook.com/monatizabrazil", "#0b5fcc"],
 ] as const;

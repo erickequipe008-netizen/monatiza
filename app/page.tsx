@@ -154,7 +154,7 @@ export default async function Home() {
         url: SITE_URL,
         publishingPrinciples: `${SITE_URL}/editorial-policy`,
         ethicsPolicy: `${SITE_URL}/editorial-policy`,
-        sameAs: ["https://www.instagram.com/monatizabrazil/"],
+        sameAs: ["https://www.instagram.com/monatizabrazil/", "https://www.linkedin.com/company/monatiza-brazil/"],
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "Redação",

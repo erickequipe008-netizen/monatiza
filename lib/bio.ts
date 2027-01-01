@@ -5,7 +5,8 @@ export type BioCover = { slug: string; name: string; edition: string; image: str
 export type BioNews = { slug: string; title: string };
 
 /** "Edição 134 -Tuany Barentin" → edição "Edição 134", nome "Tuany Barentin". */
-function split(title: string) {
+function split(raw: string) {
+  const title = raw.normalize("NFC").trim(); // há títulos com o acento gravado separado da letra
   const m = title.match(/^(edição\s+\S+)\s*[-–—]\s*(.+)$/i);
   const name = m ? m[2].trim() : title;
   return { edition: m?.[1] ?? "", name: name === name.toUpperCase() ? name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : name };
