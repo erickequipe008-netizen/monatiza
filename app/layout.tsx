@@ -1,5 +1,5 @@
 import "./globals.css";
-import Script from "next/script";
+import ThirdPartyScripts from "@/components/ThirdPartyScripts";
 import SiteFrame from "@/components/SiteFrame";
 import SubscriberProvider from "@/components/premium/SubscriberProvider";
 import AdScripts from "@/components/ads/AdScripts";
@@ -71,25 +71,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
-        {/* Tags do Google. O início (dataLayer/gtag) é um só para as duas:
-            GTM-TWX337GV = audiência (Google Analytics); GTM-N89HJJTW = Google Ads. */}
-        <Script id="google-tag-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-          `}
-        </Script>
-        <Script
-          id="google-tag-analytics"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-TWX337GV"
-          strategy="afterInteractive"
-        />
-        <Script
-          id="google-tag"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-N89HJJTW"
-          strategy="afterInteractive"
-        />
+        <ThirdPartyScripts />
         <link
           rel="preconnect"
           href="https://cmfuphjxdhqslhvlvesu.supabase.co"
@@ -97,29 +79,6 @@ export default function RootLayout({
         />
         <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
-        <Script
-          id="cookieyes"
-          src="https://cdn-cookieyes.com/client_data/e1fd1ac7ad976fb79e788aa18623b15c/script.js"
-          strategy="beforeInteractive"
-        />
-        {/* Google Reader Revenue Manager */}
-        <Script
-          src="https://news.google.com/swg/js/v1/swg-basic.js"
-          strategy="afterInteractive"
-        />
-        <Script id="google-reader-revenue-manager" strategy="afterInteractive">
-          {`
-            (self.SWG_BASIC = self.SWG_BASIC || []).push((basicSubscriptions) => {
-              basicSubscriptions.init({
-                type: "NewsArticle",
-                isPartOfType: ["Product"],
-                isPartOfProductId: "CAow5fDhCw:openaccess",
-                clientOptions: { theme: "light", lang: "pt-BR" },
-              });
-            });
-          `}
-        </Script>
-
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* Mobile web com a identidade do APP (lilás). Injetado direto para
             não passar pelo processador de CSS; no desktop nada muda. */}

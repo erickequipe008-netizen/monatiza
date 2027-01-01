@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { BioCover } from "@/lib/bio";
 import s from "@/app/bio/bio.module.css";
@@ -117,7 +116,8 @@ export default function CoverRail({ covers }: { covers: BioCover[] }) {
         <button type="button" onClick={() => press(-1)} aria-label="Edição anterior">
           <ArrowLeft size={20} />
         </button>
-        <Link href="/revista">Ver todas as edições</Link>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga completa: ver ThirdPartyScripts */}
+        <a href="/revista">Ver todas as edições</a>
         <button type="button" onClick={() => press(1)} aria-label="Próxima edição">
           <ArrowRight size={20} />
         </button>
